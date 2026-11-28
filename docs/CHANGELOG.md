@@ -5,11 +5,12 @@ Les mentions « tour » ne concernent que la version avec la tour (branche `main
 
 ## À venir (pas encore publié)
 
-- Documentation rangée dans `docs/` (guide de démarrage, historique des versions) et mise à jour.
-- Règle pour les contributeurs : `AGENTS.md` et cet historique sont mis à jour à chaque changement.
+(rien pour l'instant)
 
 ## 1.6 — import d'un tableau de suivi, code réorganisé
 
+- **1.6.1** (28/11/2026) — Page À postuler : regroupées par source, les candidatures s'affichent en colonnes côte à
+  côte (le deuxième groupe n'est plus caché en bas de la page) ; guide et historique rangés dans `docs/`.
 - **1.6.0** (28/11/2026) — Import d'un tableau de suivi tenu ailleurs (Excel, LibreOffice, CSV… : page Suivi et
   assistant ; le fichier d'origine est gardé intact) ; en quittant, la tour n'est mise en veille que si tu le
   confirmes ; note du canal corrigée dans l'assistant de candidature ; code réorganisé (depuis le code : python src).

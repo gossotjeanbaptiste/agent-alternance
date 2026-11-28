@@ -145,7 +145,7 @@
 <script src="{{ url_for('static', filename='postuler.js') }}"></script>
 <script>
 const trier = activerTri("tri", "cartes", "tri-postuler") || (() => {});
-activerGroupes("groupes", ["cartes"], {inconnu: {villenom: "Ville inconnue", source: "Source inconnue"}, colonnes: ["typenom"],
+activerGroupes("groupes", ["cartes"], {inconnu: {villenom: "Ville inconnue", source: "Source inconnue"}, colonnes: ["typenom", "source"],
   ordre: {typenom: ["Formulaire La Bonne Alternance", "Mail à envoyer", "Formulaire du site", "Adresse à trouver"]}, memoire: "groupes-postuler", apres: trier});
 const refiltrer = activerFiltres({recherche: "recherche", boites: ["cartes"], compte: "compte", vide: "aucun", memoire: "filtres-postuler",
   filtres: [{id: "f-type", champ: "type"}, {id: "f-source", champ: "source", dynamique: true},
