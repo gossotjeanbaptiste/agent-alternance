@@ -80,7 +80,7 @@ Puis remplir chaque fichier (sections 3 à 5).
 Double-clique sur **`outils\lancer_interface.bat`**, ou dans PowerShell :
 ```bash
 cd ~/Documents/lm_agent
-python lmagent.py
+python src
 ```
 Le navigateur s'ouvre sur **http://127.0.0.1:8765**. Pour arrêter : bouton **⏻ Quitter** en haut à droite
 (ou ferme la fenêtre noire). Après une mise à jour du code, quitte et relance l'interface.
@@ -97,7 +97,7 @@ Mot de passe oublié : supprime `alternance/donnees/acces_interface.json`, la pa
 | Page | Ce qu'on y fait |
 |---|---|
 | **Tableau de bord** | indicateurs (envoyées, cette semaine, taux de réponse, entretiens, en attente, à postuler, relances en retard ou à faire d'ici 7 jours), candidatures envoyées par semaine (« Semaine 47 · 2026 »), où en sont les candidatures (étapes, détail des statuts au clic), envois par canal |
-| **Suivi** | toutes les candidatures, filtres, changement de statut, fiche modifiable (plusieurs adresses mail possibles, séparées par « ; » : toutes servent au suivi des réponses et reçoivent les relances) |
+| **Suivi** | toutes les candidatures, filtres, changement de statut, fiche modifiable (plusieurs adresses mail possibles, séparées par « ; » : toutes servent au suivi des réponses et reçoivent les relances), **import d'un tableau tenu ailleurs** (Excel, LibreOffice, CSV, JSON… : colonnes reconnues d'après leur nom, le reste dans Notes, sans doublon ; le fichier d'origine est copié tel quel dans `imports/` des données et le tableau actuel y est sauvegardé ; aussi dans l'assistant de premier lancement) |
 | **À postuler** | candidatures par formulaire (La Bonne Alternance, formulaire de contact du site) : ouvrir la page, copier la lettre et, pour La Bonne Alternance, les réponses aux trois questions (motivations, missions, expériences), puis « Envoyée ». « 🧾 Ouvrir le formulaire prérempli » remplit le formulaire La Bonne Alternance dans Chrome ; **sans Chrome**, la page demande quel navigateur utiliser (Edge, Brave, Vivaldi, Opera, Opera GX : prérempli, par l'extension LMAgent installée dans ce navigateur ; Firefox ou navigateur par défaut : page ouverte, lettre copiée). Avec l'extension, un formulaire « Candidature simplifiée » ouvert **toi-même** sur le site (fiche trouvée hors de LMAgent) est aussi prérempli : champs vides seulement, identité, recherche et CV, plus la lettre et les réponses si LMAgent connaît l'entreprise (LMAgent ouvert ; réglage « Préremplir aussi les formulaires ouverts hors de LMAgent »). Les candidatures **📧 par mail** y sont aussi : site de l'entreprise, recherche Google, « Envoyée » (statut « Candidaté (mail) », date d'envoi et relance prévue), « Abandonner » (brouillon mis à la corbeille) ; barre d'outils (recherche, filtres, tri) et cartes **regroupées par ville** (ou par type, par source), groupes repliables |
 | **Écartées** | entreprises écartées par le filtre d'activité, « À examiner » et « Abandonnées », mêmes recherche, filtres, tri et regroupement par ville : « Candidater quand même », « Abandonner », « Remettre » |
 | **Routines** | lancer « Relances » / « Recherche » / « Les deux » / « Mails reçus » / « Réponses La Bonne Alternance » (« essai » pour tester sans rien écrire ; « passages » pour l'enchaîner N fois d'affilée ; « mails depuis », par défaut le lundi de la semaine : ne relit que les mails à partir de ce jour) ; **avancement en direct** (passage, étape, entreprise en cours, chronomètre) et journal, aussi pour une routine **programmée** par le Planificateur (qui protège alors le tableau et peut être annulée) ; heures programmées et derniers lancements à droite |
@@ -115,14 +115,14 @@ ratés), et chaque action exige en plus un jeton secret renouvelé à chaque dé
 
 | Commande | Rôle |
 |---|---|
-| `python lmagent.py` | point d'entrée unique (= `LMAgent.exe` de la version installée) : interface ; `--routine relances|recherche|tout [--essai] [--fois N] [--depuis AAAA-MM-JJ]`, `--postuler`, `--maj-tableau`, `--agent` |
-| `python alternance\relances.py` | suivi des réponses + relances en brouillon |
-| `python alternance\recherche.py` | nouvelles candidatures |
-| `python alternance\alternance.py` | les deux à la suite |
-| `python alternance\postuler.py` | assistant de candidature par formulaire : ouvre la page, copie la lettre signée (touches 1 à 3 : réponses aux questions de La Bonne Alternance), met le tableau à jour |
-| `python alternance\postuler.py --reponses` | écrit seulement les réponses aux questions qui manquent |
-| `python alternance\maj_tableau.py` | met le tableau à jour d'après ta messagerie et te pose des questions (`--voir` = lecture seule) |
-| `python lmagent.py --agent` | agent en chat (fichiers, PowerShell, web) |
+| `python src` | point d'entrée unique (= `LMAgent.exe` de la version installée ; `python lmagent.py` fait pareil) : interface ; `--routine relances|recherche|tout [--essai] [--fois N] [--depuis AAAA-MM-JJ]`, `--postuler`, `--maj-tableau`, `--agent` |
+| `python src\alternance\relances.py` | suivi des réponses + relances en brouillon |
+| `python src\alternance\recherche.py` | nouvelles candidatures |
+| `python src\alternance\alternance` | les deux à la suite |
+| `python src\alternance\postuler` | assistant de candidature par formulaire : ouvre la page, copie la lettre signée (touches 1 à 3 : réponses aux questions de La Bonne Alternance), met le tableau à jour |
+| `python src\alternance\postuler --reponses` | écrit seulement les réponses aux questions qui manquent |
+| `python src\alternance\maj_tableau` | met le tableau à jour d'après ta messagerie et te pose des questions (`--voir` = lecture seule) |
+| `python src --agent` | agent en chat (fichiers, PowerShell, web) |
 | `python src\tour etat / reveiller / veille / eteindre / redemarrer / annuler` | pilotage de la tour |
 
 Ajoute `--essai` aux scripts de la routine pour tout simuler sans rien écrire.
@@ -202,7 +202,7 @@ Les valeurs par défaut de la rubrique `tour` (dans `src/tour/config.py`) ne ser
 ## 4. Réglages de la routine : `config_alternance.json`
 
 Fichier `alternance/donnees/config_alternance.json`. **Tout se règle aussi dans la page Paramètres** de l'interface
-(liste complète, valeurs par défaut et aides dans `alternance/src/reglages.py`) ; un réglage absent du fichier prend sa valeur par défaut.
+(liste complète, valeurs par défaut et aides dans `src/alternance/reglages/`) ; un réglage absent du fichier prend sa valeur par défaut.
 
 Réglages plus fins, absents de la config d'exemple : longueur des relances et des réponses (`redaction.longueur_relance`,
 `redaction.longueur_reponses`), intitulés et consignes des trois questions La Bonne Alternance (`redaction.questions`),
@@ -275,7 +275,7 @@ Tous les autres brouillons sont prêts à partir (dans Gmail, la recherche `in:d
    }
    ```
    Ce fichier n'est pas envoyé sur GitHub. Ne mets jamais ton mot de passe Google normal.
-4. Teste sans rien écrire : `python alternance\relances.py --essai`.
+4. Teste sans rien écrire : `python src\alternance\relances.py --essai`.
 
 Autres messageries IMAP : même principe avec leur serveur (Yahoo : `imap.mail.yahoo.com`, OVH, Orange, Free…).
 Les comptes **Microsoft** (Outlook.com / Hotmail, et les comptes professionnels ou scolaires Microsoft 365)
@@ -283,7 +283,7 @@ refusent l'IMAP par mot de passe : garde Outlook pour eux.
 
 Les relances que tu programmes dans Gmail sont reconnues (statut « Relance programmée »), puis « Relancé »
 une fois parties. Avec une autre messagerie IMAP, qui ne montre pas les mails programmés, une relance qui quitte
-les Brouillons sans être encore envoyée est supposée programmée ; si tu l'as supprimée, `python alternance\maj_tableau.py` corrige la ligne.
+les Brouillons sans être encore envoyée est supposée programmée ; si tu l'as supprimée, `python src\alternance\maj_tableau` corrige la ligne.
 
 Si Office est installé ailleurs que d'habitude, indique le chemin d'`OUTLOOK.EXE` dans Paramètres → Avancé (`outlook.chemins_exe`).
 
@@ -315,7 +315,7 @@ la page **Paramètres**. Modèle : `interdits.example.md`.
   de mail ; sinon formulaire La Bonne Alternance (seulement si sa page a un bouton « Postuler », c'est-à-dire si
   l'API donne un destinataire `recipient_id` ; sinon ce n'est qu'une fiche), ou formulaire du site (statut « À postuler (formulaire du site) »).
   Le site et le formulaire trouvés sont notés dans la colonne Notes.
-- Le tableau suit les envois, réponses, adresses invalides et relances ; `maj_tableau.py` comble le reste.
+- Le tableau suit les envois, réponses, adresses invalides et relances ; `python src\alternance\maj_tableau` comble le reste.
 - Réponses reçues par mail, classées par le modèle : « Entretien », « Réponse positive », « Refus »,
   « Candidature transmise » (« j'ai fait suivre aux RH / au service » : plus de relance, mais la réponse suivante
   est classée), « Réponse à lire » (le reste) ; un accusé de réception automatique ne change rien.
@@ -338,17 +338,16 @@ la page **Paramètres**. Modèle : `interdits.example.md`.
 
 ```
 lm_agent/
-├── lmagent.py                 point d'entrée unique (interface, routines…) ; devient LMAgent.exe
+├── lmagent.py                 lanceur de 3 lignes (tâches planifiées, raccourcis) : fait comme python src
 ├── config.example.json        modèle de config.json (réglages de l'agent)
-├── src/                       agent IA (LM Studio, journal), tour, emplacements, mises à jour, version
-├── alternance/
-│   ├── relances.py, recherche.py, alternance.py, postuler.py, maj_tableau.py   scripts à lancer
-│   ├── donnees/               tes données (non versionnées) + leurs modèles *.example.*
-│   └── src/                   modules internes de la routine
-├── web/
-│   ├── app.py                 interface web (http://127.0.0.1:8765)
-│   ├── src/                   pages, actions, lecture du tableau…
-│   └── templates/, static/    HTML, style et JavaScript
+├── src/                       tout le code Python : un dossier par sujet, une fonction par fichier
+│   ├── __main__.py, lmagent/  point d'entrée (python src) ; devient LMAgent.exe
+│   ├── agent/, tour/, chrome/…   agent IA (LM Studio, journal), tour, Chrome, emplacements, mises à jour, version
+│   ├── alternance/            la routine et ses modules ; à lancer : relances.py, recherche.py, alternance/,
+│   │                          postuler/, maj_tableau/ (un dossier se lance par son nom : python src\alternance\postuler)
+│   └── web/                   interface web (http://127.0.0.1:8765) : pages, actions, lecture du tableau…
+├── alternance/donnees/        tes données (non versionnées) + leurs modèles *.example.*
+├── web/                       templates/, static/ (HTML, style et JavaScript), extension/ (extension Chrome)
 ├── outils/                    lancer_interface.bat, planifier.ps1, génération du logo
 ├── installeur/                compilation de LMAgent.exe et de l'installeur .msi
 ├── docs/                      GUIDE_TOUR.md (installer la tour)
@@ -357,26 +356,26 @@ lm_agent/
                                config.json, linkedin/, pieces_jointes/, logs/, workspace/, corbeille/, taches/
 ```
 
-| Module (`alternance/src/` ; un nom finissant par `/` est un dossier de petits modules) | Rôle |
+| Module (`src/alternance/` : chaque module est un dossier, avec un fichier par fonction) | Rôle |
 |---|---|
-| `commun.py` | réglages partagés (config, profil, contre-prompt, mode essai) |
-| `reglages.py` | liste de tous les réglages modifiables (valeurs par défaut, aides) ; lue par le code et la page Paramètres |
-| `donnees.py` | emplacement des données personnelles (`alternance/donnees/`), rangement automatique des anciens fichiers |
-| `jours.py` | jours ouvrables, fériés, heure d'envoi des relances |
-| `modele.py` | appels au modèle IA |
-| `mails.py` | outils sur les adresses et le texte |
+| `commun/` | réglages partagés (config, profil, contre-prompt, mode essai) |
+| `reglages/` | liste de tous les réglages modifiables (valeurs par défaut, aides) ; lue par le code et la page Paramètres |
+| `donnees/` | emplacement des données personnelles (`alternance/donnees/`), rangement automatique des anciens fichiers |
+| `jours/` | jours ouvrables, fériés, heure d'envoi des relances |
+| `modele/` | appels au modèle IA |
+| `mails/` | outils sur les adresses et le texte |
 | `tableau/` | tableau de suivi Excel (colonnes, statuts, doublons) |
-| `messagerie.py` | choix de la messagerie (réglage `messagerie.type`) |
-| `outlook.py` | Outlook classique : lecture, brouillons, boîte d'envoi |
+| `messagerie/` | choix de la messagerie (réglage `messagerie.type`) |
+| `outlook/` | Outlook classique : lecture, brouillons, boîte d'envoi |
 | `imap/` | Gmail / IMAP : lecture, brouillons déposés sur le serveur |
-| `suivi/` | mise à jour du suivi et relances ; candidatures faites ailleurs (`ailleurs.py`) |
-| `sources.py` | liste « À contacter », alertes LinkedIn, La Bonne Alternance |
-| `candidatures.py` | choix et rédaction des nouvelles candidatures |
+| `suivi/` | mise à jour du suivi et relances ; candidatures faites ailleurs (`ailleurs/`) |
+| `sources/` | liste « À contacter », alertes LinkedIn, La Bonne Alternance |
+| `candidatures/` | choix et rédaction des nouvelles candidatures |
 | `sites/` | site des entreprises : le trouver, y chercher une adresse ou un formulaire de contact |
-| `reponses.py` | candidatures par formulaire : lettre et réponses aux questions |
-| `refus.py` | liste des entreprises écartées par le filtre d'activité |
+| `reponses/` | candidatures par formulaire : lettre et réponses aux questions |
+| `refus/` | liste des entreprises écartées par le filtre d'activité |
 
-Les modules de l'interface (`web/src/`) sont décrits dans l'en-tête de `web/app.py`.
+Les modules de l'interface (`src/web/`) sont décrits dans l'en-tête de `src/web/app/__init__.py`.
 
 ---
 

@@ -1,5 +1,6 @@
-"""Point d'entrée unique (lmagent.py) et routines planifiées (web/src/planification.py).
+"""Point d'entrée unique (src/lmagent/, python src) et routines planifiées (src/web/planification.py).
 Aucune routine ne tourne vraiment : alternance, sous-processus et schtasks sont simulés."""
+import importlib
 import subprocess
 import sys
 import types
@@ -92,7 +93,7 @@ class TestRoutine:
                   "lmagent.routine(['--routine', 'relances', '--fois', '3'])")
         journal = tmp_path / "web_routine.txt"
         with open(journal, "w", encoding="utf-8") as sortie:
-            subprocess.run([sys.executable, "-c", script], cwd=os.path.dirname(lmagent.__file__), stdout=sortie,
+            subprocess.run([sys.executable, "-c", script], cwd=os.path.dirname(os.path.dirname(lmagent.__file__)), stdout=sortie,
                            stderr=subprocess.STDOUT, check=True, env={**os.environ, "LMAGENT_SORTIE": str(journal)})
         lignes = [l for l in journal.read_text(encoding="utf-8").splitlines() if l.strip()]
         attendu = []
@@ -123,7 +124,7 @@ class TestSansConsole:
             return f
         avant = sys.stdout, sys.stderr
         monkeypatch.setattr(lmagent, "sans_console", lambda: True)
-        monkeypatch.setattr(lmagent, "open", ouvrir, raising=False)
+        monkeypatch.setattr(importlib.import_module("lmagent.sortie_vers_fichier"), "open", ouvrir, raising=False)
         monkeypatch.delenv("LMAGENT_SORTIE", raising=False)
         monkeypatch.setattr(lmagent, "ouvrir_console", lambda: setattr(sys, "stdout", "console"))
         monkeypatch.setattr("emplacements.dossier", lambda nom: tmp_path / nom)
@@ -172,7 +173,7 @@ def test_emojis_dans_un_fichier_recu_en_sortie(tmp_path):
     journal = tmp_path / "journal.txt"
     script = "import lmagent; lmagent.preparer_sortie(['--routine', 'recherche']); print('🧠 Modèle utilisé')"
     with open(journal, "w", encoding="utf-8") as sortie:
-        r = subprocess.run([sys.executable, "-X", "utf8=0", "-c", script], cwd=os.path.dirname(lmagent.__file__),
+        r = subprocess.run([sys.executable, "-X", "utf8=0", "-c", script], cwd=os.path.dirname(os.path.dirname(lmagent.__file__)),
                            stdout=sortie, stderr=subprocess.STDOUT, env=env)
     assert r.returncode == 0, journal.read_text(encoding="utf-8", errors="replace")
     assert journal.read_text(encoding="utf-8") == "🧠 Modèle utilisé\n"
@@ -188,7 +189,7 @@ def test_journal_visible_en_temps_reel(tmp_path):
     script = ("import time, lmagent; lmagent.preparer_sortie(['--routine', 'recherche']); "
               "print('🔎 première ligne'); time.sleep(30)")
     with open(journal, "w", encoding="utf-8") as sortie:
-        p = subprocess.Popen([sys.executable, "-c", script], cwd=os.path.dirname(lmagent.__file__),
+        p = subprocess.Popen([sys.executable, "-c", script], cwd=os.path.dirname(os.path.dirname(lmagent.__file__)),
                              stdout=sortie, stderr=subprocess.STDOUT, env=env)
         try:
             limite = time.time() + 15

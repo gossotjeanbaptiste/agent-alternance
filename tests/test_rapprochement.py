@@ -1,4 +1,4 @@
-"""Rapprochement d'un mail reçu avec sa candidature (alternance/src/rapprochement.py) et suivi des réponses
+"""Rapprochement d'un mail reçu avec sa candidature (src/alternance/rapprochement.py) et suivi des réponses
 des candidatures faites autrement qu'en mail. Messagerie et modèle simulés."""
 from datetime import date, timedelta
 

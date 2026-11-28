@@ -2,8 +2,8 @@
 from datetime import date, timedelta
 
 import rapport
-import rapport_journal
-import rapport_tableau
+from rapport import bilan as rapport_tableau
+from rapport import journal as rapport_journal
 
 AUJ = date.today()
 JOURNAL = """[09:00:00] ===== ROUTINE ALTERNANCE (tout) =====

@@ -1,4 +1,4 @@
-"""Bouton « Écrire ce qui manque » (web/src/redaction.py) : modèle et rédaction simulés, rien n'est lancé."""
+"""Bouton « Écrire ce qui manque » (src/web/redaction.py) : modèle et rédaction simulés, rien n'est lancé."""
 import pytest
 
 import lettres

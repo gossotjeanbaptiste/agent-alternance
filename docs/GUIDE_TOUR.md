@@ -110,7 +110,7 @@ Elle doit se rallumer et LM Studio répondre (« Tour réveillée et LM Studio p
 
 ## Comment ça marche ensuite
 
-- Quand tu lances `relances.py`, `recherche.py` ou `alternance.py` :
+- Quand tu lances `relances.py`, `recherche.py` ou `alternance` (ou une routine depuis la page Routines) :
   1. ce qui est éteint est rallumé : Tailscale du ThinkPad, la tour si elle dort (**Wake-on-LAN**),
      Tailscale de la tour (par le réseau local), le **serveur LM Studio** de la tour (par SSH) ;
   2. chargement du modèle, travail ;

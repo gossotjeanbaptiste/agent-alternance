@@ -1,4 +1,4 @@
-"""Page LinkedIn : import de l'export (Connections.csv ou archive .zip) et ajout d'une relation (web/src/relations.py)."""
+"""Page LinkedIn : import de l'export (Connections.csv ou archive .zip) et ajout d'une relation (src/web/relations.py)."""
 import io
 import zipfile
 

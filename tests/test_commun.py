@@ -1,4 +1,4 @@
-"""Contre-prompt, signature des mails, chemins (alternance/src/commun.py), appels au modèle (modele.py)
+"""Contre-prompt, signature des mails, chemins (src/alternance/commun.py), appels au modèle (modele.py)
 et choix de la messagerie (messagerie.py)."""
 from pathlib import Path
 

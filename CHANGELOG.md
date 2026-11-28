@@ -3,6 +3,12 @@
 Une ligne par version publiée (la plus récente en haut) : ce qui a changé pour l'utilisateur.
 Les mentions « tour » ne concernent que la version avec la tour (branche `main`).
 
+## 1.6 — import d'un tableau de suivi, code réorganisé
+
+- **1.6.0** (28/11/2026) — Import d'un tableau de suivi tenu ailleurs (Excel, LibreOffice, CSV… : page Suivi et
+  assistant ; le fichier d'origine est gardé intact) ; en quittant, la tour n'est mise en veille que si tu le
+  confirmes ; note du canal corrigée dans l'assistant de candidature ; code réorganisé (depuis le code : python src).
+
 ## 1.5 — interface refaite
 
 - **1.5.0** (27/11/2026) — Interface refaite : tableau de bord (semaines numérotées, étapes des candidatures),

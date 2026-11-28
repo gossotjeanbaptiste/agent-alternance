@@ -1,4 +1,4 @@
-"""Emplacement des données personnelles et rangement automatique (alternance/src/donnees.py).
+"""Emplacement des données personnelles et rangement automatique (src/alternance/donnees.py).
 Tous les tests travaillent dans des dossiers temporaires passés en paramètre."""
 import json
 

@@ -1,4 +1,4 @@
-"""Formulaire La Bonne Alternance prérempli (alternance/src/formulaire_lba.py, web/src/formulaire_web.py) et client
+"""Formulaire La Bonne Alternance prérempli (src/alternance/formulaire_lba.py, src/web/formulaire_web.py) et client
 Chrome (src/chrome/). Chrome n'est jamais lancé : l'onglet est simulé."""
 import pytest
 

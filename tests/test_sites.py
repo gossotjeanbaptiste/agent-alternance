@@ -1,4 +1,4 @@
-"""Sites des entreprises : trouver le site, une adresse ou un formulaire de contact (alternance/src/sites/).
+"""Sites des entreprises : trouver le site, une adresse ou un formulaire de contact (src/alternance/sites/).
 Le réseau est simulé : _lire (pages des sites) et urlopen (recherche web) sont remplacés."""
 import io
 

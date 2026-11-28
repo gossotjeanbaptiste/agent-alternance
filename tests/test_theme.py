@@ -1,4 +1,4 @@
-"""Thème de l'interface (web/src/theme.py, réglage « interface.theme ») : système par défaut, clair ou sombre."""
+"""Thème de l'interface (src/web/theme.py, réglage « interface.theme ») : système par défaut, clair ou sombre."""
 import commun
 import theme
 

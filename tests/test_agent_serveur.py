@@ -1,4 +1,4 @@
-"""Chargement du modèle sur la tour (src/agent/serveur.py, branche main) : API REST de LM Studio simulée."""
+"""Chargement du modèle sur la tour (src/agent/serveur/, branche main) : API REST de LM Studio simulée."""
 import http.client
 
 import pytest

@@ -1,4 +1,4 @@
-"""Sources d'entreprises (alternance/src/sources.py) et liste des entreprises écartées (refus.py).
+"""Sources d'entreprises (src/alternance/sources.py) et liste des entreprises écartées (refus.py).
 L'API La Bonne Alternance est simulée."""
 import csv
 import io

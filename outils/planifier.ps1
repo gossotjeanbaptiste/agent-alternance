@@ -57,10 +57,14 @@ if ($Maintenant) {
     exit
 }
 
-# Une routine Python dédiée (ex. alternance\alternance.py) ou une consigne taches\<nom>.txt
-$Script = Get-ChildItem "$Dossier\*\$Tache.py", "$Dossier\$Tache.py" -ErrorAction SilentlyContinue | Select-Object -First 1
+# Une routine Python dédiée (ex. src\alternance\relances.py, ou le dossier src\alternance\alternance)
+# ou une consigne taches\<nom>.txt
+$Script = Get-ChildItem "$Dossier\src\*\$Tache.py", "$Dossier\src\*\$Tache\__main__.py", "$Dossier\$Tache.py" `
+    -ErrorAction SilentlyContinue | Select-Object -First 1
 if ($Script) {
-    $Arguments = "`"$($Script.FullName)`""
+    # un dossier (paquet avec __main__.py) se lance par son nom : python src\alternance\alternance
+    $Chemin = if ($Script.Name -eq "__main__.py") { $Script.DirectoryName } else { $Script.FullName }
+    $Arguments = "`"$Chemin`""
 } elseif (Test-Path "$Perso\taches\$Tache.txt") {
     $Arguments = "`"$Dossier\lmagent.py`" --agent --tache $Tache"
 } else {

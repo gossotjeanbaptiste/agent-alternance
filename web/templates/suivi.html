@@ -30,6 +30,15 @@
   <label class="champ">Notes <textarea id="a-Notes" class="zone" rows="2"></textarea></label>
   <div class="actions"><button class="principal" onclick="ajouter()">➕ Ajouter au suivi</button></div>
 </details>
+<details class="carte pli-section" id="pli-importer">
+  <summary><h2 style="display:inline">📥 Importer un tableau de suivi</h2></summary>
+  <p class="doux">Un tableau tenu ailleurs (Excel, LibreOffice, Google Sheets exporté, CSV, JSON…) : les colonnes sont reconnues
+    d'après leur nom (Entreprise ou Société, Poste, Ville, Statut, Date…) et mises au format de LMAgent ; ce qui n'a pas de place va
+    dans Notes. Les entreprises déjà suivies ne sont pas reprises. Ton fichier est d'abord copié tel quel (dossier « imports » de
+    tes données, jamais modifié) et le tableau actuel y est sauvegardé.</p>
+  <input type="file" id="fichier-suivi">
+  <div class="actions"><button class="principal" onclick="importerSuivi()">📥 Importer</button></div>
+</details>
 <dialog id="fiche" class="carte fiche">
   <h2>✏️ Fiche de <span id="f-titre"></span></h2>
   <p class="doux">Plusieurs adresses mail possibles, séparées par « ; » : toutes servent au suivi des réponses et
@@ -121,6 +130,17 @@ async function ajouter(forcer) {
   }
   annoncer(r.message || (r.ok ? "Ajoutée." : "Erreur"), !r.ok);
   if (r.ok) location.reload();
+}
+async function importerSuivi() {
+  const f = document.getElementById("fichier-suivi").files[0];
+  if (!f) { annoncer("Choisis le fichier de ton tableau de suivi.", true); return; }
+  const fd = new FormData();
+  fd.append("fichier", f);
+  const r = await fetch("/api/suivi/importer", {method: "POST", headers: {"X-Jeton": JETON}, body: fd});
+  const j = await r.json().catch(() => ({ok: false, message: "Erreur " + r.status}));
+  if (!j.ok) { annoncer(j.message, true); return; }
+  alert(j.message);
+  recharger();
 }
 function filtrer() {
   const q = document.getElementById("recherche").value.toLowerCase();

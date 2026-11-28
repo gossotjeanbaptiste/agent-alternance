@@ -1,4 +1,4 @@
-"""Jours ouvrables, jours fériés, dates et heures des relances (alternance/src/jours.py)."""
+"""Jours ouvrables, jours fériés, dates et heures des relances (src/alternance/jours.py)."""
 from datetime import date, datetime, timedelta
 
 import pytest

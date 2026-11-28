@@ -6,32 +6,22 @@ from pathlib import Path
 
 RACINE = Path(SPECPATH).resolve().parent
 
-# modules chargés par le code via sys.path (PyInstaller ne les voit pas tout seul)
-MODULES = [
-    # alternance/src
-    "candidatures", "commun", "donnees", "imap", "jours", "mails", "messagerie", "modele", "outlook",
-    "pays", "rapprochement", "formulaire_lba", "formulaire_lba_chrome", "lba_recherche", "refus", "reglages", "reponses", "sites", "sources", "suivi", "tableau",
-    # alternance/ (scripts appelés par lmagent)
-    "alternance", "postuler", "maj_tableau", "reponses_lba",
-    # web/src et web/app.py
-    "api", "assistant", "auth", "chemins", "ecartees", "lettres", "pages", "parametres", "planification", "redaction", "reglages_web", "formulaire_web", "extension_lba", "vers_lba",
-    "relations", "routines", "securite", "suivi_donnees", "tour_web", "icone_tache", "veille_tour", "theme", "fiche", "rapport", "rapport_journal", "rapport_tableau", "rapport_ia", "rapport_contexte", "rapport_md", "api_rapport", "statistiques", "rapport_consignes", "api_linkedin", "categories_reglages", "dechargement", "app",
-    # src/ (modules de la racine du projet)
-    "agent", "tour", "emplacements", "version", "mise_a_jour", "maj_code", "boucle", "sans_fenetre", "avancement",
+# modules chargés par le code via sys.path (PyInstaller ne les voit pas tout seul) : tous les fichiers .py des
+# racines du code, sous-dossiers compris (installeur/modules_du_code.py, vérifié par tests/test_installeur.py)
+import sys
+sys.path.insert(0, str(RACINE / "installeur"))
+from modules_du_code import modules_du_code  # noqa: E402
+
+MODULES = modules_du_code(RACINE) + [
     # dépendances chargées dynamiquement
     "win32com", "win32com.client", "pythoncom", "pywintypes", "win32timezone",
     # icône de la zone de notification
     "pystray", "pystray._win32", "PIL.Image", "PIL.PngImagePlugin",
 ]
-# modules découpés en dossiers (src/agent/, alternance/src/tableau/…) : chacun de leurs modules, trouvé tout seul
-for dossier in ("src", "alternance/src"):
-    for init in sorted((RACINE / dossier).glob("*/__init__.py")):
-        MODULES += [f"{init.parent.name}.{f.stem}" for f in sorted(init.parent.glob("*.py"))
-                    if f.stem not in ("__init__", "__main__")]
 
 a = Analysis(
-    [str(RACINE / "lmagent.py")],
-    pathex=[str(RACINE / p) for p in ("alternance/src", "alternance", "web/src", "web", "src", ".")],
+    [str(RACINE / "src" / "__main__.py")],      # python src (lmagent.py, à la racine, ne sert que depuis le code)
+    pathex=[str(RACINE / p) for p in ("src/alternance", "src/web", "src")],
     datas=[
         (str(RACINE / "web" / "templates"), "web/templates"),
         (str(RACINE / "web" / "static"), "web/static"),
@@ -52,7 +42,7 @@ exe = EXE(
     exclude_binaries=True,
     name="LMAgent",
     icon=str(RACINE / "web" / "static" / "favicon.ico"),
-    console=False,         # pas de fenêtre noire : icône près de l'horloge, sortie dans logs/ (voir lmagent.py)
+    console=False,         # pas de fenêtre noire : icône près de l'horloge, sortie dans logs/ (voir src/lmagent/)
     upx=False,
 )
 coll = COLLECT(exe, a.binaries, a.datas, name="LMAgent", upx=False)

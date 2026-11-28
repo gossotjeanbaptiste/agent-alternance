@@ -1,4 +1,4 @@
-"""Tableau de suivi Excel, statuts, doublons (alternance/src/tableau/)."""
+"""Tableau de suivi Excel, statuts, doublons (src/alternance/tableau/)."""
 from datetime import date, datetime
 
 import openpyxl

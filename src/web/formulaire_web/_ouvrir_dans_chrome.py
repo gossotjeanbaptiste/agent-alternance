@@ -1,0 +1,11 @@
+def _ouvrir_dans_chrome(lien, donnees, port, extension):
+    """Chrome : l'extension LMAgent dans le Chrome habituel, ou une fenêtre Chrome à part pilotée par LMAgent.
+    Renvoie (ok, message)."""
+    if extension:
+        import extension_lba
+        extension_lba.ouvrir_dans_chrome(lien, extension_lba.deposer(donnees), port)
+        return True, ("Fiche ouverte dans ton Chrome : l'extension LMAgent remplit le formulaire (rien ne "
+                      "se remplit ? installe l'extension, voir l'aide en haut de la page). Relis puis "
+                      "envoie toi-même, et enfin « ✅ Envoyée » ici")
+    import formulaire_lba_chrome
+    return formulaire_lba_chrome.ouvrir_et_remplir(lien, donnees)

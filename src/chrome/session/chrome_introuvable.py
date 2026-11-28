@@ -1,0 +1,2 @@
+class ChromeIntrouvable(RuntimeError):
+    pass

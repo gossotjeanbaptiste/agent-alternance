@@ -1,5 +1,5 @@
 """Ce PC fait tourner le modèle, dans l'ordre : carte dédiée, NPU Intel (OpenVINO), carte du processeur, processeur
-(src/agent/materiel.py, local.py). LM Studio, PowerShell et OVMS sont simulés."""
+(src/agent/materiel/, local/). LM Studio, PowerShell et OVMS sont simulés."""
 import subprocess
 from types import SimpleNamespace
 

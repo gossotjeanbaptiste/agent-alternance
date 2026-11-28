@@ -1,4 +1,4 @@
-"""Authentification de l'interface (web/src/auth.py, securite.py, routes de connexion).
+"""Authentification de l'interface (src/web/auth.py, securite.py, routes de connexion).
 Le compte vit dans le dossier de données temporaire des tests."""
 import json
 

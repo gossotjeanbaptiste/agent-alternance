@@ -1,12 +1,12 @@
-"""Rapport rédigé par le modèle (web/src/rapport_ia.py, rapport_contexte.py, rapport_md.py) : modèle simulé."""
+"""Rapport rédigé par le modèle (src/web/rapport_ia.py, rapport_contexte.py, rapport_md.py) : modèle simulé."""
 from datetime import date, timedelta
 
 import pytest
 
 import rapport
-import rapport_contexte
-import rapport_ia
-import rapport_md
+from rapport import contexte_ia as rapport_contexte
+from rapport import ia as rapport_ia
+from rapport import rendu as rapport_md
 import redaction
 import routines
 

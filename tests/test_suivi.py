@@ -1,4 +1,4 @@
-"""Mise à jour du suivi et relances (alternance/src/suivi/). Messagerie et modèle simulés."""
+"""Mise à jour du suivi et relances (src/alternance/suivi/). Messagerie et modèle simulés."""
 from datetime import date, datetime, timedelta
 
 import pytest

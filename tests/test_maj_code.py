@@ -1,4 +1,4 @@
-"""Mise à jour depuis le code (src/maj_code.py) : git pull en avance rapide, puis relance de l'interface."""
+"""Mise à jour depuis le code (src/maj_code/) : git pull en avance rapide, puis relance de l'interface."""
 import pytest
 
 import maj_code
@@ -26,7 +26,7 @@ def test_deja_a_jour(git):
 
 
 def test_fichiers_modifies_rien_n_est_tire(git):
-    git["rep"]["status"] = (0, " M web/app.py")
+    git["rep"]["status"] = (0, " M src/web/app.py")
     relancer, message = maj_code.mettre_a_jour()
     assert not relancer and "modifiés" in message and "pull" not in git["appels"]
 

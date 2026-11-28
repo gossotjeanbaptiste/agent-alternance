@@ -3,29 +3,28 @@ Agent IA local — LM Studio + Qwen3.5 9B
 Aucune dépendance externe (bibliothèque standard Python uniquement).
 
 Modes :
-    python lmagent.py --agent                   -> chat interactif (demande avant chaque action)
-    python lmagent.py --agent --tache trier     -> exécute taches/trier.txt sans intervention
-    python lmagent.py --agent --task "consigne" -> exécute une consigne sans intervention
+    python src --agent                          -> chat interactif (demande avant chaque action)
+    python src --agent --tache trier            -> exécute taches/trier.txt sans intervention
+    python src --agent --task "consigne"        -> exécute une consigne sans intervention
 
 Réglages : config.json   |   Journal : logs/   |   Fichiers "supprimés" : corbeille/
 
 Ce paquet tient la configuration et l'état partagé (serveur choisi, modèles à décharger…). Ses modules lisent
 cet état et s'appellent entre eux par `agent.X` : une valeur ou une fonction se remplace (tests) à un seul endroit.
-    fichiers.py      outils de fichiers proposés au modèle (limités aux dossiers autorisés)
-    outils.py        PowerShell, page web, liste des outils et consigne système
-    lmstudio.py      appels de base à LM Studio (API REST, lms.exe)
-    moteur.py        choix du moteur LM Studio (CUDA, Vulkan, processeur)
-    materiel.py      carte graphique dédiée ou intégrée, NPU Intel
-    local.py         ce PC, dans l'ordre : carte dédiée, NPU, carte du processeur, processeur
-    npu.py           le modèle sur le NPU (OpenVINO Model Server) ; npu_installation.py : téléchargements
-    serveur.py       choix du serveur (tour puis ce PC), chargement du modèle, requêtes
-    liberation.py    à la fin : modèle déchargé, LM Studio refermé, tour rendormie
-    conversation.py  chat interactif, tâches automatiques, ligne de commande
+    fichiers/        outils de fichiers proposés au modèle (limités aux dossiers autorisés)
+    outils/          PowerShell, page web, liste des outils et consigne système
+    lmstudio/        appels de base à LM Studio (API REST, lms.exe)
+    moteur/          choix du moteur LM Studio (CUDA, Vulkan, processeur)
+    materiel/        carte graphique dédiée ou intégrée, NPU Intel
+    local/           ce PC, dans l'ordre : carte dédiée, NPU, carte du processeur, processeur
+    npu/             le modèle sur le NPU (OpenVINO Model Server) ; npu_installation/ : téléchargements
+    serveur/         choix du serveur (tour puis ce PC), chargement du modèle, requêtes
+    liberation/      à la fin : modèle déchargé, LM Studio refermé, tour rendormie
+    conversation/    chat interactif, tâches automatiques, ligne de commande
 """
 import atexit
 import json
 import os
-from datetime import datetime
 from pathlib import Path
 
 import emplacements  # où vivent config, journaux… : dossier du projet ou %APPDATA%\LMAgent
@@ -49,13 +48,7 @@ if emplacements.config_agent().exists():
     CONFIG.update(json.loads(emplacements.config_agent().read_text(encoding="utf-8")))
 
 
-def utiliser_tour(config=None):
-    """Vrai si un deuxième PC (la tour) fait tourner l'IA. Réglage « utiliser_tour » ; s'il est absent
-    (anciennes configs), déduit de la liste des serveurs (un serveur autre que « ce PC »)."""
-    c = CONFIG if config is None else config
-    if "utiliser_tour" in c:
-        return bool(c["utiliser_tour"])
-    return any(s.get("url") != "local" for s in c.get("serveurs") or [])
+from .utiliser_tour import utiliser_tour  # noqa: E402,F401
 
 
 LMS = Path(os.path.expanduser(CONFIG.get("lms_local") or "~/.lmstudio/bin/lms.exe"))
@@ -71,15 +64,8 @@ LMSTUDIO_LOCAL_OUVERT_PAR_SCRIPT = False  # True si LM Studio était fermé sur 
 
 
 # --- Journal -----------------------------------------------------------------
-def log(msg: str):
-    line = f"[{datetime.now():%H:%M:%S}] {msg}"
-    with open(LOGS / f"{datetime.now():%Y-%m-%d}.log", "a", encoding="utf-8") as f:
-        f.write(line + "\n")
-
-
-def say(msg: str):
-    print(msg)
-    log(msg)
+from .log import log  # noqa: E402,F401
+from .say import say  # noqa: E402,F401
 
 
 # --- Les parties de l'agent (importées après l'état, qu'elles lisent par agent.X) ----------------
