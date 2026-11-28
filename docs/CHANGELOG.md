@@ -9,6 +9,8 @@ Les mentions « tour » ne concernent que la version avec la tour (branche `main
 
 ## 1.6 — import d'un tableau de suivi, code réorganisé
 
+- **1.6.3** (28/11/2026) — En quittant par ⏻, les questions s'affichent dans une fenêtre de LMAgent avec Oui / Non
+  (plus la fenêtre « OK / Annuler » du navigateur).
 - **1.6.2** (28/11/2026) — Nouvelle version annoncée en haut de chaque page (et dans Paramètres) : installer
   d'un clic, télécharger l'installeur ou lire les nouveautés ; « Plus tard » cache l'annonce jusqu'à la suivante.
 - **1.6.1** (28/11/2026) — Page À postuler : regroupées par source, les candidatures s'affichent en colonnes côte à
