@@ -120,6 +120,9 @@ Elle doit se rallumer et LM Studio répondre (« Tour réveillée et LM Studio p
 - Si la tour ne se réveille pas (hors de chez toi, Wake-on-LAN pas réglé…), le script bascule
   sur le modèle du ThinkPad, plus lent mais la routine ne saute pas.
 - Pour que la tour se rendorme après le travail : `"veille_apres": true` dans `config.json` (rubrique `tour`).
+- En quittant LMAgent (bouton ⏻, icône près de l'horloge ou Ctrl+C), une question propose de mettre la tour en
+  veille ; elle n'est endormie que si tu réponds oui (et jamais si sa carte graphique est occupée). Pour ne plus
+  avoir la question : Paramètres → Modèle et tour, « Proposer de mettre la tour en veille quand je quitte LMAgent ».
 
 ## Si tu joues sur la tour
 

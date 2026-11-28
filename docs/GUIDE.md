@@ -1,7 +1,7 @@
 # Guide de démarrage
 
 Ce guide t'accompagne de l'installation à ta première routine. Compte environ une heure, téléchargements compris.
-Pour le détail de chaque réglage, voir le [README](README.md).
+Pour le détail de chaque réglage, voir le [README](../README.md).
 
 > **Rien n'est jamais envoyé à ta place.** LMAgent prépare des brouillons de mails et des lettres : tu relis et
 > tu envoies toi-même.
@@ -19,7 +19,7 @@ Pour le détail de chaque réglage, voir le [README](README.md).
 | Un **jeton La Bonne Alternance** (gratuit) | pour trouver des entreprises qui recrutent en alternance autour de chez toi | conseillé |
 | Ton **CV en PDF** (et ton calendrier d'alternance) | joints aux candidatures | oui |
 | **Google Chrome** (ou Edge, Brave, Vivaldi, Opera) | pour préremplir les formulaires La Bonne Alternance | conseillé |
-| Un **deuxième PC** avec carte graphique (« la tour ») | faire tourner l'IA ailleurs que sur ton PC portable | non (voir [docs/GUIDE_TOUR.md](docs/GUIDE_TOUR.md)) |
+| Un **deuxième PC** avec carte graphique (« la tour ») | faire tourner l'IA ailleurs que sur ton PC portable | non (voir [GUIDE_TOUR.md](GUIDE_TOUR.md)) |
 
 Excel n'est **pas** nécessaire : le tableau de suivi se consulte dans l'interface (page Suivi).
 

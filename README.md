@@ -6,7 +6,7 @@ Agent IA local (LM Studio + Qwen3.5 9B) et routine automatique de recherche d'al
 candidatures et relances écrites par le modèle, déposées en **brouillon** dans **Outlook ou Gmail** (au choix),
 suivi dans un tableau Excel, et une interface web locale pour tout piloter. Rien n'est jamais envoyé automatiquement.
 
-**Première installation ?** Suis le [guide de démarrage](GUIDE.md) : prérequis et configuration pas à pas.
+**Première installation ?** Suis le [guide de démarrage](docs/GUIDE.md) : prérequis et configuration pas à pas.
 
 1. [Installation](#1-installation)
 2. [Utilisation](#2-utilisation)
@@ -307,6 +307,7 @@ la page **Paramètres**. Modèle : `interdits.example.md`.
 - Le modèle tourne de préférence sur la tour : ce qui est éteint est rallumé (Tailscale, tour en veille,
   LM Studio et son serveur — ouvert dans ta session même verrouillée, puis refermé à la fin), puis chargement, travail,
   déchargement (remise en veille seulement si `veille_apres` est activé). Si elle ne répond pas, bascule sur le PC local.
+  En quittant LMAgent, une question propose de la mettre en veille (réglage « Proposer de mettre la tour en veille… »).
 - Rien n'est envoyé automatiquement : les candidatures et relances par mail arrivent en **brouillon** dans Outlook ou Gmail,
   à relire et envoyer. Les candidatures par formulaire (La Bonne Alternance, site de l'entreprise) ne créent pas de brouillon :
   leur lettre est gardée dans `alternance/donnees/reponses_lba.json` et affichée sur la page « À postuler ».
@@ -350,7 +351,7 @@ lm_agent/
 ├── web/                       templates/, static/ (HTML, style et JavaScript), extension/ (extension Chrome)
 ├── outils/                    lancer_interface.bat, planifier.ps1, génération du logo
 ├── installeur/                compilation de LMAgent.exe et de l'installeur .msi
-├── docs/                      GUIDE_TOUR.md (installer la tour)
+├── docs/                      GUIDE.md (démarrage pas à pas), CHANGELOG.md (versions), GUIDE_TOUR.md (la tour)
 ├── tests/                     suite de tests (python -m pytest)
 └── perso/                     tes fichiers quand l'appli est lancée depuis le code (non versionné) :
                                config.json, linkedin/, pieces_jointes/, logs/, workspace/, corbeille/, taches/
