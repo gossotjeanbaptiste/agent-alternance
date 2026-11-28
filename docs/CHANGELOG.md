@@ -3,6 +3,11 @@
 Une ligne par version publiée (la plus récente en haut) : ce qui a changé pour l'utilisateur.
 Les mentions « tour » ne concernent que la version avec la tour (branche `main`).
 
+## À venir (pas encore publié)
+
+- Documentation rangée dans `docs/` (guide de démarrage, historique des versions) et mise à jour.
+- Règle pour les contributeurs : `AGENTS.md` et cet historique sont mis à jour à chaque changement.
+
 ## 1.6 — import d'un tableau de suivi, code réorganisé
 
 - **1.6.0** (28/11/2026) — Import d'un tableau de suivi tenu ailleurs (Excel, LibreOffice, CSV… : page Suivi et
