@@ -58,6 +58,9 @@ Les **mises à jour** de LMAgent s'installent ensuite toutes seules au démarrag
    - **CV** : ton fichier PDF, ajouté aux pièces jointes.
 
    Tu as déjà utilisé LMAgent sur un autre PC ? L'assistant peut **importer** ton ancienne installation.
+   Tu suivais déjà tes candidatures dans un tableau (Excel, LibreOffice, CSV…) ? L'assistant (ou plus tard la page
+   **Suivi**, « 📥 Importer un tableau de suivi ») le met au format de LMAgent : les colonnes sont reconnues d'après
+   leur nom, ce qui n'a pas de place va dans les notes, et ton fichier d'origine est gardé intact.
 
 Tout reste modifiable ensuite dans **Paramètres**, et l'assistant peut être relancé depuis cette page.
 
