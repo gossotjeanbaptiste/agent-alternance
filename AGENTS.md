@@ -13,8 +13,8 @@ où en est le projet.
 - **Français** partout : code, commentaires, messages, journal, README, commits.
 - **Petits fichiers** : un module par sujet ; à la racine seulement `lmagent.py` (lanceur de 3 lignes gardé pour les
   tâches planifiées et raccourcis : fait comme `python src`), le point d'entrée dans `src/lmagent/` ; **tout le code Python est dans `src/`** : `src/alternance/` (scripts des routines et
-  leurs modules), `src/web/` (`app.py` et les modules de l'interface) ; hors de `src/` restent les données
-  (`alternance/donnees/`), les pages (`web/templates/`, `web/static/`, `web/extension/`), `installeur/`, `outils/`. Viser **moins de ~150 lignes**
+  leurs modules), `src/web/` (`app/` et les modules de l'interface) ; hors de `src/` restent les données
+  (`alternance/donnees/`), les pages (`web/templates/`, `web/static/`, `web/extension/`), `installeur/`, `outils/`, la documentation (`docs/` : `GUIDE.md`, `CHANGELOG.md`, `GUIDE_TOUR.md` ; à la racine seulement `README.md`, `AGENTS.md`, `CLAUDE.md`). Viser **moins de ~150 lignes**
   par fichier : un sujet qui grossit devient un **dossier** (paquet Python) de petits modules, sous le même nom
   (`src/agent/`, `src/tour/`, `src/alternance/imap/`, `sites/`, `suivi/`, `tableau/`). Son `__init__.py` ré-exporte
   tout ce que le reste du code utilise : `import tableau`, `agent.CONFIG`, `suivi.mettre_a_jour` marchent comme avant.
@@ -121,7 +121,7 @@ où en est le projet.
   « À postuler (formulaire du site) », puis « Candidaté (mail) » (suivi et relances automatiques),
   « Candidaté (La Bonne Alternance / formulaire du site / LinkedIn / autre canal) » (réponses suivies, sans relance),
   « Relance en brouillon », « Relance programmée », « Relancé », réponses (« Demande de disponibilités » : l'entreprise demande quand tu es disponible, sans date fixée, plus de relance ; « Entretien », « Réponse positive »,
-  « Refus », « Candidature transmise » : suivie sans relance, « Réponse à lire »)… Liste dans `tableau/statuts.py` ; Excel la
+  « Refus », « Candidature transmise » : suivie sans relance, « Réponse à lire »)… Liste dans `tableau/statuts/` ; Excel la
   lit dans une feuille cachée « Statuts » (limite de 255 caractères d'une liste écrite en dur).
 - **Candidature** : adresse mail trouvée (site en France) → brouillon de mail ; sinon formulaire La Bonne Alternance
   **seulement si** l'API donne un `recipient_id` (bouton « Postuler ») ; sinon formulaire de contact du site ; sinon
@@ -145,9 +145,11 @@ où en est le projet.
   et toutes les 6 h (fenêtre de progression de Windows), sauf si le réglage est coupé ; c'est la version installée
   qui installe la suivante, donc une correction de la mise à jour ne vaut qu'à partir de la version d'après.
 
-## Où on en est (17/11/2026)
+## Où on en est (28/11/2026)
 
-Fait et en service : version installée 1.2.1 (installeur, mises à jour automatiques, icône), routines (dont Mails
+Dernière version publiée : **1.6.0** (historique dans `docs/CHANGELOG.md`). Depuis la 1.2 : interface refaite (tableau de bord, Paramètres par catégories, thème clair / sombre), rapport rédigé par le modèle (pour soi ou pour l'école), extension Chrome pour les formulaires La Bonne Alternance (autres navigateurs si Chrome est absent), routines suivies en direct et programmables à plusieurs heures, import d'un tableau de suivi tenu ailleurs, question avant de mettre la tour en veille en quittant, **tout `src/` en une fonction par fichier** (lancement : `python src`).
+
+Fait et en service auparavant : installeur, mises à jour automatiques, icône, routines (dont Mails
 reçus et Réponses La Bonne Alternance, annulables, planifiables), pages À postuler / Écartées (tri, recherche,
 filtres, bouton « Écrire ce qui manque », formulaire La Bonne Alternance prérempli dans Chrome), formulaire d'ajout dans Suivi, sites en France seulement, réponses
 rattachées même depuis un outil de support, une adresse perso ou d'après la signature, diagnostic de LM Studio sur
@@ -171,7 +173,7 @@ tiré des données ; seuls les modèles `*.example.*` de `alternance/donnees/`).
 `vX.Y.Z` poussé sur `public` : le workflow fabrique l'installeur (vérifier ensuite sa taille, ~18 Mo).
 
 **Historique des versions obligatoire** : à **chaque** nouvelle version (chaque tag `vX.Y.Z`), ajouter **avant** de
-publier une ligne en haut de `CHANGELOG.md` (dans la bonne série, `## 1.4 — …` ; nouvelle série si le deuxième chiffre
+publier une ligne en haut de `docs/CHANGELOG.md` (dans la bonne série, `## 1.4 — …` ; nouvelle série si le deuxième chiffre
 change) : `- **X.Y.Z** (JJ/MM/AAAA) — ce qui change pour l'utilisateur`, en une ou deux lignes, en français simple,
 sans nom réel ni détail technique inutile. Committer ce changement sur `main` puis `local-simple` (même fichier sur les
 deux branches) pour qu'il parte avec la version ; le message du commit public de la version reprend la même phrase.

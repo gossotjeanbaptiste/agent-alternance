@@ -7,7 +7,7 @@ Agent IA local (LM Studio + Qwen3.5 9B) et routine automatique de recherche d'al
 candidatures et relances écrites par le modèle, déposées en **brouillon** dans **Outlook ou Gmail** (au choix),
 suivi dans un tableau Excel, et une interface web locale pour tout piloter. Rien n'est jamais envoyé automatiquement.
 
-**Première installation ?** Suis le [guide de démarrage](GUIDE.md) : prérequis et configuration pas à pas.
+**Première installation ?** Suis le [guide de démarrage](docs/GUIDE.md) : prérequis et configuration pas à pas.
 
 1. [Installation](#1-installation)
 2. [Utilisation](#2-utilisation)
@@ -349,6 +349,7 @@ lm_agent/
 ├── web/                       templates/, static/ (HTML, style et JavaScript), extension/ (extension Chrome)
 ├── outils/                    lancer_interface.bat, planifier.ps1, génération du logo
 ├── installeur/                compilation de LMAgent.exe et de l'installeur .msi
+├── docs/                      GUIDE.md (démarrage pas à pas), CHANGELOG.md (versions)
 ├── tests/                     suite de tests (python -m pytest)
 └── perso/                     tes fichiers quand l'appli est lancée depuis le code (non versionné) :
                                config.json, linkedin/, pieces_jointes/, logs/, workspace/, corbeille/, taches/

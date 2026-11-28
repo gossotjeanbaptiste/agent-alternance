@@ -1,7 +1,7 @@
 # Guide de démarrage
 
 Ce guide t'accompagne de l'installation à ta première routine. Compte environ une heure, téléchargements compris.
-Pour le détail de chaque réglage, voir le [README](README.md).
+Pour le détail de chaque réglage, voir le [README](../README.md).
 
 > **Rien n'est jamais envoyé à ta place.** LMAgent prépare des brouillons de mails et des lettres : tu relis et
 > tu envoies toi-même.
