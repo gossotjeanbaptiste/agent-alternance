@@ -12,3 +12,4 @@ from ._git import _git  # noqa: E402,F401
 from .mettre_a_jour import mettre_a_jour  # noqa: E402,F401
 from .commande_relance import commande_relance  # noqa: E402,F401
 from .lancer_relance import lancer_relance  # noqa: E402,F401
+from .nouveautes import nouveautes  # noqa: E402,F401

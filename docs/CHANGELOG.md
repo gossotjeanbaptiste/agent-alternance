@@ -9,6 +9,8 @@ Les mentions « tour » ne concernent que la version avec la tour (branche `main
 
 ## 1.6 — import d'un tableau de suivi, code réorganisé
 
+- **1.6.2** (28/11/2026) — Nouvelle version annoncée en haut de chaque page (et dans Paramètres) : installer
+  d'un clic, télécharger l'installeur ou lire les nouveautés ; « Plus tard » cache l'annonce jusqu'à la suivante.
 - **1.6.1** (28/11/2026) — Page À postuler : regroupées par source, les candidatures s'affichent en colonnes côte à
   côte (le deuxième groupe n'est plus caché en bas de la page) ; guide et historique rangés dans `docs/`.
 - **1.6.0** (28/11/2026) — Import d'un tableau de suivi tenu ailleurs (Excel, LibreOffice, CSV… : page Suivi et

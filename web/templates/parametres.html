@@ -104,6 +104,7 @@
       <h3>Version et mises à jour — v{{ version }}</h3>
       <p>LMAgent version <b>{{ version }}</b>{% if not installee %} (lancé depuis le code : « Vérifier maintenant » récupère les nouveautés par git puis relance l'interface){% endif %}.</p>
       <p class="doux">Les mises à jour s'installent toutes seules (réglage « Mises à jour » plus bas).</p>
+      <div id="maj-dispo" class="maj-dispo"></div>
       <div class="actions"><button onclick="verifierMaj()">🔄 Vérifier maintenant</button></div>
     </div>
     <div class="carte bloc-param" id="pli-mot-de-passe">

@@ -108,3 +108,9 @@ button.petit { padding: 1px 6px; font-size: .85em; }
 
 /* un peu d'air entre une zone de saisie et ses boutons */
 .zone + .actions, .champ + .actions, .carte > .actions:last-child, .lettre + button { margin-top: 12px; }
+
+/* nouvelle version disponible : bandeau en haut des pages (app.js), aussi dans Paramètres */
+.bandeau-maj { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; background: var(--accent-fond);
+  border: 1px solid var(--accent); border-radius: 12px; padding: 10px 16px; margin-bottom: 16px; }
+.bandeau-maj .titre-maj { font-weight: 600; margin-right: auto; }
+.maj-dispo .bandeau-maj { margin: 8px 0 0; }

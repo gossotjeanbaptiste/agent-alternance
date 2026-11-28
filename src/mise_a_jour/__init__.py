@@ -20,6 +20,9 @@ from version import __version__
 API = "https://api.github.com/repos/{depot}/releases/latest"
 DEPOT_DEFAUT = "gossotjeanbaptiste/agent-alternance"
 INTERVALLE_H = 6
+# dernière recherche de nouveauté (annoncer / rafraichir), lue par le bandeau des pages : rien n'est installé
+DISPONIBLE = {"verifie": None, "disponible": False, "version": "", "msi": "", "page": "", "nouveautes": 0,
+              "branche": "", "erreur": ""}
 ENTETES = {"User-Agent": f"LMAgent/{__version__}", "Accept": "application/vnd.github+json"}
 
 # une fonction par fichier ; ré-exportées ici : appeler et remplacer (tests) par mise_a_jour.nom
@@ -39,3 +42,5 @@ from .lancer_detache import lancer_detache  # noqa: E402,F401
 from .verifier import verifier  # noqa: E402,F401
 from .surveiller import surveiller  # noqa: E402,F401
 from .au_demarrage import au_demarrage  # noqa: E402,F401
+from .rafraichir import rafraichir  # noqa: E402,F401
+from .annoncer import annoncer  # noqa: E402,F401

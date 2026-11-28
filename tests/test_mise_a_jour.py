@@ -226,3 +226,71 @@ def test_telechargement_dans_un_dossier_vide_a_chaque_fois(github):
     vieux.write_bytes(b"x")
     msi = mise_a_jour.preparer(mise_a_jour.derniere_version("x/y"))
     assert msi.parent == emplacements.dossier("mises_a_jour") and not vieux.exists()
+
+
+# --- nouvelle version annoncée dans les pages (rien n'est installé) ---------------------------------------------
+@pytest.fixture
+def dispo(monkeypatch):
+    d = {"verifie": None, "disponible": False, "version": "", "msi": "", "page": "", "nouveautes": 0, "branche": "",
+         "erreur": ""}
+    monkeypatch.setattr(mise_a_jour, "DISPONIBLE", d)
+    return d
+
+
+@pytest.mark.parametrize("tag, attendu", [("v9.9.9", True), ("v0.0.1", False)])
+def test_annonce_version_installee(github, dispo, monkeypatch, tag, attendu):
+    monkeypatch.setattr(emplacements, "INSTALLEE", True)
+    monkeypatch.setattr(mise_a_jour, "lancer_installation", lambda msi: pytest.fail("rien ne doit s'installer"))
+    github["tag"] = tag
+    d = mise_a_jour.rafraichir()
+    assert d["disponible"] is attendu and d["version"] == tag[1:] and d["msi"].endswith(".msi") and d["verifie"]
+
+
+def test_annonce_github_injoignable(dispo, monkeypatch):
+    monkeypatch.setattr(emplacements, "INSTALLEE", True)
+
+    def coupe(depot):
+        raise OSError("hors ligne")
+    monkeypatch.setattr(mise_a_jour, "derniere_version", coupe)
+    d = mise_a_jour.rafraichir()
+    assert d["disponible"] is False and "hors ligne" in d["erreur"]
+
+
+@pytest.mark.parametrize("reponses, attendu", [
+    ([(0, "main"), (0, ""), (0, "3")], (3, "main")),
+    ([(0, "main"), (0, ""), (0, "0")], (0, "main")),
+    ([(0, "main"), (1, "réseau coupé")], (0, "main")),
+    ([(1, "pas un dépôt git")], (0, "")),
+])
+def test_nouveautes_depuis_le_code(monkeypatch, dispo, reponses, attendu):
+    import maj_code
+    restantes = list(reponses)
+    monkeypatch.setattr(maj_code, "_git", lambda *a, **k: restantes.pop(0))
+    monkeypatch.setattr(emplacements, "INSTALLEE", False)
+    d = mise_a_jour.rafraichir()
+    assert (d["nouveautes"], d["branche"]) == attendu and d["disponible"] is (attendu[0] > 0) and not restantes
+
+
+def test_annoncer_en_arriere_plan(monkeypatch, dispo):
+    fils, vus = [], []
+    monkeypatch.setattr("threading.Thread", lambda target, daemon: type("F", (), {"start": lambda s: fils.append(target)})())
+    monkeypatch.setattr(mise_a_jour, "rafraichir", lambda: vus.append(1))
+
+    class Fin(Exception):
+        pass
+
+    def dormir(s):
+        assert s == mise_a_jour.INTERVALLE_H * 3600
+        raise Fin
+    monkeypatch.setattr("time.sleep", dormir)
+    mise_a_jour.annoncer()
+    with pytest.raises(Fin):
+        fils[0]()
+    assert vus == [1]
+
+
+def test_etat_lu_par_les_pages(client, dispo):
+    dispo.update(verifie="2026-11-28T18:00:00", disponible=True, version="9.9.9", msi="https://exemple/LMAgent.msi")
+    e = client.get("/api/mise_a_jour/etat").get_json()
+    assert e["disponible"] and e["version"] == "9.9.9" and e["actuelle"] == mise_a_jour.__version__
+    assert 'id="maj-dispo"' in client.get("/parametres").get_data(as_text=True)
