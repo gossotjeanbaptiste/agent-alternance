@@ -8,6 +8,13 @@ où en est le projet.
 
 ## Règles à respecter
 
+- **À CHAQUE mise à jour, OBLIGATOIREMENT, `AGENTS.md` et `docs/CHANGELOG.md` sont mis à jour dans le même commit**
+  (sans exception, même pour un petit changement) :
+  - `AGENTS.md` : tout ce que le changement rend faux ou incomplet (règles, tableau « Où est quoi », fonctionnement,
+    « Où on en est ») ;
+  - `docs/CHANGELOG.md` : une ligne dans la section « À venir » en haut (ce qui change pour l'utilisateur, en français
+    simple ; un changement sans effet visible y est noté aussi, brièvement). À la publication d'une version, ces lignes
+    deviennent la ligne de la version (voir « Historique des versions obligatoire » plus bas).
 - **Ne jamais envoyer de mail** : le script ne fait que des brouillons. Pas d'envoi différé posé par le script non plus
   (l'utilisateur planifie lui-même dans le nouvel Outlook ou Gmail).
 - **Français** partout : code, commentaires, messages, journal, README, commits.
@@ -172,8 +179,8 @@ avec un message rédigé pour l'occasion. Ne publier **que sur demande**, après
 tiré des données ; seuls les modèles `*.example.*` de `alternance/donnees/`). Une version se publie avec un tag
 `vX.Y.Z` poussé sur `public` : le workflow fabrique l'installeur (vérifier ensuite sa taille, ~18 Mo).
 
-**Historique des versions obligatoire** : à **chaque** nouvelle version (chaque tag `vX.Y.Z`), ajouter **avant** de
-publier une ligne en haut de `docs/CHANGELOG.md` (dans la bonne série, `## 1.4 — …` ; nouvelle série si le deuxième chiffre
+**Historique des versions obligatoire** : à **chaque** nouvelle version (chaque tag `vX.Y.Z`), **avant** de publier,
+regrouper les lignes de « À venir » (section vidée ensuite) en une ligne en haut de `docs/CHANGELOG.md` (dans la bonne série, `## 1.4 — …` ; nouvelle série si le deuxième chiffre
 change) : `- **X.Y.Z** (JJ/MM/AAAA) — ce qui change pour l'utilisateur`, en une ou deux lignes, en français simple,
 sans nom réel ni détail technique inutile. Committer ce changement sur `main` puis `local-simple` (même fichier sur les
 deux branches) pour qu'il parte avec la version ; le message du commit public de la version reprend la même phrase.
