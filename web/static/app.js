@@ -34,18 +34,51 @@ async function changerStatut(ligne, entreprise, statut, postule, brouillon_a) {
   return r.ok;
 }
 
+// Question Oui / Non dans une fenêtre de l'appli (au lieu du confirm() du navigateur, « OK / Annuler »).
+// Renvoie une promesse : true pour Oui ; Non, Échap ou clic à côté : false.
+function demanderOuiNon(question, detail) {
+  return new Promise(repondre => {
+    const d = document.createElement("dialog");
+    d.className = "oui-non";
+    const q = document.createElement("p");
+    q.className = "question";
+    q.textContent = question;
+    d.appendChild(q);
+    if (detail) {
+      const p = document.createElement("p");
+      p.className = "doux";
+      p.textContent = detail;
+      d.appendChild(p);
+    }
+    const actions = document.createElement("div");
+    actions.className = "actions";
+    const oui = document.createElement("button"), non = document.createElement("button");
+    oui.className = "principal";
+    oui.textContent = "Oui";
+    non.textContent = "Non";
+    actions.append(oui, non);
+    d.appendChild(actions);
+    let reponse = false;
+    oui.addEventListener("click", () => { reponse = true; d.close(); });
+    non.addEventListener("click", () => d.close());
+    d.addEventListener("click", e => { if (e.target === d) d.close(); });     // clic à côté de la fenêtre
+    d.addEventListener("close", () => { d.remove(); repondre(reponse); });
+    document.body.appendChild(d);
+    d.showModal();
+    oui.focus();
+  });
+}
+
 async function quitter() {
   let enCours = false;
   try { enCours = (await (await fetch("/api/routine")).json()).en_cours; } catch (e) {}
-  const question = enCours
-    ? "Une routine est en cours : elle continuera jusqu'au bout, mais tu ne verras plus son avancement ici.\nArrêter l'interface ?"
-    : "Arrêter l'interface ?";
-  if (!confirm(question)) return;
+  if (!await demanderOuiNon("Arrêter l'interface ?", enCours
+      ? "Une routine est en cours : elle continuera jusqu'au bout, mais tu ne verras plus son avancement ici." : "")) return;
   let veille = false;           // la tour n'est mise en veille que si on répond oui (réglage coupé : pas de question)
   if (!enCours) {
     try { if ((await (await fetch("/api/veille_tour")).json()).proposer)
-      veille = confirm("Mettre aussi la tour en veille ?\n(LM Studio y est fermé s'il a été ouvert par LMAgent ; " +
-                       "rien n'est fait si quelqu'un se sert de sa carte graphique.)"); } catch (e) {}
+      veille = await demanderOuiNon("Mettre aussi la tour en veille ?", "LM Studio y est fermé s'il a été ouvert " +
+                                    "par LMAgent ; rien n'est fait si quelqu'un se sert de sa carte graphique."); } catch (e) {}
   }
   try { await poster("/api/quitter", { veille }); } catch (e) {}
   const afficher = (titre, texte) => {

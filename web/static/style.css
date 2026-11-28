@@ -114,3 +114,11 @@ button.petit { padding: 1px 6px; font-size: .85em; }
   border: 1px solid var(--accent); border-radius: 12px; padding: 10px 16px; margin-bottom: 16px; }
 .bandeau-maj .titre-maj { font-weight: 600; margin-right: auto; }
 .maj-dispo .bandeau-maj { margin: 8px 0 0; }
+
+/* question Oui / Non de l'appli (demanderOuiNon dans app.js) */
+dialog.oui-non { width: min(460px, calc(100vw - 32px)); margin: auto; color: var(--texte); background: var(--carte);
+  border: 1px solid var(--bord); border-radius: 12px; padding: 20px 24px; }
+dialog.oui-non::backdrop { background: rgba(0, 0, 0, .45); }
+dialog.oui-non .question { font-size: 1.1em; font-weight: 600; margin: 0 0 8px; }
+dialog.oui-non .actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+dialog.oui-non button { min-width: 80px; }

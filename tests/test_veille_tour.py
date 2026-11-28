@@ -142,3 +142,12 @@ def test_page_demande_seulement_si_propose(client, config):
     assert client.get("/api/veille_tour").get_json() == {"proposer": True}
     config(veille_en_quittant=False)
     assert client.get("/api/veille_tour").get_json() == {"proposer": False}
+
+
+def test_questions_dans_une_fenetre_de_l_appli():
+    """Bouton ⏻ : « Arrêter l'interface ? » et « Mettre aussi la tour en veille ? » en Oui / Non dans une fenêtre de
+    LMAgent, pas dans la fenêtre « OK / Annuler » du navigateur (confirm)."""
+    js = (emplacements.RESSOURCES / "web" / "static" / "app.js").read_text(encoding="utf-8")
+    quitter = js[js.index("async function quitter()"):js.index("async function copier(")]
+    assert "confirm(" not in quitter and quitter.count("await demanderOuiNon(") == 2
+    assert 'oui.textContent = "Oui"' in js and 'non.textContent = "Non"' in js
