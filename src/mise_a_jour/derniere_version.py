@@ -3,7 +3,8 @@ import mise_a_jour
 
 
 def derniere_version(depot):
-    """{"version", "msi", "sha256"} de la dernière version publiée (URLs de téléchargement), ou None."""
+    """{"version", "msi", "sha256", "nom", "page"} de la dernière version publiée (URLs de téléchargement, page des
+    nouveautés sur GitHub), ou None."""
     req = mise_a_jour.urllib.request.Request(mise_a_jour.API.format(depot=depot), headers=mise_a_jour.ENTETES)
     with mise_a_jour.urllib.request.urlopen(req, timeout=10) as r:
         d = json.loads(r.read())
@@ -12,4 +13,5 @@ def derniere_version(depot):
     sha = next((n for n in assets if msi and n.lower() == (msi + ".sha256").lower()), None)
     if not msi or not sha:
         return None
-    return {"version": d.get("tag_name", ""), "msi": assets[msi], "sha256": assets[sha], "nom": msi}
+    return {"version": d.get("tag_name", ""), "msi": assets[msi], "sha256": assets[sha], "nom": msi,
+            "page": d.get("html_url", "")}

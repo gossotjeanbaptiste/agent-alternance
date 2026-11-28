@@ -106,3 +106,61 @@ function ajusterListes() { document.querySelectorAll(".barre-outils select").for
 document.addEventListener("change", e => { if (e.target.matches && e.target.matches(".barre-outils select")) ajusterListe(e.target); });
 document.addEventListener("input", e => { if (e.target.matches && e.target.matches(".barre-outils select")) ajusterListe(e.target); });
 window.addEventListener("load", ajusterListes);
+
+// Nouvelle version disponible (vérifiée en arrière-plan par l'interface) : bandeau en haut de chaque page, avec
+// « Installer maintenant », « Télécharger l'installeur » et « Nouveautés » ; « Plus tard » le cache pour cette version.
+// Le même encadré (sans « Plus tard ») apparaît dans Paramètres → Interface et compte.
+function encadreMiseAJour(e, plusTard) {
+  const div = document.createElement("div");
+  div.className = "bandeau-maj";
+  const titre = document.createElement("span");
+  titre.className = "titre-maj";
+  titre.textContent = e.installee ? "⬆️ Nouvelle version de LMAgent : " + e.version + " (tu as la " + e.actuelle + ")"
+                                  : "⬆️ " + e.nouveautes + " nouveauté(s) disponible(s) (branche " + e.branche + ")";
+  div.appendChild(titre);
+  const bouton = (texte, action, principal) => {
+    const b = document.createElement("button");
+    b.textContent = texte;
+    if (principal) b.className = "principal";
+    b.addEventListener("click", () => action(b));
+    div.appendChild(b);
+  };
+  bouton(e.installee ? "Installer maintenant" : "Mettre à jour maintenant", installerMiseAJour, true);
+  if (e.msi) bouton("💾 Télécharger l'installeur", () => { location.href = e.msi; });
+  if (e.page) bouton("📰 Nouveautés", () => window.open(e.page, "_blank", "noopener"));
+  if (plusTard) bouton("Plus tard", () => {
+    try { localStorage.setItem("maj-ignoree", plusTard); } catch (x) {}
+    div.remove();
+  });
+  return div;
+}
+async function annoncerMiseAJour() {
+  const main = document.querySelector("main"), cadre = document.getElementById("maj-dispo");
+  let e;
+  try {
+    const r = await fetch("/api/mise_a_jour/etat", { cache: "no-store" });
+    if (!r.ok) return;                                   // page de connexion : rien à annoncer
+    e = await r.json();
+  } catch (x) { return; }
+  if (cadre) {
+    cadre.textContent = !e.verifie ? "Recherche d'une nouvelle version en cours…"
+      : e.erreur ? "Recherche d'une nouvelle version impossible pour l'instant." : e.disponible ? "" : "Tu as la dernière version.";
+    if (e.disponible) cadre.appendChild(encadreMiseAJour(e, ""));
+  }
+  if (!e.disponible || !main || cadre) return;           // Paramètres : l'encadré suffit
+  const cle = e.installee ? "v" + e.version : "git-" + e.nouveautes;
+  try { if (localStorage.getItem("maj-ignoree") === cle) return; } catch (x) {}
+  main.prepend(encadreMiseAJour(e, cle));
+}
+async function installerMiseAJour(bouton) {
+  bouton.disabled = true;
+  const r = await poster("/api/mise_a_jour", {});
+  annoncer(r.message || "Erreur", !r.ok);
+  if (!r.redemarrage) { bouton.disabled = false; return; }
+  await new Promise(ok => setTimeout(ok, 4000));       // l'interface se ferme, s'installe, puis se relance
+  for (let i = 0; i < 120; i++) {
+    try { if ((await fetch(location.pathname, { cache: "no-store" })).ok) { location.reload(); return; } } catch (x) {}
+    await new Promise(ok => setTimeout(ok, 1500));
+  }
+}
+window.addEventListener("load", annoncerMiseAJour);
