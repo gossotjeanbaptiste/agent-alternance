@@ -31,6 +31,12 @@
     </label>
     <div class="actions"><button onclick="importer()">📥 Importer</button></div>
     {% endif %}
+    <h3>Tu suis déjà tes candidatures dans un tableau ?</h3>
+    <p class="doux">Excel, LibreOffice, CSV… : il est mis au format de LMAgent (colonnes reconnues d'après leur nom, le reste dans
+      Notes). Ton fichier est d'abord copié tel quel dans le dossier « imports » de tes données, sans jamais être modifié.</p>
+    <input type="file" id="fichier_suivi">
+    <div class="actions"><button onclick="importerSuivi()">📥 Importer le tableau</button></div>
+    <p id="resultat_suivi" class="doux"></p>
   </section>
 
   <!-- 2. Deuxième PC -->
@@ -168,6 +174,17 @@ async function importer() {
   if (!r.ok) { erreur(r.message); return; }
   alert(r.message + "\n\nVérifie les étapes suivantes (elles reprennent tes réglages importés).");
   location.reload();
+}
+async function importerSuivi() {
+  const f = document.getElementById("fichier_suivi").files[0];
+  if (!f) { erreur("Choisis le fichier de ton tableau de suivi."); return; }
+  const fd = new FormData();
+  fd.append("fichier", f);
+  const r = await fetch("/api/suivi/importer", {method: "POST", headers: {"X-Jeton": JETON}, body: fd});
+  const j = await r.json().catch(() => ({ok: false, message: "Erreur " + r.status}));
+  if (!j.ok) { erreur(j.message); return; }
+  document.getElementById("resultat_suivi").textContent = j.message;
+  document.getElementById("erreur").textContent = "";
 }
 async function envoyerCv() {
   const f = document.getElementById("fichier_cv").files[0];

@@ -1,4 +1,4 @@
-"""Outils sur les adresses et le texte des mails (alternance/src/mails.py)."""
+"""Outils sur les adresses et le texte des mails (src/alternance/mails.py)."""
 import pytest
 
 import mails

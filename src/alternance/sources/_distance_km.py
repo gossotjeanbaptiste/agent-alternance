@@ -1,0 +1,8 @@
+import math
+
+
+def _distance_km(a, b):
+    """Distance à vol d'oiseau entre deux points {lat, lon}."""
+    la1, lo1, la2, lo2 = map(math.radians, (a["lat"], a["lon"], b["lat"], b["lon"]))
+    h = math.sin((la2 - la1) / 2) ** 2 + math.cos(la1) * math.cos(la2) * math.sin((lo2 - lo1) / 2) ** 2
+    return 6371 * 2 * math.asin(math.sqrt(h))

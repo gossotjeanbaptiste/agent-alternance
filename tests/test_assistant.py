@@ -1,4 +1,4 @@
-"""Assistant de premier lancement (web/src/assistant.py) et initialisation des données (donnees.initialiser).
+"""Assistant de premier lancement (src/web/assistant.py) et initialisation des données (donnees.initialiser).
 Installation neuve simulée : config.json absent du dossier temporaire. Recherche des villes simulée."""
 import io
 import json

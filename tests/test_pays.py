@@ -1,4 +1,4 @@
-"""Sites d'entreprises en France seulement (alternance/src/pays.py et son usage dans sites/).
+"""Sites d'entreprises en France seulement (src/alternance/pays.py et son usage dans sites/).
 Pages simulées : aucun accès réseau."""
 import io
 

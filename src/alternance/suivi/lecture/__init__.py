@@ -1,0 +1,34 @@
+"""mettre_a_jour : lit la messagerie, passe chaque candidature suivie en revue (envois, non-remises, réponses,
+relances dues), affiche le bilan puis écrit les brouillons de relance dus."""
+from commun import CFG  # noqa: F401  (lu par les fonctions du paquet)
+from commun import say  # noqa: F401  (lu par les fonctions du paquet)
+from jours import date_relance  # noqa: F401  (lu par les fonctions du paquet)
+from jours import prochain_ouvrable  # noqa: F401  (lu par les fonctions du paquet)
+from mails import adresses  # noqa: F401  (lu par les fonctions du paquet)
+from mails import domaine  # noqa: F401  (lu par les fonctions du paquet)
+from mails import etiquette_a_trouver  # noqa: F401  (lu par les fonctions du paquet)
+from messagerie import nom_messagerie  # noqa: F401  (lu par les fonctions du paquet)
+from rapprochement import mots_distinctifs  # noqa: F401  (lu par les fonctions du paquet)
+from tableau import HORS_MAIL  # noqa: F401  (lu par les fonctions du paquet)
+from tableau import MAIL
+from tableau import TRANSMISE
+from tableau import as_date  # noqa: F401  (lu par les fonctions du paquet)
+from suivi import ailleurs  # noqa: F401  (lu par les fonctions du paquet)
+from suivi import envois  # noqa: F401  (lu par les fonctions du paquet)
+from suivi import reponses  # noqa: F401  (lu par les fonctions du paquet)
+from suivi.classement import reconnus_par_le_contenu  # noqa: F401  (lu par les fonctions du paquet)
+from suivi.relance import preparer_relance  # noqa: F401  (lu par les fonctions du paquet)
+
+
+# « Candidature transmise » reste suivie (la réponse des RH sera classée) mais n'est plus relancée
+STATUTS_ACTIFS = {"Brouillon", MAIL, "Relance en brouillon", "Relance programmée", "Relancé", TRANSMISE}
+NON_REMIS = (r"non remis|undeliverable|delivery has failed|échec de la remise|"
+             r"n'a pas pu être remis|could not be delivered")
+
+# une fonction par fichier ; ré-exportées ici : appeler et remplacer (tests) par suivi.lecture.nom
+from .passage import Passage  # noqa: E402,F401
+from .ligne import Ligne  # noqa: E402,F401
+from ._relance_due import _relance_due  # noqa: E402,F401
+from ._passer_en_revue import _passer_en_revue  # noqa: E402,F401
+from .mettre_a_jour import mettre_a_jour  # noqa: E402,F401
+from .etiqueter import etiqueter  # noqa: E402,F401

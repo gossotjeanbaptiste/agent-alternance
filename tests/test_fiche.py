@@ -1,4 +1,4 @@
-"""Fiche d'une entreprise modifiée depuis la page Suivi (web/src/fiche.py, /api/suivi/fiche)."""
+"""Fiche d'une entreprise modifiée depuis la page Suivi (src/web/fiche.py, /api/suivi/fiche)."""
 from tableau import Suivi
 
 

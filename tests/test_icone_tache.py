@@ -1,4 +1,4 @@
-"""Icône de la zone de notification (web/src/icone_tache.py) : pystray simulé, aucune icône réelle affichée."""
+"""Icône de la zone de notification (src/web/icone_tache.py) : pystray simulé, aucune icône réelle affichée."""
 import sys
 import types
 
@@ -55,6 +55,7 @@ def test_menu_ouvrir_et_quitter(faux_pystray, monkeypatch):
     import veille_tour
     veilles = []
     monkeypatch.setattr(veille_tour, "en_quittant", lambda: veilles.append(1))
+    monkeypatch.setattr(veille_tour, "demander", lambda: True)         # « Oui » dans la fenêtre Windows
     monkeypatch.setattr(veille_tour, "ARRET", {"lignes": [], "fini": False})
     monkeypatch.setattr("time.sleep", lambda s: None)
     icone = icone_tache.demarrer("http://127.0.0.1:8765", LOGO)
@@ -66,7 +67,7 @@ def test_menu_ouvrir_et_quitter(faux_pystray, monkeypatch):
     assert ouverts == ["http://127.0.0.1:8765"]
     quitter.action()
     assert fermes == [0] and faux_pystray["stop"] == 1 and icone_tache.ICONE["objet"] is None
-    assert veilles == [1]                                       # « Quitter LMAgent » : tour remise en veille
+    assert veilles == [1]                                       # « Quitter LMAgent », réponse oui : tour en veille
     assert faux_pystray["ordre"] == ["cachée", "arrêtée"]      # retirée AVANT la fermeture du processus
     assert icone.visible is False
 
@@ -91,4 +92,6 @@ def test_quitter_depuis_l_interface_retire_l_icone(client, faux_pystray, monkeyp
     monkeypatch.setattr("api.threading.Timer", lambda d, f, kwargs=None: types.SimpleNamespace(
         start=lambda: lances.append((f, kwargs))))
     assert client.post("/api/quitter", json={}).get_json()["ok"]
-    assert lances == [(icone_tache.quitter, {"par_l_utilisateur": True})]     # bouton ⏻ : tour remise en veille
+    assert client.post("/api/quitter", json={"veille": True}).get_json()["ok"]
+    assert lances == [(icone_tache.quitter, {"par_l_utilisateur": True, "veille": False}),   # bouton ⏻, non
+                      (icone_tache.quitter, {"par_l_utilisateur": True, "veille": True})]    # oui : tour en veille

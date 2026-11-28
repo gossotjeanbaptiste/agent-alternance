@@ -1,4 +1,4 @@
-"""Candidatures faites en dehors de LM Agent (alternance/src/suivi/ailleurs.py) : accusés de réception et
+"""Candidatures faites en dehors de LM Agent (src/alternance/suivi/ailleurs.py) : accusés de réception et
 réponses d'Indeed, HelloWork, LinkedIn, La Bonne Alternance ou d'un logiciel de recrutement. Messagerie et modèle
 simulés ; formats repris de vrais mails, noms inventés."""
 from datetime import date, datetime, timedelta

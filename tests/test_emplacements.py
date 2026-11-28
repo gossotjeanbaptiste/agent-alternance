@@ -12,15 +12,15 @@ import emplacements
 
 
 def recharger(monkeypatch, **env):
-    """Recharge emplacements.py avec un environnement donné (sans toucher au module des autres tests)."""
+    """Recharge emplacements (paquet : ses fonctions lisent emplacements.BASE…) avec un environnement donné ; ses
+    valeurs d'origine sont remises à la fin du test (les autres tests n'en voient rien)."""
     for k in ("LMAGENT_DOSSIER", "APPDATA"):
         monkeypatch.delenv(k, raising=False)
     for k, v in env.items():
         monkeypatch.setenv(k, v)
-    spec = importlib.util.spec_from_file_location("emplacements_test", emplacements.__file__)
-    m = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(m)
-    return m
+    for nom in ("SOURCE", "INSTALLEE", "RESSOURCES", "BASE", "DEPUIS_LE_CODE", "ANCIENS"):
+        monkeypatch.setattr(emplacements, nom, getattr(emplacements, nom))      # noté : remis après le test
+    return importlib.reload(emplacements)
 
 
 class TestEmplacements:

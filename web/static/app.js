@@ -41,7 +41,13 @@ async function quitter() {
     ? "Une routine est en cours : elle continuera jusqu'au bout, mais tu ne verras plus son avancement ici.\nArrêter l'interface ?"
     : "Arrêter l'interface ?";
   if (!confirm(question)) return;
-  try { await poster("/api/quitter"); } catch (e) {}
+  let veille = false;           // la tour n'est mise en veille que si on répond oui (réglage coupé : pas de question)
+  if (!enCours) {
+    try { if ((await (await fetch("/api/veille_tour")).json()).proposer)
+      veille = confirm("Mettre aussi la tour en veille ?\n(LM Studio y est fermé s'il a été ouvert par LMAgent ; " +
+                       "rien n'est fait si quelqu'un se sert de sa carte graphique.)"); } catch (e) {}
+  }
+  try { await poster("/api/quitter", { veille }); } catch (e) {}
   const afficher = (titre, texte) => {
     document.body.innerHTML = '<main><div class="carte" style="margin-top:40px; text-align:center">' +
       "<h1>" + titre + '</h1><p class="doux">' + texte + "</p></div></main>";

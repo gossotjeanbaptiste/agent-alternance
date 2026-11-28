@@ -1,4 +1,4 @@
-"""Le modèle sur le NPU Intel par OpenVINO Model Server (src/agent/npu.py, npu_installation.py) et la bascule d'un
+"""Le modèle sur le NPU Intel par OpenVINO Model Server (src/agent/npu/, npu_installation/) et la bascule d'un
 serveur à l'autre (post_chat). OVMS, le réseau et les processus sont simulés."""
 import json
 import os
@@ -97,6 +97,28 @@ def test_ovms_qui_s_arrete_on_passe_au_suivant(lancement):
 def test_deja_pret_rien_n_est_lance(lancement):
     lancement["pret"] = [True]
     assert npu.demarrer() == npu.url() and lancement["lances"] == []
+
+
+def test_jamais_pret_ovms_arrete(lancement, monkeypatch):
+    """Modèle toujours pas prêt après l'attente maximale : OVMS arrêté, on passe au suivant."""
+    lancement["pret"] = [False] * 5
+    monkeypatch.setattr(npu, "ATTENTE_MAX_S", 0)
+    arrets = []
+    monkeypatch.setattr(npu, "arreter", lambda: arrets.append(1))
+    assert npu.demarrer() is None and arrets == [1] and len(lancement["lances"]) == 1
+    assert lancement["dit"][-1] == "   ⚠️ Modèle toujours pas prêt sur le NPU après 0 s : on passe au suivant"
+    npu._fichier_pid().unlink()                            # laissé par le faux arrêt
+
+
+@pytest.mark.parametrize("installe", [False, True])
+def test_premiere_utilisation_installation(lancement, monkeypatch, installe):
+    monkeypatch.setitem(agent.CONFIG, "modele_npu", "OpenVINO/Absent-ov")           # pas encore installé
+    monkeypatch.setitem(agent.CONFIG, "npu_installation_auto", True)
+    monkeypatch.setattr(inst, "installer", lambda log: installe)
+    assert npu.demarrer() == (npu.url() if installe else None)
+    assert lancement["dit"][0] == "   Première utilisation du NPU : installation d'OpenVINO et du modèle (une seule fois)"
+    assert len(lancement["lances"]) == (1 if installe else 0)
+    npu._fichier_pid().unlink(missing_ok=True)
 
 
 def test_arret_seulement_du_processus_lance(monkeypatch, modele):

@@ -1,4 +1,4 @@
-"""Tour remise en veille quand l'utilisateur quitte LMAgent (web/src/veille_tour.py), jamais pour une mise à jour.
+"""Tour remise en veille quand l'utilisateur quitte LMAgent (src/web/veille_tour.py), jamais pour une mise à jour.
 La tour est simulée (faux module tour) : rien n'est envoyé par SSH."""
 import json
 import sys
@@ -88,10 +88,12 @@ def test_erreur_ssh_sans_planter(tour):
     assert veille_tour.en_quittant(journal=lambda m: None) is False
 
 
-@pytest.mark.parametrize("par_l_utilisateur, veille", [(True, [1]), (False, [])])
-def test_mise_a_jour_ne_met_pas_en_veille(monkeypatch, par_l_utilisateur, veille):
-    """Fermeture pour une mise à jour automatique (par défaut) : pas de mise en veille."""
+@pytest.mark.parametrize("par_l_utilisateur, reponse, veille", [(True, True, [1]), (True, False, []), (False, True, [])])
+def test_mise_a_jour_ne_met_pas_en_veille(monkeypatch, par_l_utilisateur, reponse, veille):
+    """Fermeture pour une mise à jour automatique (par défaut) : pas de mise en veille ; par l'utilisateur (icône) :
+    seulement s'il répond oui à la question."""
     vu, fermes = [], []
+    monkeypatch.setattr(veille_tour, "demander", lambda: reponse)
     monkeypatch.setattr(veille_tour, "en_quittant", lambda: vu.append(1))
     monkeypatch.setattr(veille_tour, "ARRET", {"lignes": [], "fini": False})
     monkeypatch.setattr(icone_tache.os, "_exit", fermes.append)
@@ -101,3 +103,42 @@ def test_mise_a_jour_ne_met_pas_en_veille(monkeypatch, par_l_utilisateur, veille
     vu.clear()
     icone_tache.quitter()
     assert vu == []
+
+
+@pytest.mark.parametrize("veille, attendu", [(True, [1]), (False, [])])
+def test_reponse_de_la_page_sans_fenetre(monkeypatch, veille, attendu):
+    """Bouton ⏻ : la page a déjà posé la question, aucune fenêtre Windows."""
+    vu = []
+    monkeypatch.setattr(veille_tour, "en_quittant", lambda: vu.append(1))
+    monkeypatch.setattr(veille_tour, "demander", lambda: pytest.fail("question déjà posée par la page"))
+    monkeypatch.setattr(veille_tour, "ARRET", {"lignes": [], "fini": False})
+    monkeypatch.setattr(icone_tache.os, "_exit", lambda code: None)
+    monkeypatch.setattr("time.sleep", lambda s: None)
+    icone_tache.quitter(par_l_utilisateur=True, veille=veille)
+    assert vu == attendu
+
+
+@pytest.mark.parametrize("reglage, utiliser_tour, clic, attendu, fenetres", [
+    (True, True, 6, True, 1), (True, True, 7, False, 1),        # Oui / Non
+    (False, True, 6, False, 0), (True, False, 6, False, 0),     # réglage coupé, tour pas utilisée : pas de question
+])
+def test_fenetre_windows(config, monkeypatch, reglage, utiliser_tour, clic, attendu, fenetres):
+    import ctypes
+    import importlib
+    vrai_demander = importlib.import_module("veille_tour.demander").demander
+    config(veille_en_quittant=reglage)
+    if not utiliser_tour:
+        emplacements.config_agent().write_text(json.dumps({"utiliser_tour": False}), encoding="utf-8")
+    vues = []
+    faux = types.SimpleNamespace(user32=types.SimpleNamespace(MessageBoxW=lambda *a: vues.append(a) or clic))
+    monkeypatch.setattr(ctypes, "windll", faux, raising=False)
+    assert vrai_demander() is attendu and len(vues) == fenetres
+    if vues:
+        assert vues[0][1].startswith("Mettre aussi la tour en veille ?") and vues[0][2] == "Quitter LMAgent"
+
+
+def test_page_demande_seulement_si_propose(client, config):
+    config(veille_en_quittant=True)
+    assert client.get("/api/veille_tour").get_json() == {"proposer": True}
+    config(veille_en_quittant=False)
+    assert client.get("/api/veille_tour").get_json() == {"proposer": False}

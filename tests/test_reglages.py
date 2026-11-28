@@ -1,4 +1,4 @@
-"""Description des réglages modifiables (alternance/src/reglages.py)."""
+"""Description des réglages modifiables (src/alternance/reglages.py)."""
 import json
 from pathlib import Path
 
@@ -42,7 +42,7 @@ def test_reglages_tour_dans_la_config_agent():
 
 def test_les_cles_de_la_config_d_exemple_sont_decrites():
     """Tout réglage de la config d'exemple (hors aides « _… » et rubriques gérées ailleurs) est éditable."""
-    ex = json.loads((Path(reglages.__file__).parents[1] / "donnees" / "config_alternance.example.json")
+    ex = json.loads((Path(reglages.__file__).parents[3] / "alternance" / "donnees" / "config_alternance.example.json")
                     .read_text(encoding="utf-8"))
     geres_ailleurs = {"signature_formulaire", "debut_signature", "ajouter_signature"}   # carte « Signature »
 

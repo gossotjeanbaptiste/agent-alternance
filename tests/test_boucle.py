@@ -1,4 +1,4 @@
-"""Boucle de passages (boucle.py) : modèle et LM Studio gardés ouverts jusqu'au dernier passage.
+"""Boucle de passages (src/boucle/) : modèle et LM Studio gardés ouverts jusqu'au dernier passage.
 Tout est simulé : aucune commande LM Studio n'est lancée (déchargement et fermeture remplacés)."""
 import pytest
 

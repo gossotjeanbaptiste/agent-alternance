@@ -47,8 +47,7 @@ os.environ["LMAGENT_DOSSIER"] = str(TEMP)   # config.json, journaux, workspace�
 CONFIG_AGENT_TEST = {"assistant_a_faire": False, "utiliser_tour": False, "serveurs": [{"nom": "ce PC", "url": "local"}]}
 (TEMP / "config.json").write_text(json.dumps(CONFIG_AGENT_TEST), encoding="utf-8")
 
-for p in (RACINE / "alternance" / "src", RACINE / "alternance", RACINE / "web" / "src", RACINE / "web",
-          RACINE / "src", RACINE):
+for p in (RACINE / "src" / "alternance", RACINE / "src" / "web", RACINE / "src"):
     if str(p) not in sys.path:
         sys.path.insert(0, str(p))
 
@@ -79,6 +78,13 @@ def sans_git(monkeypatch):
     """Jamais de vrai git (fetch, pull du dépôt) : un test simule les réponses de maj_code._git."""
     import maj_code
     monkeypatch.setattr(maj_code, "_git", lambda *a, **k: (1, "git bloqué pendant les tests"))
+
+
+@pytest.fixture(autouse=True)
+def sans_fenetre_windows(monkeypatch):
+    """Jamais de vraie fenêtre « Mettre aussi la tour en veille ? » (elle bloquerait les tests) : réponse non."""
+    import veille_tour
+    monkeypatch.setattr(veille_tour, "demander", lambda: False)
 
 
 @pytest.fixture(autouse=True)
@@ -190,14 +196,10 @@ def messagerie():
 @pytest.fixture
 def appli(monkeypatch, tmp_path):
     """Application web Flask de test, avec la vraie protection (Host local + jeton)."""
-    import importlib.util
+    import app
     import routines
     monkeypatch.setattr(routines, "LOGS", tmp_path / "logs")
-    spec = importlib.util.spec_from_file_location("webapp", RACINE / "web" / "app.py")
-    mod = importlib.util.module_from_spec(spec)
-    monkeypatch.setitem(sys.modules, "webapp", mod)   # Flask retrouve ainsi web/templates et web/static
-    spec.loader.exec_module(mod)
-    a = mod.creer_app()
+    a = app.creer_app()            # nouvelle application à chaque test (paquet src/web/app)
     a.testing = True
     return a
 

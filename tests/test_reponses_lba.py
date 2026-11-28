@@ -1,4 +1,4 @@
-"""Routine « Réponses La Bonne Alternance » (alternance/reponses_lba.py) : modèle et rédaction simulés."""
+"""Routine « Réponses La Bonne Alternance » (src/alternance/reponses_lba.py) : modèle et rédaction simulés."""
 import pytest
 
 import commun

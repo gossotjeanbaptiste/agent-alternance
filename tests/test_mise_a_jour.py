@@ -1,4 +1,4 @@
-"""Mises à jour automatiques (mise_a_jour.py) : GitHub et téléchargements simulés, rien n'est installé."""
+"""Mises à jour automatiques (src/mise_a_jour/) : GitHub et téléchargements simulés, rien n'est installé."""
 import hashlib
 import io
 import json

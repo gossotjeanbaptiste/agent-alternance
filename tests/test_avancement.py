@@ -1,4 +1,4 @@
-"""Avancement en direct des routines (src/avancement.py) et routines programmées vues par la page Routines
+"""Avancement en direct des routines (src/avancement/) et routines programmées vues par la page Routines
 (routines.externe / etat / annuler). Processus factices locaux : aucune vraie routine, aucun modèle."""
 import subprocess
 import sys

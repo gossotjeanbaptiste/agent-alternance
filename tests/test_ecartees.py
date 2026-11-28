@@ -1,4 +1,4 @@
-"""Page « Écartées » (web/src/ecartees.py) : raison, site / recherche Google, candidater quand même, abandonner."""
+"""Page « Écartées » (src/web/ecartees.py) : raison, site / recherche Google, candidater quand même, abandonner."""
 import commun
 import ecartees
 import refus
