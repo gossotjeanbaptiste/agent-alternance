@@ -57,6 +57,7 @@ async function actualiser() {
 }
 
 async function lancer(nom) {
+  demanderNotifications();   // clic sur un bouton : seul moment où le navigateur accepte de demander l'autorisation
   const r = await poster("/api/routine/" + nom, {
     essai: document.getElementById("essai").checked,
     fois: parseInt(document.getElementById("fois").value, 10) || 1,
@@ -116,6 +117,7 @@ async function chargerPlanification() {
   }
 }
 async function planifier(nom) {
+  demanderNotifications();
   const heure = document.getElementById("heure-" + nom).value;
   if (!heure) { annoncer("Choisis une heure.", true); return; }
   const fois = parseInt(document.getElementById("fois-" + nom).value, 10) || 1;

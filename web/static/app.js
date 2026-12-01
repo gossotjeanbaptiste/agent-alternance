@@ -197,3 +197,44 @@ async function installerMiseAJour(bouton) {
   }
 }
 window.addEventListener("load", annoncerMiseAJour);
+
+// Fin d'une routine : chaque page LMAgent suit la routine (toutes les 5 s) et annonce sa fin quand tu n'es pas sur la
+// page Routines : notification du navigateur si l'onglet est caché (autorisation demandée au lancement d'une routine,
+// réglage « Notification du navigateur à la fin d'une routine »), sinon simple message en bas de la page.
+const FIN_ROUTINE = { avant: null };
+function messageFinRoutine(r, nom) {
+  if (nom.endsWith("(programmée)")) return "Routine terminée : " + nom;   // code de sortie inconnu ici
+  if (r.annulee) return "Routine annulée : " + nom;
+  if (r.code !== null && r.code !== undefined && r.code !== 0) return "Routine terminée avec une erreur : " + nom;
+  return "Routine terminée : " + nom;
+}
+function annoncerFinRoutine(r, nom) {
+  const texte = messageFinRoutine(r, nom), surRoutines = location.pathname === "/routines";
+  if (!document.hidden) {
+    if (!surRoutines) annoncer(texte, texte.includes("erreur"));
+    return;
+  }
+  if (!r.notifier || !("Notification" in window) || Notification.permission !== "granted") return;
+  try {
+    const n = new Notification("LMAgent", { body: texte, tag: "lmagent-fin-routine", icon: "/static/logo.png" });
+    n.onclick = () => { window.focus(); n.close(); if (!surRoutines) location.href = "/routines"; };
+  } catch (x) {}
+}
+async function suivreFinRoutine() {
+  let r = null;
+  try {
+    const rep = await fetch("/api/routine/resume", { cache: "no-store" });
+    if (rep.ok) r = await rep.json();
+  } catch (x) {}
+  if (!r) { setTimeout(suivreFinRoutine, 15000); return; }   // page de connexion, interface fermée : on réessaie
+  const avant = FIN_ROUTINE.avant;
+  FIN_ROUTINE.avant = r.en_cours ? (r.nom || "routine") : null;
+  if (avant && !r.en_cours) annoncerFinRoutine(r, avant);
+  setTimeout(suivreFinRoutine, 5000);
+}
+function demanderNotifications() {
+  try {
+    if ("Notification" in window && Notification.permission === "default") Notification.requestPermission();
+  } catch (x) {}
+}
+window.addEventListener("load", suivreFinRoutine);

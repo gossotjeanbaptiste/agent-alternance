@@ -38,6 +38,7 @@ from .lancer_routine import lancer_routine  # noqa: E402,F401
 from .liste_planification import liste_planification  # noqa: E402,F401
 from .planifier import planifier  # noqa: E402,F401
 from .etat_routine import etat_routine  # noqa: E402,F401
+from .resume_routine import resume_routine  # noqa: E402,F401
 from .historique import historique  # noqa: E402,F401
 from .etat_tour import etat_tour  # noqa: E402,F401
 from .action_tour import action_tour  # noqa: E402,F401
