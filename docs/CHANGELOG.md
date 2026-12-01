@@ -9,6 +9,8 @@ Les mentions « tour » ne concernent que la version avec la tour (branche `main
 
 ## 1.6 — import d'un tableau de suivi, code réorganisé
 
+- **1.6.4** (01/12/2026) — Notification « Routine terminée » quand tu n'es pas sur la page Routines (autorisation
+  demandée au premier lancement d'une routine, réglage dans Paramètres → Interface et compte).
 - **1.6.3** (28/11/2026) — En quittant par ⏻, les questions s'affichent dans une fenêtre de LMAgent avec Oui / Non
   (plus la fenêtre « OK / Annuler » du navigateur).
 - **1.6.2** (28/11/2026) — Nouvelle version annoncée en haut de chaque page (et dans Paramètres) : installer

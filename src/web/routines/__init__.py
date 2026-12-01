@@ -25,6 +25,7 @@ from .annuler import annuler  # noqa: E402,F401
 from ._annuler_externe import _annuler_externe  # noqa: E402,F401
 from ._apres_annulation import _apres_annulation  # noqa: E402,F401
 from .etat import etat  # noqa: E402,F401
+from .resume import resume  # noqa: E402,F401
 from .libelle_lancement import libelle_lancement  # noqa: E402,F401
 from .historique import historique  # noqa: E402,F401
 from .fichier_du_journal import fichier_du_journal  # noqa: E402,F401
