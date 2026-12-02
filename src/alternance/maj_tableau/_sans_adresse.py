@@ -18,7 +18,7 @@ def _sans_adresse(s, row, stats):
             s.set(row, "Email", adr)
             if r == "5":
                 s.set(row, "Statut", "Brouillon")
-                print("   Adresse enregistrée. Mets-la dans le brouillon Outlook puis envoie-le.")
+                print(f"   Adresse enregistrée. Mets-la dans le brouillon ({maj_tableau.nom_messagerie()}) puis envoie-le.")
                 return False
         else:
             print("   Adresse invalide, ligne inchangée.")

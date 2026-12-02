@@ -198,10 +198,22 @@ async function installerMiseAJour(bouton) {
 }
 window.addEventListener("load", annoncerMiseAJour);
 
-// Fin d'une routine : chaque page LMAgent suit la routine (toutes les 5 s) et annonce sa fin quand tu n'es pas sur la
-// page Routines : notification du navigateur si l'onglet est caché (autorisation demandée au lancement d'une routine,
-// réglage « Notification du navigateur à la fin d'une routine »), sinon simple message en bas de la page.
-const FIN_ROUTINE = { avant: null };
+// Fin d'une routine : chaque page LMAgent suit la routine (toutes les 5 s) et annonce sa fin. Page regardée (onglet
+// affiché ET fenêtre au premier plan) : message en bas de la page (rien sur la page Routines, qui le montre déjà).
+// Sinon (onglet caché, autre fenêtre devant) : notification du navigateur (autorisation demandée au premier clic,
+// réglage « Notification du navigateur à la fin d'une routine ») ; sans elle, message laissé dans la page.
+// La routine vue en cours est retenue pour l'onglet (sessionStorage) : sa fin est annoncée même après un changement de page.
+const FIN_ROUTINE = { avant: null, notifier: true, cle: "lmagent-routine-en-cours" };
+function routineVue() {
+  try { return sessionStorage.getItem(FIN_ROUTINE.cle); } catch (x) { return FIN_ROUTINE.avant; }
+}
+function noterRoutineVue(nom) {
+  FIN_ROUTINE.avant = nom;
+  try { if (nom) sessionStorage.setItem(FIN_ROUTINE.cle, nom); else sessionStorage.removeItem(FIN_ROUTINE.cle); } catch (x) {}
+}
+function pageRegardee() {
+  return !document.hidden && (typeof document.hasFocus !== "function" || document.hasFocus());
+}
 function messageFinRoutine(r, nom) {
   if (nom.endsWith("(programmée)")) return "Routine terminée : " + nom;   // code de sortie inconnu ici
   if (r.annulee) return "Routine annulée : " + nom;
@@ -210,15 +222,14 @@ function messageFinRoutine(r, nom) {
 }
 function annoncerFinRoutine(r, nom) {
   const texte = messageFinRoutine(r, nom), surRoutines = location.pathname === "/routines";
-  if (!document.hidden) {
-    if (!surRoutines) annoncer(texte, texte.includes("erreur"));
-    return;
+  if (!pageRegardee() && r.notifier && "Notification" in window && Notification.permission === "granted") {
+    try {
+      const n = new Notification("LMAgent", { body: texte, tag: "lmagent-fin-routine", icon: "/static/logo.png" });
+      n.onclick = () => { window.focus(); n.close(); if (!surRoutines) location.href = "/routines"; };
+      return;
+    } catch (x) {}
   }
-  if (!r.notifier || !("Notification" in window) || Notification.permission !== "granted") return;
-  try {
-    const n = new Notification("LMAgent", { body: texte, tag: "lmagent-fin-routine", icon: "/static/logo.png" });
-    n.onclick = () => { window.focus(); n.close(); if (!surRoutines) location.href = "/routines"; };
-  } catch (x) {}
+  if (!surRoutines) annoncer(texte, texte.includes("erreur"));   // vu en revenant sur la page
 }
 async function suivreFinRoutine() {
   let r = null;
@@ -227,8 +238,9 @@ async function suivreFinRoutine() {
     if (rep.ok) r = await rep.json();
   } catch (x) {}
   if (!r) { setTimeout(suivreFinRoutine, 15000); return; }   // page de connexion, interface fermée : on réessaie
-  const avant = FIN_ROUTINE.avant;
-  FIN_ROUTINE.avant = r.en_cours ? (r.nom || "routine") : null;
+  const avant = routineVue();
+  FIN_ROUTINE.notifier = r.notifier !== false;
+  noterRoutineVue(r.en_cours ? (r.nom || "routine") : null);
   if (avant && !r.en_cours) annoncerFinRoutine(r, avant);
   setTimeout(suivreFinRoutine, 5000);
 }
@@ -238,3 +250,6 @@ function demanderNotifications() {
   } catch (x) {}
 }
 window.addEventListener("load", suivreFinRoutine);
+// le navigateur ne demande l'autorisation qu'après un clic : le premier clic de la page suffit (une routine
+// programmée n'a pas de clic sur « Lancer »)
+document.addEventListener("click", () => { if (FIN_ROUTINE.notifier) demanderNotifications(); }, { once: true });

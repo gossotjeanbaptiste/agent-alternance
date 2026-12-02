@@ -159,8 +159,8 @@ class FausseMessagerie:
     """Messagerie factice avec la même interface qu'Outlook / Imap."""
     voit_programmes = True
 
-    def __init__(self, envois=None, recus=None, brouillons=None, programmes=None, textes=None):
-        self._envois, self._recus = envois or {}, recus or []
+    def __init__(self, envois=None, recus=None, brouillons=None, programmes=None, textes=None, moi=()):
+        self._envois, self._recus, self._moi = envois or {}, recus or [], set(moi)
         self._brouillons, self._programmes = set(brouillons or ()), dict(programmes or {})
         self._textes = textes or []
         self.deposes, self.supprimes = [], []
@@ -170,6 +170,9 @@ class FausseMessagerie:
 
     def recus(self, jours=120):
         return self._recus
+
+    def mes_adresses(self):
+        return self._moi
 
     def destinataires_brouillons(self):
         return self._brouillons

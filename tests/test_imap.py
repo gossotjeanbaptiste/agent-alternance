@@ -239,6 +239,9 @@ class TestImap:
         assert "Réponse" in par_sujet["Re: candidature"]["corps"]      # corps lu à la demande
         assert boite.recus(10) == r                                       # relu depuis le cache
 
+    def test_mes_adresses(self, boite):
+        assert boite.mes_adresses() == {"moi@gmail.com"}
+
     def test_destinataires_brouillons(self, boite):
         assert boite.destinataires_brouillons() == {"patron@boite.fr", "autre@boite.fr"}
 

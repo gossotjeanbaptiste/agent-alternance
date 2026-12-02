@@ -9,6 +9,8 @@ Les mentions « tour » ne concernent que la version avec la tour (branche `main
 
 ## 1.6 — import d'un tableau de suivi, code réorganisé
 
+- **1.6.5** (02/12/2026) — Suivi des réponses fiabilisé : tes propres mails ne sont plus pris pour des réponses, une réponse d'un cabinet RH qui nomme l'entreprise est rattachée à sa candidature (plus de relance après une réponse) ;
+  notification « Routine terminée » plus fiable (fenêtre en arrière-plan, changement de page) ; « ta messagerie » au lieu d'« Outlook » avec Gmail.
 - **1.6.4** (01/12/2026) — Notification « Routine terminée » quand tu n'es pas sur la page Routines (autorisation
   demandée au premier lancement d'une routine, réglage dans Paramètres → Interface et compte).
 - **1.6.3** (28/11/2026) — En quittant par ⏻, les questions s'affichent dans une fenêtre de LMAgent avec Oui / Non

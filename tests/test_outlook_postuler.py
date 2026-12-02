@@ -58,6 +58,15 @@ class TestAdresseOutlook:
         assert outlook.Outlook._addr(object()) == ""
 
 
+def test_mes_adresses_outlook():
+    o = object.__new__(outlook.Outlook)
+    o.ns = SimpleNamespace(Accounts=[SimpleNamespace(SmtpAddress="Moi@Ecole.fr"), SimpleNamespace(SmtpAddress="")],
+                           CurrentUser=SimpleNamespace(Address="moi@gmail.com"))
+    assert o.mes_adresses() == {"moi@ecole.fr", "moi@gmail.com"}
+    o.ns = SimpleNamespace()   # comptes illisibles : rien, sans erreur
+    assert o.mes_adresses() == set()
+
+
 def test_chemins_outlook_reglables(cfg):
     assert [p.name for p in outlook._chemins_outlook()] == ["OUTLOOK.EXE", "OUTLOOK.EXE"]
     cfg["outlook"] = {"chemins_exe": [r"D:\Office\OUTLOOK.EXE"]}

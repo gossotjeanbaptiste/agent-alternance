@@ -110,6 +110,13 @@ class TestRelancesEnAttente:
         l = ligne(tableau)
         assert l["Statut"] == MAIL and l["Nb relances"] == 0
 
+    @pytest.mark.parametrize("type_, nom", [("imap", "introuvable dans ta messagerie"), ("outlook", "introuvable dans Outlook")])
+    def test_brouillon_supprime_nom_de_la_messagerie(self, tableau, messagerie, cfg, capsys, type_, nom):
+        cfg["messagerie"] = {"type": type_}
+        self.base(tableau)
+        suivi.mettre_a_jour(tableau, messagerie(brouillons=[]), relancer=False)
+        assert nom in capsys.readouterr().out
+
     def test_messagerie_qui_ne_voit_pas_les_programmes(self, tableau, messagerie):
         self.base(tableau)
         ol = messagerie(brouillons=[])
@@ -217,13 +224,33 @@ class TestReponses:
         assert l["Statut"] == "Demande de disponibilités" and l["Relance prévue"] is None
         assert any('"disponibilites"' in c for c in map(str, faux_modele.consignes))
 
+    def test_ma_propre_relance_n_est_pas_une_reponse(self, tableau, messagerie, faux_modele):
+        # relance rangée dans la boîte de réception : elle cite le domaine de l'entreprise (rattachement par le
+        # contenu) mais vient de moi -> ni classée, ni lue comme une candidature faite ailleurs
+        ajouter(tableau, Statut="Relancé", **{"Nb relances": 1, "Date envoi": AUJ - timedelta(days=12),
+                                             "Dernière action": AUJ - timedelta(days=1), "Relance prévue": AUJ + timedelta(days=6)})
+        moi = recu("Moi@Gmail.com", sujet="Relance : candidature", corps="Je reviens vers vous (jean@exemple.fr, exemple.fr)")
+        suivi.mettre_a_jour(tableau, messagerie(recus=[moi], moi={"moi@gmail.com"}), relancer=False)
+        l = ligne(tableau)
+        assert l["Statut"] == "Relancé" and not l["Dernière réponse"] and l["Relance prévue"] is not None
+        assert faux_modele.consignes == []
+
+    def test_messagerie_sans_mes_adresses(self, tableau, messagerie, faux_modele):
+        class SansAdresses(messagerie):
+            def mes_adresses(self):
+                raise RuntimeError("compte illisible")
+        self.base(tableau)
+        faux_modele.reponses_json = [{"type": "refus", "resume": "Non"}]
+        suivi.mettre_a_jour(tableau, SansAdresses(recus=[recu("jean@exemple.fr", jours=1)]), relancer=False)
+        assert ligne(tableau)["Statut"] == "Refus"
+
     def test_avis_de_non_remise(self, tableau, messagerie, faux_modele):
         self.base(tableau)
         ndr = recu("", sujet="Non remis : Candidature", corps="Adresse jean@exemple.fr introuvable",
                    jours=1, classe="REPORT.IPM.Note.NDR")
         suivi.mettre_a_jour(tableau, messagerie(recus=[ndr]))
         l = ligne(tableau)
-        assert l["Statut"] == "Adresse invalide" and "non-remise" in l["Notes"]
+        assert l["Statut"] == "Adresse invalide" and "non-remise" in l["Notes"] and l["Relance prévue"] is None
 
     @pytest.mark.parametrize("sujet", ["Undeliverable: x", "Delivery has failed", "Échec de la remise"])
     def test_non_remise_reconnue_au_sujet(self, tableau, messagerie, sujet):

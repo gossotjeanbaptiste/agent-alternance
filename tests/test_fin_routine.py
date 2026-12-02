@@ -61,11 +61,13 @@ const vm = require("vm"), fs = require("fs");
 const cas = JSON.parse(process.argv[1]);
 const notes = [], messages = [];
 const etats = cas.etats.slice();
-const document = { hidden: cas.cache, addEventListener() {}, querySelector: () => ({ content: "jeton" }),querySelectorAll: () => [], getElementById: () => ({ classList: { add() {}, remove() {} }, style: {} }) };
+const memoire = cas.vue ? { "lmagent-routine-en-cours": cas.vue } : {};
+const document = { hidden: cas.cache, hasFocus: () => cas.focus, addEventListener() {}, querySelector: () => ({ content: "jeton" }),querySelectorAll: () => [], getElementById: () => ({ classList: { add() {}, remove() {} }, style: {} }) };
 function Notification(titre, o) { notes.push(o.body); }
 Notification.permission = cas.permission;
 const bac = { document, location: { pathname: cas.page, search: "" }, Notification, console, notes, messages, JSON,
   URLSearchParams, history: { replaceState() {} }, localStorage: { getItem: () => null, setItem() {} },
+  sessionStorage: { getItem: (k) => memoire[k] ?? null, setItem: (k, v) => { memoire[k] = v; }, removeItem: (k) => { delete memoire[k]; } },
   window: { addEventListener() {}, focus() {} },
   setTimeout: (f) => { if (etats.length) bac.suivant = f; }, clearTimeout() {},
   fetch: async () => ({ ok: true, json: async () => etats.shift() }) };
@@ -81,11 +83,12 @@ vm.runInContext("annoncer = (t, e) => messages.push(t);", bac);
 """
 
 
-def simuler(etats, cache=True, page="/suivi", permission="granted"):
+def simuler(etats, cache=True, page="/suivi", permission="granted", focus=True, vue=None):
     node = shutil.which("node")
     if not node:
         pytest.skip("Node.js non installé")
-    cas = {"etats": etats, "cache": cache, "page": page, "permission": permission, "app": str(APP_JS)}
+    cas = {"etats": etats, "cache": cache, "page": page, "permission": permission, "focus": focus, "vue": vue,
+           "app": str(APP_JS)}
     r = subprocess.run([node, "-e", SCRIPT, json.dumps(cas)], capture_output=True, text=True, encoding="utf-8", timeout=30)
     assert r.returncode == 0, r.stderr
     return json.loads(r.stdout)
@@ -113,6 +116,17 @@ class TestAnnonce:
         assert simuler([EN_COURS, FINIE], cache=False) == {"notes": [], "messages": ["Routine terminée : Recherche"]}
         assert simuler([EN_COURS, FINIE], cache=False, page="/routines") == {"notes": [], "messages": []}
 
-    def test_sans_autorisation_ou_reglage_coupe(self):
-        assert simuler([EN_COURS, FINIE], permission="default")["notes"] == []
-        assert simuler([EN_COURS, {**FINIE, "notifier": False}])["notes"] == []
+    def test_sans_autorisation_ou_reglage_coupe_message_garde_dans_la_page(self):
+        attendu = {"notes": [], "messages": ["Routine terminée : Recherche"]}
+        assert simuler([EN_COURS, FINIE], permission="default") == attendu
+        assert simuler([EN_COURS, {**FINIE, "notifier": False}]) == attendu
+
+    def test_fenetre_visible_mais_pas_au_premier_plan_notification(self):
+        """Onglet affiché mais une autre fenêtre devant (VS Code, Gmail…) : la page n'est pas regardée."""
+        assert simuler([EN_COURS, FINIE], cache=False, focus=False) == {"notes": ["Routine terminée : Recherche"], "messages": []}
+        assert simuler([EN_COURS, FINIE], cache=False, focus=False, page="/routines")["notes"] == ["Routine terminée : Recherche"]
+
+    def test_fin_annoncee_apres_un_changement_de_page(self):
+        """Routine vue en cours sur la page précédente (retenue pour l'onglet), finie pendant le chargement de celle-ci."""
+        assert simuler([FINIE], vue="Recherche")["notes"] == ["Routine terminée : Recherche"]
+        assert simuler([FINIE])["notes"] == []

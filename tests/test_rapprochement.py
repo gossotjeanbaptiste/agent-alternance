@@ -70,6 +70,25 @@ def test_nom_seul_ne_suffit_pas():
                                               lieu="69002 Lyon") == []
 
 
+@pytest.mark.parametrize("sujet, entreprise, attendu", [
+    ("Retour candidature - Pixelo", "Pixelo", True),
+    ("Votre candidature chez Forgeval Dev", "Forgeval Dev", True),
+    ("Re: candidature Forgeval-Dev", "Forgeval Dev", True),
+    ("Retour candidature - Pixelo", "Pixelo Studio", False),        # nom incomplet
+    ("Retour candidature - Pixelos", "Pixelo", False),              # autre mot
+    ("Votre commande Pixelo", "Pixelo", False),                     # pas une candidature
+    ("Candidature - Groupe", "Groupe", False),                      # mot courant seul
+    ("", "Pixelo", False),
+])
+def test_nom_dans_l_objet(sujet, entreprise, attendu):
+    assert rapprochement.nom_dans_l_objet(sujet, entreprise) is attendu
+
+
+def test_nom_dans_l_objet_est_une_preuve():
+    assert rapprochement.preuves_dans_le_mail("Bonjour Camille", "Pixelo", sujet="Retour candidature - Pixelo") == \
+        ["nom dans l'objet"]
+
+
 def test_domaine_cite_dans_un_autre_mot_ignore():
     assert rapprochement.preuves_dans_le_mail("voir notre-forgeval-dev.fr.example", "X",
                                               adresse="a@forgeval-dev.fr") == []
@@ -113,6 +132,20 @@ def test_reponse_a_une_candidature_par_formulaire(tableau, messagerie, faux_mode
     suivi.mettre_a_jour(tableau, ol)
     l = ligne(tableau, "Forgeval Dev")
     assert l["Statut"] == "Refus" and "[refus]" in l["Dernière réponse"] and ol.deposes == []
+
+
+def test_reponse_d_un_cabinet_rh_qui_nomme_l_entreprise(tableau, messagerie, faux_modele):
+    """Réponse envoyée par un cabinet RH (autre domaine) : l'objet nomme l'entreprise -> rattachée à sa ligne,
+    plus de relance, et pas de nouvelle ligne au nom du cabinet."""
+    ajouter(tableau, Entreprise="Pixelo", Email="aide@pixelo.fr", Statut="Relance en brouillon",
+            **{"Nb relances": 1, "Relance prévue": AUJ + timedelta(days=5)})
+    faux_modele.reponses_json = [{"type": "refus", "resume": "Pas de poste ouvert"}]
+    ol = messagerie(recus=[recu("recrutement@cabinet-rh.fr", "Retour candidature - Pixelo", "Bonjour Camille, pas d'offre")],
+                    brouillons=["aide@pixelo.fr"])
+    suivi.mettre_a_jour(tableau, ol, relancer=False)
+    l = ligne(tableau, "Pixelo")
+    assert l["Statut"] == "Refus" and l["Relance prévue"] is None
+    assert [tableau.get(r, "Entreprise") for r in tableau.rows()] == ["Pixelo"]
 
 
 def test_candidature_linkedin_sans_adresse(tableau, messagerie, faux_modele):

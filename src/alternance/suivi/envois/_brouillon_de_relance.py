@@ -28,4 +28,4 @@ def _brouillon_de_relance(p, l):
         l.statut = "Relancé" if nb else envois.MAIL
         s.set(l.row, "Nb relances", nb)
         s.set(l.row, "Statut", l.statut)
-        envois.say(f"   ♻️  {l.ent} : brouillon de relance introuvable dans Outlook, il va être recréé")
+        envois.say(f"   ♻️  {l.ent} : brouillon de relance introuvable dans {envois.nom_messagerie()}, il va être recréé")

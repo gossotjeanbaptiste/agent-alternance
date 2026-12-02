@@ -26,5 +26,6 @@ from .mots_du_nom import mots_du_nom  # noqa: E402,F401
 from .mots_distinctifs import mots_distinctifs  # noqa: E402,F401
 from ._sans_accents import _sans_accents  # noqa: E402,F401
 from ._domaine_du_site import _domaine_du_site  # noqa: E402,F401
+from .nom_dans_l_objet import nom_dans_l_objet  # noqa: E402,F401
 from .preuves_dans_le_mail import preuves_dans_le_mail  # noqa: E402,F401
 from .correspond import correspond  # noqa: E402,F401
