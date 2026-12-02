@@ -124,6 +124,9 @@ REGLAGES = [
     _r("La Bonne Alternance", A, "la_bonne_alternance.villes", "Villes de recherche", "json", [],
        "Liste de {\"nom\", \"lat\", \"lon\"} (un \"poids\" écrit à la main passe avant le calcul)."),
     _r("La Bonne Alternance", A, "la_bonne_alternance.recherches_site_max", "Sites d'entreprise fouillés par passage", "entier", 30),
+    _r("La Bonne Alternance", A, "la_bonne_alternance.jours_recherche_site", "Jours avant de refouiller le site d'une entreprise",
+       "entier", 7, "Une entreprise dont le site a été fouillé (adresse trouvée ou non) n'est pas refouillée pendant "
+       "ce nombre de jours : le résultat gardé est repris. 0 : refouiller à chaque passage."),
     # --- formulaire La Bonne Alternance prérempli (bouton de la page À postuler)
     _r(F, A, "la_bonne_alternance.ouverture", "Ouvrir le formulaire dans", "choix", "mon Chrome (extension LMAgent)",
        "« Mon Chrome » : nouvel onglet dans ton Chrome habituel, rempli par l'extension LMAgent (à installer une fois, "

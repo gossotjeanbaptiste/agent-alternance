@@ -273,3 +273,14 @@ class TestRefus:
         brut = refus.FICHIER.read_bytes()
         assert brut.startswith(b"\xef\xbb\xbf")                 # BOM : accents corrects dans Excel
         assert brut.splitlines()[0].decode("utf-8-sig").split(";") == refus.COLS
+
+
+def test_ecartees_affichees_au_premier_passage_seulement(api, monkeypatch, capsys):
+    api.reponses["recruiters"] = [recruteur("Info"), recruteur("Boutique", naf="47.41Z", label="Commerce", siret="3")]
+    list(sources.depuis_lba())
+    assert "hors informatique" in capsys.readouterr().out
+    monkeypatch.setenv("LMAGENT_PASSAGE", "2")
+    refus.FICHIER.unlink(missing_ok=True)
+    assert [x["entreprise"] for x in sources.depuis_lba()] == ["Info"]
+    assert "hors informatique" not in capsys.readouterr().out
+    assert set(refus.lire()) == {"3"}                                    # toujours notée dans la liste

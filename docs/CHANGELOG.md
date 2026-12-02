@@ -9,6 +9,9 @@ Les mentions « tour » ne concernent que la version avec la tour (branche `main
 
 ## 1.6 — import d'un tableau de suivi, code réorganisé
 
+- **1.6.6** (02/12/2026) — Routine en plusieurs passages plus rapide : le site d'une entreprise déjà fouillé n'est
+  plus refouillé pendant 7 jours (réglable dans Paramètres → Avancé) ; entreprises écartées listées au premier
+  passage seulement ; une seule candidature « adresse à trouver » par entreprise, même avec plusieurs établissements.
 - **1.6.5** (02/12/2026) — Suivi des réponses fiabilisé : tes propres mails ne sont plus pris pour des réponses, une réponse d'un cabinet RH qui nomme l'entreprise est rattachée à sa candidature (plus de relance après une réponse) ;
   notification « Routine terminée » plus fiable (fenêtre en arrière-plan, changement de page) ; « ta messagerie » au lieu d'« Outlook » avec Gmail.
 - **1.6.4** (01/12/2026) — Notification « Routine terminée » quand tu n'es pas sur la page Routines (autorisation

@@ -1,5 +1,6 @@
 """Où trouver de nouvelles entreprises : feuille « À contacter », alertes LinkedIn, La Bonne Alternance."""
 import urllib.request  # noqa: F401  (lu par les fonctions du paquet)
+import boucle  # noqa: F401  (lu par les fonctions du paquet)
 import reglages
 from commun import CFG  # noqa: F401  (lu par les fonctions du paquet)
 from commun import say  # noqa: F401  (lu par les fonctions du paquet)

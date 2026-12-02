@@ -18,6 +18,7 @@ from tableau import LBA  # noqa: F401  (lu par les fonctions du paquet)
 from tableau import deja_contactee  # noqa: F401  (lu par les fonctions du paquet)
 from tableau import norm  # noqa: F401  (lu par les fonctions du paquet)
 from tableau import retenir  # noqa: F401  (lu par les fonctions du paquet)
+import sites_connus  # noqa: F401,E402  (sites déjà fouillés : lu par les fonctions du paquet)
 
 # une fonction par fichier ; ré-exportées ici : appeler et remplacer (tests) par candidatures.nom
 from .rediger_candidature import rediger_candidature  # noqa: E402,F401

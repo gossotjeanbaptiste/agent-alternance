@@ -97,3 +97,13 @@ def test_la_boucle_transmet_l_etat_et_nettoie(monkeypatch):
     ident = envs[0]["LMAGENT_BOUCLE"]
     monkeypatch.setenv("LMAGENT_BOUCLE", ident)
     assert not boucle.fichier().exists()
+
+
+def test_premier_passage(monkeypatch):
+    monkeypatch.delenv("LMAGENT_PASSAGE", raising=False)
+    assert boucle.premier_passage()                                      # hors boucle
+    assert boucle.environnement(42, 2, 3)["LMAGENT_PASSAGE"] == "2"
+    monkeypatch.setenv("LMAGENT_PASSAGE", "1")
+    assert boucle.premier_passage()
+    monkeypatch.setenv("LMAGENT_PASSAGE", "2")
+    assert not boucle.premier_passage()

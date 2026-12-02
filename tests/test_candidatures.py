@@ -267,3 +267,61 @@ class TestPasDInvention:
         candidatures.nouvelles_candidatures(tableau, messagerie())
         notes = [tableau.get(r, "Notes") for r in tableau.rows() if tableau.get(r, "Entreprise") == "Pixelo"][0]
         assert "Activité : Edition de logiciels applicatifs" in notes
+
+
+# --- recherches de site gardées d'un passage à l'autre, une seule « adresse à trouver » par nom ----------------
+class TestRepetitions:
+    @pytest.fixture
+    def appels(self, scenario, monkeypatch):
+        appels = []
+        monkeypatch.setattr(candidatures, "trouver_site", lambda nom, lieu="": appels.append(nom) or "")
+        return appels
+
+    def test_reserve_pas_refouillee_au_passage_suivant(self, scenario, tableau, messagerie, cfg, appels):
+        cfg["mails_par_jour"] = 1
+        scenario.lba = [lba("Reserve", postulable=False), lba("Ok")]
+        candidatures.nouvelles_candidatures(tableau, messagerie())
+        assert appels == ["Reserve", "Ok"] and set(lignes(tableau)) == {"Ok"}
+        candidatures.nouvelles_candidatures(tableau, messagerie())          # passage suivant
+        assert appels == ["Reserve", "Ok"]                                  # rien refouillé
+        assert lignes(tableau)["Reserve"]["Statut"] == "Brouillon (adresse à trouver)"
+
+    def test_recherches_gardees_ne_comptent_pas(self, scenario, tableau, messagerie, cfg, appels):
+        cfg["mails_par_jour"], cfg["la_bonne_alternance"]["recherches_site_max"] = 1, 1
+        scenario.lba = [lba("Un", postulable=False), lba("Deux", postulable=False), lba("Trois")]
+        candidatures.nouvelles_candidatures(tableau, messagerie())
+        assert appels == ["Un"] and set(lignes(tableau)) == {"Trois"}
+        candidatures.nouvelles_candidatures(tableau, messagerie())
+        assert appels == ["Un", "Deux"]          # « Un » repris sans recherche : la recherche va à la suivante
+
+    def test_adresse_gardee_reprise(self, scenario, tableau, messagerie, cfg):
+        import sites_connus
+        o = lba("Connue", postulable=False)
+        sites_connus.noter({**o, "site": "https://connue.fr", "email": "rh@connue.fr"}, 7)
+        scenario.lba = [o]
+        ol = messagerie()
+        candidatures.nouvelles_candidatures(tableau, ol)
+        assert ol.deposes[0]["a"] == "rh@connue.fr"
+
+    def test_zero_jour_refouille(self, scenario, tableau, messagerie, cfg, appels):
+        cfg["mails_par_jour"] = 1
+        cfg["la_bonne_alternance"]["jours_recherche_site"] = 0
+        scenario.lba = [lba("Reserve", postulable=False), lba("Ok")]
+        candidatures.nouvelles_candidatures(tableau, messagerie())
+        candidatures.nouvelles_candidatures(tableau, messagerie())
+        assert appels == ["Reserve", "Ok", "Reserve"]
+
+    def test_une_seule_adresse_a_trouver_par_nom(self, scenario, tableau, messagerie):
+        autre = {**lba("Pixelo", postulable=False, siret="22222222200022"), "lieu": "Grenoble"}
+        scenario.lba = [lba("Pixelo", postulable=False, siret="11111111100011"), autre]
+        candidatures.nouvelles_candidatures(tableau, messagerie())
+        assert len(list(tableau.rows())) == 1
+        candidatures.nouvelles_candidatures(tableau, messagerie())          # passage suivant : toujours une
+        assert len(list(tableau.rows())) == 1
+
+    def test_autre_etablissement_avec_adresse_garde(self, scenario, tableau, messagerie):
+        tableau.add(**{"Entreprise": "Pixelo", "Lieu": "Lyon", "Statut": "Brouillon (adresse à trouver)"})
+        scenario.lba = [{**lba("Pixelo", site="https://pixelo-gre.fr"), "lieu": "Grenoble"}]
+        scenario.sites = {"Pixelo": {"site": "https://pixelo-gre.fr", "email": "rh@pixelo-gre.fr", "formulaire": ""}}
+        candidatures.nouvelles_candidatures(tableau, messagerie())
+        assert len(list(tableau.rows())) == 2
