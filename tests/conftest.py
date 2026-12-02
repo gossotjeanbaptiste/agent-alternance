@@ -99,7 +99,8 @@ def config_propre():
     commun.CFG.update(copy.deepcopy(CFG_ORIGINE))
     commun.ESSAI = False
     commun.DEPUIS = None
-    for nom in ("reponses_lba.json", "entreprises_refusees.csv", "acces_interface.json", "mails_candidatures.json"):
+    for nom in ("reponses_lba.json", "entreprises_refusees.csv", "acces_interface.json", "mails_candidatures.json",
+                "sites_cherches.json"):
         (DONNEES_TEST / nom).unlink(missing_ok=True)
     (TEMP / "config.json").write_text(json.dumps(CONFIG_AGENT_TEST), encoding="utf-8")
     agent.CONFIG.update(CONFIG_AGENT_TEST)

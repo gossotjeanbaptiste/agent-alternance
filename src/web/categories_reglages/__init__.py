@@ -21,6 +21,7 @@ AVANCES = {
     "sites.pages_max", "sites.attente_recherche_s", "sites.annuaires", "sites.mots_contact", "sites.pages_classiques",
     "adresses.domaines_perso", "adresses.prefixes_generiques", "alertes_linkedin.expediteurs",
     "la_bonne_alternance.demi_distance_km", "la_bonne_alternance.poids_min", "la_bonne_alternance.recherches_site_max",
+    "la_bonne_alternance.jours_recherche_site",
     "outlook.chemins_exe", "outlook.attente_ouverture_s", "outlook.garde_minutes", "suivi_ailleurs.mots_postes",
     "interface.cache_lettres_minutes", "lms_local", "serveurs", "dossiers_autorises", "powershell_en_auto", "etapes_max",
     "gpu", "contexte", "afficher_reflexion", "mises_a_jour_depot", "npu_installation_auto",
