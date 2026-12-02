@@ -9,6 +9,8 @@ Les mentions « tour » ne concernent que la version avec la tour (branche `main
 
 ## 1.6 — import d'un tableau de suivi, code réorganisé
 
+- **1.6.7** (02/12/2026) — Page À postuler : bouton « 🤖 Exporter pour une IA » qui télécharge les candidatures sans
+  adresse (consignes, entreprises et lettres) à donner à une IA qui cherche les adresses ; aussi en JSON et CSV.
 - **1.6.6** (02/12/2026) — Routine en plusieurs passages plus rapide : le site d'une entreprise déjà fouillé n'est
   plus refouillé pendant 7 jours (réglable dans Paramètres → Avancé) ; entreprises écartées listées au premier
   passage seulement ; une seule candidature « adresse à trouver » par entreprise, même avec plusieurs établissements.
