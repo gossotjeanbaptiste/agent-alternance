@@ -25,7 +25,7 @@ def _relance(s, row, i, programmes, stats):
         stats["attente"] += 1
         return False
     maj_tableau.titre(s, row)
-    r = maj_tableau.demander("Le brouillon de relance n'est plus dans Outlook et aucun envoi n'est trouvé. Qu'as-tu fait ?", {
+    r = maj_tableau.demander(f"Le brouillon de relance n'est plus dans {maj_tableau.nom_messagerie()} et aucun envoi n'est trouvé. Qu'as-tu fait ?", {
         "1": "Relance envoyée (autrement, ou réécrite à la main)",
         "2": "Supprimée : la refaire au prochain lancement de relances.py",
         "3": "Ne plus relancer cette entreprise"})

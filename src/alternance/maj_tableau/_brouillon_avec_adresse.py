@@ -21,7 +21,7 @@ def _brouillon_avec_adresse(s, row, i, stats):
         stats["attente"] += 1
         return False  # le brouillon attend toujours dans Outlook : rien à demander
     maj_tableau.titre(s, row)
-    r = maj_tableau.demander("Le brouillon n'est plus dans Outlook et aucun envoi n'est trouvé. Qu'as-tu fait ?", {
+    r = maj_tableau.demander(f"Le brouillon n'est plus dans {maj_tableau.nom_messagerie()} et aucun envoi n'est trouvé. Qu'as-tu fait ?", {
         "1": "Envoyé par mail (depuis une autre boîte, ou je l'ai réécrit)",
         "2": "Postulé autrement (site, formulaire, La Bonne Alternance, LinkedIn...)",
         "3": "Abandonné, je ne postule pas",

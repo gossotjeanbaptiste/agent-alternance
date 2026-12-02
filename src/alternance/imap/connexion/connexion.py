@@ -21,6 +21,10 @@ class Connexion:
         self._cache_recus = None
         self.fichier_signature = c.get("signature_html") or ""  # vide : signature construite (voir commun)
 
+    def mes_adresses(self):
+        """Ton adresse : un mail reçu qui vient d'elle (relance rangée dans la boîte de réception) n'est pas une réponse."""
+        return {self.adresse.strip().lower()}
+
     def _connecter(self):
         c = self._reglages
         for essai in range(1, connexion.ESSAIS_RESEAU + 1):

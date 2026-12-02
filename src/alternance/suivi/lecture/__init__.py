@@ -26,6 +26,7 @@ NON_REMIS = (r"non remis|undeliverable|delivery has failed|échec de la remise|"
              r"n'a pas pu être remis|could not be delivered")
 
 # une fonction par fichier ; ré-exportées ici : appeler et remplacer (tests) par suivi.lecture.nom
+from .mes_adresses import mes_adresses  # noqa: E402,F401
 from .passage import Passage  # noqa: E402,F401
 from .ligne import Ligne  # noqa: E402,F401
 from ._relance_due import _relance_due  # noqa: E402,F401

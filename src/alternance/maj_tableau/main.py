@@ -24,6 +24,6 @@ def main():
         s.ws.delete_rows(n)
     s.save()
     print(f"\n📊 {stats['auto']} mise(s) à jour automatique(s), {stats['réponses']} réponse(s) enregistrée(s), "
-          f"{stats['attente']} brouillon(s) toujours en attente dans Outlook, {stats['passées']} passée(s).")
+          f"{stats['attente']} brouillon(s) toujours en attente dans {maj_tableau.nom_messagerie()}, {stats['passées']} passée(s).")
     if maj_tableau.VOIR:
         print("   (mode --voir : rien n'a été modifié)")

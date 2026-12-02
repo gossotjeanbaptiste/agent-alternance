@@ -47,6 +47,19 @@ class Outlook:
         except Exception:
             return ""
 
+    def mes_adresses(self):
+        """Adresses de tes comptes Outlook : un mail reçu qui vient de l'une d'elles n'est pas une réponse."""
+        res = set()
+        try:
+            res |= {(c.SmtpAddress or "").lower() for c in self.ns.Accounts}
+        except Exception:
+            pass
+        try:
+            res.add(self._addr(self.ns.CurrentUser))
+        except Exception:
+            pass
+        return {a for a in res if "@" in a}
+
     def _recent(self, folder, champ, jours, limite=1500):
         items = folder.Items
         items.Sort(f"[{champ}]", True)

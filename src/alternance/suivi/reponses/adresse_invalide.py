@@ -23,6 +23,7 @@ def adresse_invalide(p, l):
                 f"suivi poursuivi avec {', '.join(a for a in mails if a not in refusees)}")
         return False
     s.set(l.row, "Statut", "Adresse invalide")
+    s.set(l.row, "Relance prévue", None)
     s.set(l.row, "Notes", f"Avis de non-remise reçu. {notes}".strip())
     reponses.say(f"   ❌ {l.ent} : adresse {', '.join(mails)} invalide")
     p.bilan["adresse(s) invalide(s)"] += 1

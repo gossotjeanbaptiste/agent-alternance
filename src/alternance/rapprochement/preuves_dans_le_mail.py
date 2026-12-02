@@ -2,13 +2,13 @@ import re
 import rapprochement
 
 
-def preuves_dans_le_mail(corps, entreprise, adresse="", lieu="", telephone="", site=""):
+def preuves_dans_le_mail(corps, entreprise, adresse="", lieu="", telephone="", site="", sujet=""):
     """Preuves, dans le texte du mail (signature surtout), qu'il vient bien de cette entreprise :
-    son domaine (adresses — plusieurs possibles, « a@x.fr; b@y.fr » — ou site), son numéro de téléphone, ou son nom accompagné de son code postal / sa ville.
-    Renvoie la liste des preuves trouvées (vide si aucune)."""
+    domaine (adresses « a@x.fr; b@y.fr » ou site), téléphone, nom + code postal / ville, ou nom dans l'objet
+    (voir nom_dans_l_objet ; le nom seul dans le corps ne prouve rien : lettre citée). Liste des preuves (vide si aucune)."""
     from tableau import cle_lieu
     texte = rapprochement._sans_accents(corps)
-    preuves = []
+    preuves = ["nom dans l'objet"] if rapprochement.nom_dans_l_objet(sujet, entreprise) else []
     domaines = {d for d in [rapprochement.domaine(a) for a in rapprochement.adresses(adresse)] + [rapprochement._domaine_du_site(site)]
                 if d and d not in rapprochement.DOMAINES_PERSO}
     for d in sorted(domaines):
