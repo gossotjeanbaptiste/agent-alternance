@@ -10,6 +10,8 @@
       <li>📝 <b>Formulaire du site</b> : ouvre la page, copie la lettre, colle-la et envoie, puis « ✅ Envoyée ».</li>
       <li>📧 <b>Mail</b> : le brouillon t'attend dans {{ messagerie }} ; l'envoi est repéré tout seul au prochain suivi.</li>
       <li>📭 <b>Adresse à trouver</b> : trouve l'adresse, mets-la dans le champ « À » du brouillon, envoie, puis « ✅ Envoyée ».</li>
+      <li>🤖 <b>Exporter pour une IA</b> : un fichier avec les consignes, les entreprises sans adresse et leurs lettres, à donner
+        à une IA (chat ou agent) qui cherche les adresses ; une fois le mail envoyé, « ✅ Envoyée » avec l'adresse utilisée.</li>
     </ul>
   </details>
 </div>
@@ -29,6 +31,19 @@
   <div class="actions"><button class="principal" onclick="installerExtension()">🧩 Ouvrir la page des extensions</button></div>
 </details>
 {% if erreur %}<div class="carte erreur">{{ erreur }}</div>{% endif %}
+{% set nb_a_trouver = lignes|selectattr('_a_trouver')|list|length %}
+{% if nb_a_trouver %}
+<div class="carte export-ia">
+  <b>📭 {{ nb_a_trouver }} candidature(s) sans adresse</b>
+  <span class="doux">— à confier à une IA (chat ou agent) qui cherche les adresses : consignes, entreprises et lettres
+    dans un seul fichier. LMAgent n'envoie rien ; après l'envoi, « ✅ Envoyée » avec l'adresse utilisée.</span>
+  <div class="actions">
+    <a href="/api/a_trouver/export?format=md" download><button class="principal" title="Fichier Markdown à coller ou joindre dans un chat d'IA : consignes, puis chaque entreprise avec sa lettre">🤖 Exporter pour une IA</button></a>
+    <a href="/api/a_trouver/export?format=json" download><button title="Mêmes données en JSON, pour un agent ou un script">JSON</button></a>
+    <a href="/api/a_trouver/export?format=csv" download><button title="Tableau à ouvrir dans Excel (colonne « email » à remplir)">CSV</button></a>
+  </div>
+</div>
+{% endif %}
 {% if lignes|length > 1 %}
 <div class="barre-outils">
   <input type="search" id="recherche" placeholder="🔎 Rechercher (entreprise, poste, ville, adresse…)">
