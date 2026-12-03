@@ -14,7 +14,8 @@ def deja_contactee(o, noms, domaines, sirets):
         return True
     if o.get("siret") and o["siret"] in sirets:
         return True
-    if any(doublons.domaine(a) in domaines for a in doublons.adresses(o.get("email"))):   # plusieurs adresses possibles
+    # même domaine, ou même adresse exacte (messagerie grand public : orange.fr, gmail.com…) ; plusieurs adresses possibles
+    if any(a in domaines or doublons.domaine(a) in domaines for a in doublons.adresses(o.get("email"))):
         return True
     lieu = doublons.cle_lieu(o.get("lieu"))
 

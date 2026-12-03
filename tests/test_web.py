@@ -294,8 +294,9 @@ class TestActions:
         assert cmd[1].endswith("lmagent.py")                       # depuis le code : python lmagent.py
         assert "×3" in routines.ROUTINE["nom"] and "(essai)" in routines.ROUTINE["nom"]
         assert routines.ROUTINE["fichier"].name.endswith("_recherche_x3_essai.txt")
-        r = client.post("/api/routine/relances", json={})
-        assert r.status_code == 409                                 # une routine tourne déjà
+        r = client.post("/api/routine/relances", json={}).get_json()   # une routine tourne déjà : elle attend son tour
+        assert r["ok"] and r["attente"] == 1 and len(lances) == 1
+        assert client.get("/api/routine").get_json()["file"] == [{"position": 1, "nom": "Relances"}]
 
     def test_passages_plafonnes(self, client, monkeypatch, cfg):
         cfg["interface"] = {"passages_max": 5}

@@ -402,3 +402,46 @@ class TestEtiquettes:
         monkeypatch.setattr(boite, "_poser", refuse)
         boite.brouillon(A_TROUVER, "Candidature", "<p>x</p>")
         assert len(boite.serveur.appends) == 2 and "non posée" in capsys.readouterr().out
+
+
+# --- brouillon « adresse à trouver » réadressé à l'adresse trouvée (readressage) ------------------------
+def test_readresser_brouillon_copie_puis_corbeille(boite):
+    a_trouver = "Pixelo (adresse a trouver) <a-trouver@pixelo.invalid>"
+    boite.serveur.dossiers["[Gmail]/Brouillons"]["20"] = brut(To=a_trouver, Subject="Candidature",
+                                                              texte="Madame, Monsieur", piece=b"%PDF-1.4 cv")
+    assert boite.readresser_brouillons("a-trouver@pixelo.invalid", "rh@pixelo.fr; marc@pixelo.fr") == 1
+    dossier, drapeaux, copie = boite.serveur.appends[-1]
+    assert dossier == "[Gmail]/Brouillons" and drapeaux == "(\\Draft)"
+    m = email.message_from_bytes(copie, policy=email.policy.default)
+    assert m["To"] == "rh@pixelo.fr, marc@pixelo.fr" and m["Subject"] == "Candidature"
+    origine = email.message_from_bytes(boite.serveur.dossiers["[Gmail]/Corbeille"]["20"], policy=email.policy.default)
+    assert m["Message-ID"] and m["Message-ID"] != origine["Message-ID"]          # pas pris pour le même mail
+    assert [p.get_filename() for p in m.iter_attachments()] == ["cv.pdf"]          # CV gardé
+    assert "Madame, Monsieur" in m.get_body(("plain",)).get_content()
+    assert "20" in boite.serveur.dossiers["[Gmail]/Corbeille"] and "20" not in boite.serveur.dossiers["[Gmail]/Brouillons"]
+    assert "7" in boite.serveur.dossiers["[Gmail]/Brouillons"]                      # les autres ne bougent pas
+
+
+def test_readresser_ancien_garde_si_la_copie_est_refusee(boite, monkeypatch):
+    boite.serveur.dossiers["[Gmail]/Brouillons"]["20"] = brut(To="a-trouver@pixelo.invalid", Subject="C")
+    monkeypatch.setattr(boite.serveur, "append", lambda *a: ("NO", [b"quota"]))
+    assert boite.readresser_brouillons("a-trouver@pixelo.invalid", "rh@pixelo.fr") == 0
+    assert "20" in boite.serveur.dossiers["[Gmail]/Brouillons"]
+
+
+def test_readresser_rien_ou_essai(boite):
+    assert boite.readresser_brouillons("a-trouver@absent.invalid", "rh@pixelo.fr") == 0
+    commun.ESSAI = True
+    assert boite.readresser_brouillons("patron@boite.fr", "rh@pixelo.fr") == 0
+    assert "7" in boite.serveur.dossiers["[Gmail]/Brouillons"]
+
+
+def test_avec_destinataire_garde_le_reste_octet_pour_octet():
+    import re
+    from imap.brouillons import _avec_destinataire
+    brut_crlf = b"From: moi@x.fr\r\nTo: A <a@x.invalid>,\r\n B <b@x.invalid>\r\nSubject: S\r\n\r\nCorps\r\nTo: pas un en-tete\r\n"
+    copie = _avec_destinataire(brut_crlf, "rh@x.fr")
+    assert re.fullmatch(rb"Message-ID: <[^>]+>\r\nFrom: moi@x.fr\r\nTo: rh@x.fr\r\nSubject: S\r\n\r\n"
+                        rb"Corps\r\nTo: pas un en-tete\r\n", copie)
+    copie = _avec_destinataire(b"Message-ID: <ancien@x>\nSubject: S\n\nCorps", "rh@x.fr")
+    assert re.fullmatch(rb"To: rh@x.fr\nMessage-ID: <[^>]+>\nSubject: S\n\nCorps", copie) and b"ancien" not in copie

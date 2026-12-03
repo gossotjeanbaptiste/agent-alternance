@@ -8,6 +8,7 @@ def mettre_a_jour(suivi, ol, relancer=True):
     les brouillons de relance dus (routine « Mails reçus »)."""
     lecture.say(f"📬 Lecture de {lecture.nom_messagerie()}...")
     commun.etape(f"Lecture de {lecture.nom_messagerie()}", "mails envoyés, reçus, brouillons")
+    lecture.readresser_brouillons(suivi, ol, relancer)   # adresse trouvée après coup, avant la lecture
     p = lecture.Passage(suivi, ol)
     lignes = list(suivi.rows())
     for k, row in enumerate(lignes, 1):

@@ -16,10 +16,19 @@ class Brouillons:
         if not cibles or commun.ESSAI:
             return 0
         d = self.dossiers["brouillons"]
-        uids = [uid for uid, h in self._entetes(d, "ALL", ["TO", "CC"])
-                if cibles & set(brouillons._adresses(h.get("To"), h.get("Cc")))]
+        uids = self._brouillons_vers(cibles)
         if not uids:
             return 0
+        self._a_la_corbeille(d, uids)
+        return len(uids)
+
+    def _brouillons_vers(self, cibles):
+        """Numéros (UID) des brouillons adressés (À ou Cc) à l'une des adresses cibles."""
+        return [uid for uid, h in self._entetes(self.dossiers["brouillons"], "ALL", ["TO", "CC"])
+                if cibles & set(brouillons._adresses(h.get("To"), h.get("Cc")))]
+
+    def _a_la_corbeille(self, d, uids):
+        """Met ces mails du dossier d à la corbeille (sans MOVE : copie puis effacement)."""
         self._choisir(d, lecture_seule=False)
         lot = ",".join(uids)
         corbeille = self.dossiers.get("corbeille")
@@ -31,7 +40,29 @@ class Brouillons:
         if not corbeille:
             self.cx.uid("STORE", lot, "+FLAGS", "(\\Deleted)")
             self.cx.expunge()
-        return len(uids)
+
+    def readresser_brouillons(self, ancienne, nouvelle):
+        """Brouillons adressés à ancienne (« … (adresse à trouver) ») réadressés à nouvelle (une ou plusieurs
+        adresses). IMAP ne modifie pas un mail : copie identique (lettre, pièces jointes) avec le nouveau « To »
+        déposée dans Brouillons, puis l'ancien à la corbeille — seulement si la copie est déposée. Renvoie leur nombre."""
+        cibles, dest = set(brouillons.adresses(ancienne)), brouillons.adresses(nouvelle)
+        if not cibles or not dest or commun.ESSAI:
+            return 0
+        d, faits = self.dossiers["brouillons"], []
+        for uid in self._brouillons_vers(cibles):
+            def lire():
+                self._choisir(d)
+                return self.cx.uid("fetch", uid, "(BODY.PEEK[])")
+            brut = next((b[1] for b in self._avec_reprise(lire)[1] or [] if isinstance(b, tuple)), b"")
+            if not brut:
+                continue
+            copie = brouillons._avec_destinataire(brut, ", ".join(dest))
+            typ, _ = self._avec_reprise(lambda: self.cx.append(d, "(\\Draft)", imaplib.Time2Internaldate(time.time()), copie))
+            if typ == "OK":
+                faits.append(uid)
+        if faits:
+            self._a_la_corbeille(d, faits)
+        return len(faits)
 
     def _citer(self, base):
         """Relance : le mail d'origine cité en dessous (HTML) et ses pièces jointes [(nom, type, données)]."""

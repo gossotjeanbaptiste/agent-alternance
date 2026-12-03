@@ -99,6 +99,8 @@ button.discret:hover { color: var(--erreur); border-color: var(--erreur); }
 .entete-avancement { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .entete-avancement h2 { margin: 0; margin-right: auto; }
 .avancement.actif { border-color: var(--accent); }
+.file-attente { margin-top: 8px; font-size: 13px; display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; }
+.file-attente .attente { white-space: nowrap; }
 #av-corps { margin-top: 12px; }
 .jauge-ligne { display: grid; grid-template-columns: minmax(120px, 34%) 1fr 5em; gap: 12px; align-items: center; margin: 8px 0; }
 .jauge-nom { font-weight: 500; }

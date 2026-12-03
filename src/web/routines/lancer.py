@@ -17,6 +17,5 @@ def lancer(nom, essai=False, fois=1, depuis=None):
     cmd = routines.commande(nom, essai, fois, depuis)
     proc = routines.subprocess.Popen(cmd, cwd=routines.ROOT, stdout=sortie, stderr=routines.subprocess.STDOUT, env=env,
                             creationflags=getattr(routines.subprocess, "CREATE_NO_WINDOW", 0))
-    libelle = nom + (f" ×{fois}" if fois > 1 else "") + (f", mails depuis le {depuis:%d/%m}" if depuis else "")
-    libelle += " (essai)" if essai else ""
-    routines.ROUTINE.update(proc=proc, nom=libelle, fichier=fichier, debut=datetime.now(), annulee=False)
+    routines.ROUTINE.update(proc=proc, nom=routines.libelle(nom, essai, fois, depuis), fichier=fichier,
+                            debut=datetime.now(), annulee=False, numero=routines.ROUTINE.get("numero", 0) + 1)

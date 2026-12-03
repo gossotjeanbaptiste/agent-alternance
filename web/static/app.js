@@ -204,12 +204,18 @@ window.addEventListener("load", annoncerMiseAJour);
 // réglage « Notification du navigateur à la fin d'une routine ») ; sans elle, message laissé dans la page.
 // La routine vue en cours est retenue pour l'onglet (sessionStorage) : sa fin est annoncée même après un changement de page.
 const FIN_ROUTINE = { avant: null, notifier: true, cle: "lmagent-routine-en-cours" };
+// routine vue en cours : { nom, numero } (numero : lancement n°, change quand la suivante de la file démarre)
 function routineVue() {
-  try { return sessionStorage.getItem(FIN_ROUTINE.cle); } catch (x) { return FIN_ROUTINE.avant; }
+  let v = FIN_ROUTINE.avant;
+  try { v = sessionStorage.getItem(FIN_ROUTINE.cle); } catch (x) {}
+  if (!v) return null;
+  try { const o = JSON.parse(v); if (o && o.nom) return o; } catch (x) {}
+  return { nom: v, numero: null };      // (ancienne forme : le nom seul)
 }
-function noterRoutineVue(nom) {
-  FIN_ROUTINE.avant = nom;
-  try { if (nom) sessionStorage.setItem(FIN_ROUTINE.cle, nom); else sessionStorage.removeItem(FIN_ROUTINE.cle); } catch (x) {}
+function noterRoutineVue(vue) {
+  const v = vue ? JSON.stringify(vue) : null;
+  FIN_ROUTINE.avant = v;
+  try { if (v) sessionStorage.setItem(FIN_ROUTINE.cle, v); else sessionStorage.removeItem(FIN_ROUTINE.cle); } catch (x) {}
 }
 function pageRegardee() {
   return !document.hidden && (typeof document.hasFocus !== "function" || document.hasFocus());
@@ -240,8 +246,11 @@ async function suivreFinRoutine() {
   if (!r) { setTimeout(suivreFinRoutine, 15000); return; }   // page de connexion, interface fermée : on réessaie
   const avant = routineVue();
   FIN_ROUTINE.notifier = r.notifier !== false;
-  noterRoutineVue(r.en_cours ? (r.nom || "routine") : null);
-  if (avant && !r.en_cours) annoncerFinRoutine(r, avant);
+  noterRoutineVue(r.en_cours ? { nom: r.nom || "routine", numero: r.numero ?? null } : null);
+  const suivante = avant && r.en_cours && avant.numero != null && r.numero != null && r.numero !== avant.numero;
+  if (avant && !r.en_cours) annoncerFinRoutine(r, avant.nom);
+  else if (suivante)   // la suivante de la file a démarré aussitôt : son code ne dit rien de la précédente
+    annoncerFinRoutine({ ...r, code: null, annulee: false }, avant.nom + " (« " + r.nom + " » démarre)");
   setTimeout(suivreFinRoutine, 5000);
 }
 function demanderNotifications() {

@@ -42,6 +42,17 @@
     <a href="/api/a_trouver/export?format=json" download><button title="Mêmes données en JSON, pour un agent ou un script">JSON</button></a>
     <a href="/api/a_trouver/export?format=csv" download><button title="Tableau à ouvrir dans Excel (colonne « email » à remplir)">CSV</button></a>
   </div>
+  <details class="pli-section">
+    <summary>📥 Importer les adresses trouvées</summary>
+    <p class="doux">Le fichier rendu par l'IA : le CSV de l'export avec la colonne « email » remplie, ou son tableau
+      (ligne ; entreprise ; email trouvé ; page ; envoyé) en Markdown, CSV ou Excel. Chaque ligne est vérifiée (même
+      numéro, même entreprise, toujours sans adresse). L'adresse est notée et la candidature passe en « Brouillon »,
+      son brouillon étant réadressé à cette adresse dans ta messagerie (rien n'est envoyé), ou en « Candidaté (mail) »
+      si l'IA l'a déjà envoyée.
+      Ton fichier est d'abord copié tel quel et le tableau actuel sauvegardé (dossier « imports » de tes données).</p>
+    <input type="file" id="fichier-adresses" accept=".csv,.md,.txt,.xlsx,.xlsm,.ods,.json">
+    <div class="actions"><button class="principal" onclick="importerAdresses(this)">📥 Importer</button></div>
+  </details>
 </div>
 {% endif %}
 {% if lignes|length > 1 %}
@@ -50,17 +61,16 @@
   <select id="f-type" title="Type de candidature">
     <option value="">Tous les types</option>
     <option value="3">Adresse à trouver</option>
-    <option value="1">Formulaire du site</option>
-    <option value="0">Formulaire La Bonne Alternance</option>
-    <option value="2">Mail à envoyer</option>
+    <option value="1">Candidature formulaire entreprise</option>
+    <option value="0">Candidature La Bonne Alternance</option>
+    <option value="2">Candidature par mail</option>
   </select>
   <select id="f-source" title="Source"><option value="">Toutes les sources</option></select>
   <select id="f-ville" title="Ville"><option value="">Toutes les villes</option></select>
   <span class="separateur"></span>
   <select id="groupes" title="Regrouper les cartes par…">
+    <option value="typenom">Regrouper par type de candidature</option>
     <option value="villenom">Regrouper par ville</option>
-    <option value="typenom">Regrouper par type</option>
-    <option value="source">Regrouper par source</option>
     <option value="">Sans groupes</option>
   </select>
   <select id="tri" title="Trier par…">
@@ -83,10 +93,10 @@
 <div id="cartes" class="liste-cartes">
 {% for l in lignes %}
 {% set type = 3 if l['_a_trouver'] else (2 if l['_mail'] else (0 if l['_lba'] else 1)) %}
-<div class="carte" id="c{{ l['_ligne'] }}" data-entreprise="{{ l['Entreprise'] }}" data-email="{{ l['Email'] or l['_a_trouver_adresse'] or '' }}"
+<div class="carte" id="c{{ l['_ligne'] }}" data-entreprise="{{ l['Entreprise'] }}" data-email="{{ l['_a_trouver_adresse'] if l['_destinataire_a_mettre'] else (l['Email'] or l['_a_trouver_adresse'] or '') }}"
      data-type="{{ type }}" data-date="{{ l['Date ajout'].isoformat() if l['Date ajout'] else '' }}"
      data-ville="{{ l['_ville'] }}" data-villenom="{{ l['_villenom'] }}" data-source="{{ l['_source'] }}"
-     data-typenom="{{ ('Formulaire La Bonne Alternance', 'Formulaire du site', 'Mail à envoyer', 'Adresse à trouver')[type] }}"
+     data-typenom="{{ ('Candidature La Bonne Alternance', 'Candidature formulaire entreprise', 'Candidature par mail', 'Adresse à trouver')[type] }}"
      data-texte="{{ l['Entreprise'] }} {{ l['Poste'] or '' }} {{ l['Lieu'] or '' }} {{ l['Email'] or '' }} {{ l['Source'] or '' }} {{ l['Contact'] or '' }}">
   <div class="entete-carte">
     <h2>{{ l['Entreprise'] }}</h2>
@@ -98,6 +108,7 @@
   {% elif l['_a_trouver'] %}Lettre introuvable : aucun brouillon sans destinataire ne parle de {{ l['Entreprise'] }} dans {{ messagerie }}.
   {% elif l['_mail'] %}Brouillon introuvable dans {{ messagerie }} (déjà envoyé ou supprimé ?).
   {% else %}Lettre pas encore écrite.{% endif %}</p>{% endif %}
+  {% if l['_destinataire_a_mettre'] %}<p class="doux remarque">Adresse trouvée après coup : le brouillon est encore adressé à « {{ l['Entreprise'] }} (adresse à trouver) ». La routine Relances le réadressera à {{ l['Email'] }} ; tu peux aussi changer le destinataire toi-même dans {{ messagerie }}.</p>{% endif %}
   {% if l['_questions'] and not l['_reponses'] %}<p class="doux remarque">Réponses aux questions du formulaire pas encore écrites.</p>{% endif %}
   <div class="plis">
     {% if l['_lettre'] %}
@@ -160,8 +171,8 @@
 <script src="{{ url_for('static', filename='postuler.js') }}"></script>
 <script>
 const trier = activerTri("tri", "cartes", "tri-postuler") || (() => {});
-activerGroupes("groupes", ["cartes"], {inconnu: {villenom: "Ville inconnue", source: "Source inconnue"}, colonnes: ["typenom", "source"],
-  ordre: {typenom: ["Formulaire La Bonne Alternance", "Mail à envoyer", "Formulaire du site", "Adresse à trouver"]}, memoire: "groupes-postuler", apres: trier});
+activerGroupes("groupes", ["cartes"], {inconnu: {villenom: "Ville inconnue"}, colonnes: ["typenom"],
+  ordre: {typenom: ["Candidature La Bonne Alternance", "Candidature par mail", "Candidature formulaire entreprise", "Adresse à trouver"]}, memoire: "groupes-postuler", apres: trier});
 const refiltrer = activerFiltres({recherche: "recherche", boites: ["cartes"], compte: "compte", vide: "aucun", memoire: "filtres-postuler",
   filtres: [{id: "f-type", champ: "type"}, {id: "f-source", champ: "source", dynamique: true},
             {id: "f-ville", champ: "villenom", dynamique: true}]}) || (() => {});

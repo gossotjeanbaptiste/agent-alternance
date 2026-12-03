@@ -88,6 +88,13 @@ def sans_fenetre_windows(monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def file_routines_vide(monkeypatch):
+    """File d'attente des routines vide au début de chaque test (état du paquet routines)."""
+    import routines
+    monkeypatch.setattr(routines, "FILE", [])
+
+
+@pytest.fixture(autouse=True)
 def config_propre():
     """Config remise à l'identique et fichiers de données de test vidés après chaque test."""
     commun.CFG.clear()
@@ -189,6 +196,14 @@ class FausseMessagerie:
 
     def supprimer_brouillons(self, adresse):
         self.supprimes.append(adresse)
+        return 1
+
+    def readresser_brouillons(self, ancienne, nouvelle):
+        """Brouillons vers ancienne réadressés à nouvelle (noté dans self.readresses)."""
+        if ancienne not in self._brouillons:
+            return 0
+        self.readresses = getattr(self, "readresses", []) + [(ancienne, nouvelle)]
+        self._brouillons = (self._brouillons - {ancienne}) | {a.strip() for a in nouvelle.split(";")}
         return 1
 
 

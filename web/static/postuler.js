@@ -15,6 +15,19 @@ async function envoyeeSansAdresse(ligne) {
   annoncer(r.message || (r.ok ? "Enregistré." : "Erreur"), !r.ok);
   if (r.ok) retirer(carte);
 }
+async function importerAdresses(bouton) {   // « 📥 Importer les adresses trouvées » (encadré des candidatures sans adresse)
+  const f = document.getElementById("fichier-adresses").files[0];
+  if (!f) { annoncer("Choisis le fichier des adresses trouvées.", true); return; }
+  const fd = new FormData();
+  fd.append("fichier", f);
+  bouton.disabled = true;
+  const r = await fetch("/api/a_trouver/importer", {method: "POST", headers: {"X-Jeton": JETON}, body: fd});
+  const j = await r.json().catch(() => ({ok: false, message: "Erreur " + r.status}));
+  bouton.disabled = false;
+  if (!j.ok) { annoncer(j.message, true); return; }
+  alert(j.message);
+  recharger();
+}
 async function ecrireManque(bouton, ligne) {
   const carte = document.getElementById("c" + ligne), texte = bouton.textContent;
   document.querySelectorAll("button[onclick^='ecrireManque']").forEach(b => b.disabled = true);

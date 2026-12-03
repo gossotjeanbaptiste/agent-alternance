@@ -6,5 +6,6 @@ def _noter_retenue(o, noms, domaines, sirets):
     candidatures.retenir(noms, o)
     if o.get("siret"):
         sirets.add(o["siret"])
-    if o.get("email"):
-        domaines.add(candidatures.domaine(o["email"]))
+    for a in candidatures.adresses(o.get("email")):   # adresse exacte pour une messagerie grand public
+        d = candidatures.domaine(a)
+        domaines.add(a if d in candidatures.DOMAINES_PERSO else d)

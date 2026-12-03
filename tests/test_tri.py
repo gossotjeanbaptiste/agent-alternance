@@ -257,8 +257,10 @@ def test_regroupement_sur_les_deux_pages(client, tableau):
     ajouter(tableau, **{"Entreprise": "Form Co", "Statut": FORMULAIRE, "Lieu": "Bron"})
     h = client.get("/postuler").get_data(as_text=True)
     assert 'id="groupes"' in h and "groupes.js" in h and 'activerGroupes("groupes", ["cartes"]' in h
-    assert 'colonnes: ["typenom", "source"]' in h      # par source aussi en colonnes : le 2e groupe reste visible
-    assert 'data-typenom="Formulaire La Bonne Alternance"' in h
+    assert 'colonnes: ["typenom"]' in h
+    assert 'data-typenom="Candidature La Bonne Alternance"' in h and 'data-typenom="Candidature formulaire entreprise"' in h
+    menu = h.split('id="groupes"')[1].split("</select>")[0]
+    assert 'value="source"' not in menu and menu.index('"typenom"') < menu.index('"villenom"')   # type de candidature d'abord
     refus.noter([{"Entreprise": n, "SIRET": s, "Activité": "Commerce", "Adresse": "Lyon"} for n, s in (("A", "1"), ("B", "2"))])
     e = client.get("/ecartees").get_data(as_text=True)
     assert 'id="groupes"' in e and 'activerGroupes("groupes", LISTES' in e

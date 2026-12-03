@@ -178,6 +178,33 @@ class Outlook:
             it.Delete()
         return len(a_supprimer)
 
+    def readresser_brouillons(self, ancienne, nouvelle):
+        """Brouillons adressés à ancienne (« … (adresse à trouver) ») réadressés à nouvelle (une ou plusieurs
+        adresses), modifiés sur place (lettre et pièces jointes gardées) ; catégorie « Adresse à trouver » retirée.
+        Renvoie leur nombre."""
+        cibles, dest = set(outlook.adresses(ancienne)), outlook.adresses(nouvelle)
+        if not cibles or not dest or commun.ESSAI:
+            return 0
+        a_faire = []
+        for it in self.ns.GetDefaultFolder(16).Items:   # on liste d'abord : modifier en parcourant saute des mails
+            try:
+                if cibles & {self._addr(r) for r in it.Recipients}:
+                    a_faire.append(it)
+            except Exception:
+                pass
+        nom, sep = outlook.etiquette_a_trouver(), outlook._separateur_liste()
+        for it in a_faire:
+            it.To = "; ".join(dest)
+            try:
+                it.Recipients.ResolveAll()
+            except Exception:
+                pass
+            nouvelles = outlook.categories_modifiees(it.Categories, nom, False, sep) if nom else None
+            if nouvelles is not None:
+                it.Categories = nouvelles
+            it.Save()
+        return len(a_faire)
+
     def brouillon(self, a, sujet, corps_html, pieces=(), envoi_differe=None, base=None):
         if commun.ESSAI:
             outlook.say(f"   [essai] brouillon -> {a or '(sans destinataire)'} : {sujet}")
