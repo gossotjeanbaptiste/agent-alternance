@@ -151,4 +151,7 @@ def test_regenerer_refuse_si_le_brouillon_existe_ou_mauvais_statut(client, table
 def test_bouton_regenerer_seulement_sans_brouillon(client, tableau, monkeypatch):
     ajouter(tableau, **{"Entreprise": "Pixelo", "Statut": "Brouillon", "Email": "rh@pixelo.fr"})
     monkeypatch.setattr(lettres, "lettres_et_signature", lambda: ({}, ""))
+    monkeypatch.setitem(lettres.CACHE, "note", None)   # « Outlook fermé » laissé par un autre test : bouton caché
     assert "regenererBrouillon(this" in client.get("/postuler").get_data(as_text=True)
+    monkeypatch.setitem(lettres.CACHE, "note", "L'Outlook classique est fermé.")
+    assert "regenererBrouillon(this" not in client.get("/postuler").get_data(as_text=True)   # Outlook fermé : caché

@@ -57,7 +57,7 @@ où en est le projet.
 - **Tests** : `python -m pytest` (dossier `tests/`, socle dans `tests/conftest.py` : données temporaires via
   `LMAGENT_DONNEES` / `LMAGENT_DOSSIER`, réseau bloqué, modèle / messagerie simulés, config remise à zéro après chaque
   test). Toute nouvelle fonction testable reçoit ses tests ; ne pas tester la tour ni la connexion au serveur
-  LM Studio. **Ne committer que si toute la suite passe** (vérifier le code de sortie, pas seulement la dernière ligne).
+  LM Studio. `lettres.CACHE` (page À postuler) est partagé entre les tests : un test qui dépend de « Outlook fermé » (`_ferme`) fixe lui-même `CACHE["note"]` (sinon il passe en local et échoue sur GitHub selon l'ordre des tests). **Ne committer que si toute la suite passe** (vérifier le code de sortie, pas seulement la dernière ligne).
   Les scripts JavaScript des pages sont vérifiés par Node.js (`tests/test_javascript.py`) : un seul retour à la ligne
   dans une chaîne casse tout le script d'une page.
 - **Chemins** : ne jamais construire un chemin de fichier personnel à partir du dossier du code ; passer par
