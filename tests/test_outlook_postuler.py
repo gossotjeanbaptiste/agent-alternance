@@ -224,3 +224,25 @@ def test_relance_sans_deuxieme_signature(cfg, auto):
                 base=SimpleNamespace(Forward=lambda: transfert))
     assert transfert.enregistre and transfert.HTMLBody.count("Camille Test") == 1
     assert transfert.HTMLBody.index("relancer") < transfert.HTMLBody.index("Mail d'origine")
+
+
+def test_heure_programmee_gardee_en_heure_locale():
+    """Outlook donne l'heure programmée en heure locale, étiquetée UTC par pywin32 (comme SentOn) : 09:30 tapé dans
+    Outlook doit rester 09:30, pas 10:30 après une conversion de fuseau."""
+    from datetime import datetime, timezone
+    item = SimpleNamespace(DeferredDeliveryTime=datetime(2026, 12, 10, 9, 30, tzinfo=timezone.utc),
+                           Recipients=[SimpleNamespace(Address="rh@pixelo.fr")])
+    o = outlook.Outlook.__new__(outlook.Outlook)
+    o.ns = SimpleNamespace(GetDefaultFolder=lambda n: SimpleNamespace(Items=[item]))
+    assert o._destinataires(16) == {"rh@pixelo.fr": datetime(2026, 12, 10, 9, 30)}
+
+
+def test_chrome_pilote_sans_origine_autorisee(monkeypatch, tmp_path):
+    """Chrome piloté : pas de --remote-allow-origins (une page web, qui envoie un en-tête Origin, serait acceptée)."""
+    import subprocess
+    from chrome import session
+    lance = []
+    monkeypatch.setattr(subprocess, "Popen", lambda args, **k: lance.append(args))
+    monkeypatch.setattr(session, "_chrome_pret", lambda: True)
+    session._lancer(exe=tmp_path / "chrome.exe")
+    assert lance and not any(a.startswith("--remote-allow-origins") for a in lance[0])

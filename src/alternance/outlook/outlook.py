@@ -126,8 +126,7 @@ class Outlook:
                     quand = it.DeferredDeliveryTime
                     if quand.year > 4000:  # « pas de date » pour Outlook
                         quand = None
-                    else:  # Outlook la donne en UTC : conversion en heure locale
-                        quand = quand.astimezone() if quand.tzinfo else quand
+                    else:  # déjà en heure locale, mais étiquetée UTC par pywin32 (comme SentOn) : ne pas convertir
                         quand = datetime(quand.year, quand.month, quand.day, quand.hour, quand.minute)
                 except Exception:
                     quand = None
