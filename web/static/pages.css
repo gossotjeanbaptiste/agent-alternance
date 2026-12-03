@@ -145,8 +145,6 @@ textarea.zone.auto { overflow: hidden; resize: vertical; min-height: 2.6em; }
 .aide-champ { font-size: 12px; margin-top: 2px; }
 @media (max-width: 900px) { .parametres { grid-template-columns: 1fr; } .menu-param { position: static; } }
 /* Rapport : graphiques en disque (une teinte par part, « Autres » en gris), légende chiffrée à côté */
-.colonne-cartes { display: flex; flex-direction: column; gap: 16px; }
-.colonne-cartes .carte { margin-bottom: 0; }
 .disque { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
 .disque svg { width: 150px; height: 150px; flex: none; transform: none; }
 .disque circle { fill: none; stroke-width: 6; }
@@ -163,4 +161,3 @@ textarea.zone.auto { overflow: hidden; resize: vertical; min-height: 2.6em; }
 .trois.etire { align-items: stretch; }   /* cartes à la même hauteur : pas de vide sous les plus petites */
 .trois.etire > .carte { display: flex; flex-direction: column; }
 .trois.etire > .carte > .disque { flex: 1; align-content: center; }
-.trois.etire > .carte > .disque svg { width: 200px; height: 200px; }

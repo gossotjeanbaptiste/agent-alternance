@@ -55,20 +55,18 @@
     <h2>Par source</h2>
     {{ disque(disques.source, t.envoyees, "envoyée") }}
   </div>
-  <div class="colonne-cartes">
-    <div class="carte">
-      <h2>Réponses reçues</h2>
-      {{ disque(disques.reponses, t.reponses, "réponse") }}
-      <p class="doux" style="font-size:13px">Aujourd'hui : {{ t.total }} entreprises suivies, {{ t.en_attente }} en attente de réponse,
-        {{ t.a_postuler }} à postuler, {{ t.total_entretiens }} entretien(s) ou réponse(s) positive(s) en tout.</p>
-    </div>
-    <div class="carte">
-      <h2>Relances des 14 prochains jours</h2>
-      {% if t.relances %}
-      <table>{% for l in t.relances %}<tr><td>{{ l['Relance prévue'].strftime('%d/%m') }}</td><td>{{ l['Entreprise'] }}</td></tr>{% endfor %}</table>
-      {% else %}<p class="doux">Aucune relance prévue.</p>{% endif %}
-    </div>
+  <div class="carte">
+    <h2>Réponses reçues</h2>
+    {{ disque(disques.reponses, t.reponses, "réponse") }}
+    <p class="doux" style="font-size:13px">Aujourd'hui : {{ t.total }} entreprises suivies, {{ t.en_attente }} en attente de réponse,
+      {{ t.a_postuler }} à postuler, {{ t.total_entretiens }} entretien(s) ou réponse(s) positive(s) en tout.</p>
   </div>
+</div>
+<div class="carte" style="margin-top:16px">
+  <h2>Relances des 14 prochains jours</h2>
+  {% if t.relances %}
+  <table>{% for l in t.relances %}<tr><td>{{ l['Relance prévue'].strftime('%d/%m') }}</td><td>{{ l['Entreprise'] }}</td></tr>{% endfor %}</table>
+  {% else %}<p class="doux">Aucune relance prévue.</p>{% endif %}
 </div>
 
 <div class="carte" id="carte-ia">
