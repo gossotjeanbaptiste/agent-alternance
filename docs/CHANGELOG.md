@@ -7,6 +7,11 @@ Les mentions « tour » ne concernent que la version avec la tour (branche `main
 
 (rien pour l'instant)
 
+## 1.7 — candidatures sans adresse confiées à une IA, relances soignées
+
+- **1.7.0** (03/12/2026) — Relances (Outlook classique) : une seule signature ; Outlook mettait déjà la sienne dans
+  le mail transféré, et LMAgent en ajoutait une deuxième.
+
 ## 1.6 — import d'un tableau de suivi, code réorganisé
 
 - **1.6.9** (03/12/2026) — Le fichier des adresses trouvées par une IA est aussi reconnu par « Importer un tableau
