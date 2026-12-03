@@ -11,5 +11,5 @@ def _ecrire_agent(modifs):
         reglages.ecrire_chemin(c, chemin, v)
     f = emplacements.config_agent()
     f.parent.mkdir(parents=True, exist_ok=True)
-    f.write_text(json.dumps(c, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    emplacements.ecrire_d_un_coup(f, json.dumps(c, ensure_ascii=False, indent=2) + "\n")
     commun.agent.CONFIG.update(c)

@@ -14,11 +14,8 @@ def lire_avec_le_modele(m):
             '{"candidature": true | false, "entreprise": "entreprise ou cabinet qui recrute (pas le logiciel ni le '
             'site d\'emploi)", "poste": "intitulé du poste, vide si inconnu", '
             '"type": "automatique" | "entretien" | "disponibilites" | "positive" | "refus" | "transmise" | "autre", '
-            '"resume": "une phrase"}. "automatique" = accusé de réception sans décision ; "transmise" = '
-            "candidature transmise à un autre service ou aux RH, sans décision ; "
-            '"disponibilites" = on demande ses disponibilités ou de convenir d\'un créneau (appel, entretien) '
-            'sans date fixée ; "entretien" = entretien avec une date fixée. Ne devine pas l\'entreprise : '
-            "vide si le mail ne la nomme pas.")
+            '"resume": "une phrase"}. ' + ailleurs_lecture.classement.SENS_TYPES
+            + "Ne devine pas l'entreprise : vide si le mail ne la nomme pas.")
     except Exception as e:
         raise ailleurs_lecture.ModeleInjoignable(str(e)) from e
     if not reponse.get("candidature") or not str(reponse.get("entreprise") or "").strip():

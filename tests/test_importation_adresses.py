@@ -91,6 +91,13 @@ def test_sans_numero_de_ligne_par_le_nom_sans_accents_ni_majuscules(suivi):
     assert ok and "aucune candidature(s) « adresse à trouver » de ce nom" in message   # Comptanova : déjà candidatée
 
 
+def test_nom_avec_sa_forme_juridique_accepte(suivi):
+    """L'IA écrit souvent la forme juridique : « Pixelo SAS » pour la ligne « Pixelo » (comparé comme les doublons)."""
+    ok, message = imp.importer("adresses.csv", "ligne;entreprise;email\n2;Pixelo SAS;contact@pixelo.fr\n".encode())
+    assert ok, message
+    assert lignes(suivi)["Pixelo"]["Email"] == "contact@pixelo.fr"
+
+
 def test_fichier_sans_colonnes_reconnues(suivi):
     ok, message = imp.importer("x.csv", b"nom;contact\nPixelo;a@b.fr\n")
     assert not ok and "colonnes introuvables" in message

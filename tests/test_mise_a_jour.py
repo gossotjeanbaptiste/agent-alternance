@@ -220,6 +220,22 @@ def test_chemins_avec_apostrophe(tmp_path):
     assert "l''appli" in script and "'C:\\Users\\d''Artagnan\\LMAgent.exe'" in script
 
 
+def test_anciens_journaux_d_installation_supprimes(tmp_path):
+    """~840 Ko par installation, jamais effacés : seuls les 2 plus récents restent, plus celui à venir."""
+    import os
+    logs = emplacements.dossier("logs")
+    logs.mkdir(parents=True, exist_ok=True)
+    for i in range(5):
+        f = logs / f"installation_LMAgent-1.0.{i}.txt"
+        f.write_text("x")
+        os.utime(f, (1000 + i, 1000 + i))
+    (logs / "2026-12-03.log").write_text("journal du jour")
+    mise_a_jour.commande_installation(tmp_path / "LMAgent-1.0.9.msi", pid=42)
+    assert sorted(f.name for f in logs.glob("installation_*.txt")) == ["installation_LMAgent-1.0.3.txt",
+                                                                        "installation_LMAgent-1.0.4.txt"]
+    assert (logs / "2026-12-03.log").exists()          # les autres journaux ne sont pas touchés
+
+
 def test_telechargement_dans_un_dossier_vide_a_chaque_fois(github):
     vieux = emplacements.dossier("mises_a_jour") / "ancien.msi"
     vieux.parent.mkdir(parents=True, exist_ok=True)

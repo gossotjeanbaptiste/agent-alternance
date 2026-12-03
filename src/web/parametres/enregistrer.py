@@ -1,3 +1,4 @@
+import emplacements
 import commun
 import json
 import lettres
@@ -16,7 +17,7 @@ def enregistrer(signature, debut, ajouter=None):
     if ajouter is not None:
         cfg["ajouter_signature"] = bool(ajouter)
     try:
-        parametres.FICHIER.write_text(json.dumps(cfg, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        emplacements.ecrire_d_un_coup(parametres.FICHIER, json.dumps(cfg, ensure_ascii=False, indent=2) + "\n")
     except Exception as e:
         return False, f"Écriture impossible : {e}"
     commun.CFG["signature_formulaire"] = propre          # pris en compte tout de suite

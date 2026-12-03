@@ -384,6 +384,15 @@ def test_classer_reponse(faux_modele):
     assert "corps" in faux_modele.consignes[0]
 
 
+def test_un_simple_remerciement_n_est_pas_une_reponse_positive(faux_modele):
+    """Un remerciement pour la candidature, même d'un assistant IA, classé « positive » sortait la candidature du
+    suivi (plus de relance) : la consigne définit « positive » (suite concrète) et range le remerciement en automatique."""
+    suivi.classer_reponse("E", "Re", "Merci pour votre candidature")
+    consigne = faux_modele.consignes[-1]
+    assert '"positive" = ' in consigne and "suite concrète" in consigne
+    assert "simple remerciement" in consigne and "assistant IA" in consigne
+
+
 # --- mails reçus lus depuis une date choisie (--depuis) ----------------------------------------------
 def test_mails_recus_depuis_une_date(tableau, messagerie, monkeypatch):
     import commun

@@ -4,7 +4,7 @@ import importation_adresses
 def _retrouver(s, t):
     """Ligne du tableau s pour l'adresse trouvée t : (row, None), ou (None, raison du refus). Par son numéro (même
     entreprise exigée si le fichier la nomme), sinon la seule candidature « adresse à trouver » de ce nom."""
-    norm = importation_adresses.importation_suivi._norm_entete
+    norm = importation_adresses.tableau.norm     # comme les doublons : « Pixelo SAS » = « Pixelo »
     a_trouver = importation_adresses.tableau.ADRESSE_A_TROUVER
     nom = norm(t["entreprise"])
     if t["ligne"] is not None:

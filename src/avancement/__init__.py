@@ -11,9 +11,13 @@ Toute erreur est ignorée : l'avancement ne doit jamais gêner la routine.
 """
 
 
+VERROU = None   # verrou « une seule routine à la fois », gardé par la routine en cours (attendre_son_tour)
+ATTENTE_VERROU_S = 30
+import time  # noqa: E402,F401  (avancement.time.sleep remplacé dans les tests)
 PROCESSUS = ("lmagent.exe", "python.exe", "pythonw.exe", "py.exe")   # ce qui peut faire tourner une routine
 
 # une fonction par fichier ; ré-exportées ici : appeler et remplacer (tests) par avancement.nom
+from .attendre_son_tour import attendre_son_tour  # noqa: E402,F401
 from .fichier import fichier  # noqa: E402,F401
 from .lire import lire  # noqa: E402,F401
 from ._ecrire import _ecrire  # noqa: E402,F401

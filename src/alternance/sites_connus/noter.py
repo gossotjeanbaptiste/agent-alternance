@@ -1,5 +1,5 @@
+import emplacements
 import json
-import os
 from datetime import date
 import sites_connus
 
@@ -12,10 +12,7 @@ def noter(o, jours):
         return
     tout = sites_connus.recents(sites_connus.lire(), jours)
     tout[k] = {"date": date.today().isoformat(), **{c: o.get(c) or "" for c in sites_connus.CHAMPS}}
-    chemin = sites_connus.fichier()
-    provisoire = chemin.with_name(chemin.name + ".tmp")
     try:
-        provisoire.write_text(json.dumps(tout, ensure_ascii=False, indent=1), encoding="utf-8")
-        os.replace(provisoire, chemin)       # remplacé d'un seul coup : jamais de fichier à moitié écrit
+        emplacements.ecrire_d_un_coup(sites_connus.fichier(), json.dumps(tout, ensure_ascii=False, indent=1))
     except OSError as e:
         sites_connus.commun.say(f"   ⚠️ Sites déjà fouillés non enregistrés ({e})")

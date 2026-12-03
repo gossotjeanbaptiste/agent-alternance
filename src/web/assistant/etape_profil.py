@@ -1,3 +1,4 @@
+import emplacements
 import commun
 import assistant
 
@@ -11,7 +12,7 @@ def etape_profil(d):
                                                            "portfolio", "github")}
     if not sig["nom"]:
         return False, "Indique ton nom (signature)."
-    commun.donnees.chemin("profil.md").write_text(texte + "\n", encoding="utf-8")
+    emplacements.ecrire_d_un_coup(commun.donnees.chemin("profil.md"), texte + "\n")
     domaines = [x.strip().lower() for x in str(d.get("domaines") or "").splitlines() if x.strip()]
     assistant._ecrire_alternance({"signature_formulaire": sig, "debut_signature": sig["nom"], "domaines_ignores": domaines})
     return True, "Profil et signature enregistrés."

@@ -1,3 +1,4 @@
+import emplacements
 from pathlib import Path
 import json
 import os
@@ -22,5 +23,5 @@ def _corriger_chemin_tableau(alternance=None, donnees=None):
     if deplace.exists():
         cfg["tableau_suivi"] = chemin_tableau.replace(reel.name, "donnees/" + reel.name) \
             if chemin_tableau.endswith(reel.name) else str(deplace)
-        config.write_text(json.dumps(cfg, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        emplacements.ecrire_d_un_coup(config, json.dumps(cfg, ensure_ascii=False, indent=2) + "\n")
         print("   📁 Chemin du tableau mis à jour dans la config (alternance/donnees/)")
