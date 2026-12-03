@@ -16,5 +16,6 @@ def verifier(ident, mdp):
         return True, "Connecté."
     auth.ECHECS["nb"] += 1
     if auth.ECHECS["nb"] >= auth.ESSAIS_LIBRES:
-        auth.ECHECS["jusqua"] = auth.time.time() + 30 * 2 ** (auth.ECHECS["nb"] - auth.ESSAIS_LIBRES)
+        # doublé à chaque échec, plafonné à ~8 h (sinon le calcul finit par dépasser la taille d'un nombre décimal)
+        auth.ECHECS["jusqua"] = auth.time.time() + 30 * 2 ** min(auth.ECHECS["nb"] - auth.ESSAIS_LIBRES, 10)
     return False, "Identifiant ou mot de passe incorrect."

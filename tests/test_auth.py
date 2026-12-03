@@ -62,6 +62,14 @@ class TestCompte:
         assert auth.verifier("camille", "un-long-mot")[0]
         assert auth.ECHECS == {"nb": 0, "jusqua": 0.0}          # remis à zéro après un succès
 
+    def test_attente_plafonnee_apres_beaucoup_d_echecs(self, monkeypatch):
+        """Doublée à chaque échec mais plafonnée (~8 h) : pas de nombre démesuré après des milliers d'échecs."""
+        auth.creer_compte("camille", "un-long-mot", "un-long-mot")
+        monkeypatch.setattr(auth.time, "time", lambda: 1000.0)
+        auth.ECHECS.update(nb=5000, jusqua=0.0)
+        assert not auth.verifier("camille", "faux")[0]
+        assert auth.ECHECS["jusqua"] == 1000.0 + 30 * 2 ** 10
+
     def test_changer_mot_de_passe(self):
         auth.creer_compte("camille", "un-long-mot", "un-long-mot")
         cle_avant = auth.cle_secrete()

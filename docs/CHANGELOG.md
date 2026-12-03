@@ -9,6 +9,9 @@ Les mentions « tour » ne concernent que la version avec la tour (branche `main
 
 ## 1.7 — candidatures sans adresse confiées à une IA, relances soignées
 
+- **1.7.5** (03/12/2026) — Relances programmées dans Outlook : l'heure affichée est juste (une heure de trop
+  avant) ; le Chrome piloté pour La Bonne Alternance ne peut plus être piloté par une page web ; attente après
+  des échecs de connexion plafonnée.
 - **1.7.4** (03/12/2026) — Une routine programmée attend la fin de celle en cours au lieu d'écraser le tableau ;
   un simple remerciement n'est plus pris pour une réponse positive (la relance reste prévue) ; réglages et compte
   enregistrés sans risque ; « Pixelo SAS » reconnu à l'import des adresses ; anciens journaux d'installation effacés.
