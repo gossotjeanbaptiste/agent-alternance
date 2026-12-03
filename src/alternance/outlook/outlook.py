@@ -217,8 +217,11 @@ class Outlook:
             pass
         mail.Subject = sujet
         ancien = mail.HTMLBody if base is not None else ""
+        # relance : Forward() de l'Outlook classique y met déjà ta signature automatique (repère « _MailAutoSig »),
+        # juste au-dessus du mail d'origine : ne pas en ajouter une deuxième
+        signature = "" if "_MailAutoSig" in ancien else commun.signature_mail(outlook.CFG.get("signature_html"))
         mail.HTMLBody = (f"<div style='font-family:Calibri,Arial,sans-serif;font-size:11pt'>{corps_html}</div>"
-                         f"<br>{commun.signature_mail(outlook.CFG.get('signature_html'))}{ancien}")
+                         f"<br>{signature}{ancien}")
         for p in pieces:
             if outlook.P(p).exists():
                 mail.Attachments.Add(str(outlook.P(p)))

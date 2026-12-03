@@ -148,7 +148,7 @@ où en est le projet.
   `logs/web_…`, écrit en temps réel, modèle gardé chargé entre les passages) ; annulables depuis la page ; une routine lancée pendant qu'une autre tourne attend dans une file d'attente.
 - **Pièces jointes** : `commun.pieces_jointes()` ne renvoie que les fichiers qui existent ; un chemin cassé
   (config d'un autre PC) est cherché par son nom dans `pieces_jointes/`, sinon signalé dans le journal.
-- **Messagerie** : dans les messages affichés, jamais « Outlook » en dur : `nom_messagerie()` (« ta messagerie » en IMAP). Outlook classique par COM (le nouvel Outlook n'a pas d'API ; Microsoft Graph refusé par le tenant
+- **Messagerie** : dans les messages affichés, jamais « Outlook » en dur : `nom_messagerie()` (« ta messagerie » en IMAP). Outlook classique par COM (relance = `Forward()`, qui contient déjà la signature automatique d'Outlook, repère `_MailAutoSig` : celle de LMAgent n'est alors pas ajoutée, sinon deux signatures ; le nouvel Outlook n'a pas d'API ; Microsoft Graph refusé par le tenant
   de l'école) ou Gmail par IMAP (mot de passe d'application ; mails programmés trouvés avec `X-GM-RAW "in:scheduled"`,
   reconnexion automatique, lecture des brouillons en une requête sans les pièces jointes).
 - **Version installée** : l'exe n'a pas de console (icône près de l'horloge) ; il se met à jour seul au démarrage
@@ -157,7 +157,7 @@ où en est le projet.
 
 ## Où on en est (03/12/2026)
 
-Dernière version publiée : **1.6.9** (historique dans `docs/CHANGELOG.md`). Depuis la 1.2 : interface refaite (tableau de bord, Paramètres par catégories, thème clair / sombre), rapport rédigé par le modèle (pour soi ou pour l'école), extension Chrome pour les formulaires La Bonne Alternance (autres navigateurs si Chrome est absent), routines suivies en direct et programmables à plusieurs heures, import d'un tableau de suivi tenu ailleurs, export des candidatures sans adresse pour une IA et import des adresses qu'elle a trouvées, question avant de mettre la tour en veille en quittant, **tout `src/` en une fonction par fichier** (lancement : `python src`).
+Dernière version publiée : **1.7.0** (historique dans `docs/CHANGELOG.md`). Depuis la 1.2 : interface refaite (tableau de bord, Paramètres par catégories, thème clair / sombre), rapport rédigé par le modèle (pour soi ou pour l'école), extension Chrome pour les formulaires La Bonne Alternance (autres navigateurs si Chrome est absent), routines suivies en direct et programmables à plusieurs heures, import d'un tableau de suivi tenu ailleurs, export des candidatures sans adresse pour une IA et import des adresses qu'elle a trouvées, question avant de mettre la tour en veille en quittant, **tout `src/` en une fonction par fichier** (lancement : `python src`).
 
 Fait et en service auparavant : installeur, mises à jour automatiques, icône, routines (dont Mails
 reçus et Réponses La Bonne Alternance, annulables, planifiables), pages À postuler / Écartées (tri, recherche,

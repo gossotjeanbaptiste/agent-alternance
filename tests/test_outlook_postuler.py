@@ -199,3 +199,28 @@ class TestCategories:
     def test_rien_a_changer(self):
         assert outlook.categories_modifiees("Adresse à trouver", "Adresse à trouver", True) is None
         assert outlook.categories_modifiees(None, "Adresse à trouver", False) is None
+
+
+# --- outlook.Outlook.brouillon : une seule signature dans une relance ------------------------------------
+class FauxMail:
+    def __init__(self, html=""):
+        self.HTMLBody, self.To, self.Subject, self.Categories, self.enregistre = html, "", "", "", False
+        self.Recipients = SimpleNamespace(ResolveAll=lambda: None)
+        self.Attachments = SimpleNamespace(Add=lambda p: None)
+
+    def Save(self):
+        self.enregistre = True
+
+
+@pytest.mark.parametrize("auto", [True, False])
+def test_relance_sans_deuxieme_signature(cfg, auto):
+    """Forward() de l'Outlook classique contient déjà la signature automatique (« _MailAutoSig ») : celle de
+    LMAgent n'est pas ajoutée en plus ; sans elle (Outlook sans signature par défaut), elle l'est."""
+    cfg["ajouter_signature"], cfg["signature_formulaire"] = True, {"nom": "Camille Test"}
+    sig_auto = '<a name="_MailAutoSig"></a><b>Camille Test</b>' if auto else ""
+    transfert = FauxMail(f"<html><body>{sig_auto}<p>De : moi</p><p>Mail d'origine</p></body></html>")
+    o = outlook.Outlook.__new__(outlook.Outlook)
+    o.brouillon("rh@pixelo.fr", "Relance : Candidature", "<p>Je me permets de vous relancer.</p>",
+                base=SimpleNamespace(Forward=lambda: transfert))
+    assert transfert.enregistre and transfert.HTMLBody.count("Camille Test") == 1
+    assert transfert.HTMLBody.index("relancer") < transfert.HTMLBody.index("Mail d'origine")
