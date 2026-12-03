@@ -38,6 +38,18 @@ async function ecrireManque(bouton, ligne) {
   bouton.textContent = texte;
   document.querySelectorAll("button[onclick^='ecrireManque']").forEach(b => b.disabled = false);
 }
+async function regenererBrouillon(bouton, ligne) {
+  // brouillon introuvable : lettre réécrite par le modèle et nouveau brouillon déposé (rien n'est envoyé)
+  const carte = document.getElementById("c" + ligne), texte = bouton.textContent;
+  if (!confirm("Écrire un nouveau brouillon pour " + carte.dataset.entreprise + " ? Le modèle réécrit la lettre et le brouillon est déposé dans ta messagerie (rien n'est envoyé).")) return;
+  document.querySelectorAll("button[onclick^='regenererBrouillon'], button[onclick^='ecrireManque']").forEach(b => b.disabled = true);
+  bouton.textContent = "🔁 Rédaction en cours… (environ une minute)";
+  const r = await poster("/api/regenerer_brouillon", { ligne, entreprise: carte.dataset.entreprise });
+  annoncer(r.message || (r.ok ? "Brouillon déposé." : "Erreur"), !r.ok);
+  if (r.ok) { recharger(); return; }   // la lettre du nouveau brouillon est relue tout de suite
+  bouton.textContent = texte;
+  document.querySelectorAll("button[onclick^='regenererBrouillon'], button[onclick^='ecrireManque']").forEach(b => b.disabled = false);
+}
 async function versLba(bouton, ligne, chercher) {
   const carte = document.getElementById("c" + ligne);
   if (!confirm("Postuler chez " + carte.dataset.entreprise + " par le formulaire de La Bonne Alternance ? "

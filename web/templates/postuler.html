@@ -128,6 +128,7 @@
   <div class="actions">
     {% if l['_a_trouver'] %}
     <button class="principal" onclick="envoyeeSansAdresse({{ l['_ligne'] }})" title="J'ai trouvé l'adresse et envoyé le mail : statut « Candidaté (mail) », adresse notée pour le suivi des réponses et la relance">✅ Envoyée</button>
+    {% if not l['_lettre'] and not l['_ferme'] %}<button onclick="regenererBrouillon(this, {{ l['_ligne'] }})" title="Brouillon introuvable : le modèle réécrit la lettre (la tour, sinon ce PC) et un nouveau brouillon est déposé dans {{ messagerie }}. Rien n'est envoyé.">🔁 Régénérer un brouillon</button>{% endif %}
     {% if l['_lettre'] %}<button onclick="copier(document.getElementById('l{{ l['_ligne'] }}').textContent)">📋 Copier la lettre</button>{% endif %}
     <a href="{{ l['_contact'] }}" target="_blank" rel="noopener"><button title="Recherche Google de l'adresse de contact">📇 Chercher l'adresse de contact</button></a>
     {% if l['_site'] %}<a href="{{ l['_site'] }}" target="_blank" rel="noopener"><button>🌐 Site</button></a>{% endif %}
@@ -137,6 +138,7 @@
     <button class="discret" onclick="abandonnerMail({{ l['_ligne'] }})" title="Abandonner (brouillon à la corbeille)">Abandonner</button>
     {% elif l['_mail'] %}
     <button class="principal" onclick="fait({{ l['_ligne'] }}, 'Candidaté (mail)', true)" title="J'ai envoyé ce mail : statut « Candidaté (mail) », date d'envoi aujourd'hui, relance prévue. Le script n'envoie rien lui-même.">✅ Envoyée</button>
+    {% if not l['_lettre'] and not l['_ferme'] %}<button onclick="regenererBrouillon(this, {{ l['_ligne'] }})" title="Brouillon introuvable : le modèle réécrit la lettre (la tour, sinon ce PC) et un nouveau brouillon est déposé dans {{ messagerie }}. Rien n'est envoyé.">🔁 Régénérer un brouillon</button>{% endif %}
     {% if l['_site'] %}<a href="{{ l['_site'] }}" target="_blank" rel="noopener"><button>🌐 Site</button></a>{% endif %}
     <a href="{{ l['_recherche'] }}" target="_blank" rel="noopener"><button>🔎 Google</button></a>
     <button class="discret" onclick="abandonnerMail({{ l['_ligne'] }})" title="Abandonner (brouillon à la corbeille)">Abandonner</button>
