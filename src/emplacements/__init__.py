@@ -25,6 +25,7 @@ from ._base import _base  # noqa: E402,F401
 from .config_agent import config_agent  # noqa: E402,F401
 from .donnees import donnees  # noqa: E402,F401
 from .dossier import dossier  # noqa: E402,F401
+from .ecrire_d_un_coup import ecrire_d_un_coup  # noqa: E402,F401
 from .gros_fichiers import gros_fichiers  # noqa: E402,F401
 from .modeles import modeles  # noqa: E402,F401
 from .ranger_racine import ranger_racine  # noqa: E402,F401

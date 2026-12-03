@@ -9,6 +9,9 @@ def commande_installation(msi, pid=None, exe=None):
     journal dans logs/), relance LMAgent."""
     logs = mise_a_jour.emplacements.dossier("logs")
     logs.mkdir(parents=True, exist_ok=True)
+    # journal détaillé de msiexec (~840 Ko) : seuls les 2 derniers sont gardés, plus celui de cette installation
+    for vieux in sorted(logs.glob("installation_*.txt"), key=os.path.getmtime)[:-2]:
+        vieux.unlink(missing_ok=True)
     journal = logs / f"installation_{Path(msi).stem}.txt"
     script = (f"Wait-Process -Id {pid or os.getpid()} -ErrorAction SilentlyContinue; "
               f"Start-Process msiexec.exe -Wait -ArgumentList "

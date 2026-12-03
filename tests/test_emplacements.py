@@ -189,3 +189,18 @@ class TestUtiliserTour:
         m = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(m)
         assert m.T["port_serveur"] == 1235
+
+
+def test_ecrire_d_un_coup_ne_laisse_jamais_un_fichier_a_moitie_ecrit(tmp_path, monkeypatch):
+    """Réglages, compte de l'interface… : une écriture qui échoue en route laisse l'ancien fichier intact."""
+    import os
+    f = tmp_path / "config.json"
+    emplacements.ecrire_d_un_coup(f, '{"a": 1}')
+    assert f.read_text(encoding="utf-8") == '{"a": 1}'
+
+    def coupure(*a):
+        raise OSError("coupure en plein enregistrement")
+    monkeypatch.setattr(os, "replace", coupure)
+    with pytest.raises(OSError):
+        emplacements.ecrire_d_un_coup(f, '{"a": 2, "tronq')
+    assert f.read_text(encoding="utf-8") == '{"a": 1}' and [p.name for p in tmp_path.iterdir()] == ["config.json"]

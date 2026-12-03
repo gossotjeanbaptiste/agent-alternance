@@ -141,3 +141,26 @@ def test_page_routines(client):
     h = client.get("/routines").get_data(as_text=True)
     assert 'id="avancement"' in h and 'id="av-etape"' in h and 'id="pli-planification"' in h and "routines.js" in h
     assert client.get("/api/routine").get_json()["en_cours"] is False
+
+
+# --- une seule routine à la fois (verrou), même programmée par le Planificateur de tâches --------------------
+def test_une_routine_programmee_attend_que_l_autre_finisse(monkeypatch):
+    import msvcrt
+    import emplacements
+    f = emplacements.dossier("taches") / "routine.verrou"
+    f.parent.mkdir(parents=True, exist_ok=True)
+    autre = open(f, "a+b")                      # une autre routine tient le verrou
+    msvcrt.locking(autre.fileno(), msvcrt.LK_NBLCK, 1)
+    monkeypatch.setattr(avancement, "VERROU", None)
+    attentes = []
+
+    def dormir(s):
+        attentes.append(s)
+        msvcrt.locking(autre.fileno(), msvcrt.LK_UNLCK, 1)   # l'autre routine se termine
+    monkeypatch.setattr(avancement.time, "sleep", dormir)
+    avancement.attendre_son_tour("relances")
+    assert attentes == [avancement.ATTENTE_VERROU_S] and avancement.VERROU is not None
+    avancement.attendre_son_tour("relances")            # déjà tenu par ce processus : pas d'attente
+    assert len(attentes) == 1
+    avancement.VERROU.close()
+    autre.close()

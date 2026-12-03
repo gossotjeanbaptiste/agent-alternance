@@ -65,6 +65,13 @@ class ReseauInterdit(RuntimeError):
 
 
 @pytest.fixture(autouse=True)
+def sans_verrou_de_routine(monkeypatch):
+    """lmagent.routine ne prend pas le vrai verrou « une seule routine à la fois » (test_avancement le teste à part)."""
+    import avancement
+    monkeypatch.setattr(avancement, "VERROU", "tests")
+
+
+@pytest.fixture(autouse=True)
 def sans_reseau(monkeypatch):
     """Tout appel réseau échoue : un test doit simuler les réponses dont il a besoin."""
     def refuse(*a, **k):

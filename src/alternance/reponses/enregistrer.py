@@ -1,4 +1,5 @@
 import commun
+import emplacements
 import json
 import reponses as reponses_paquet
 
@@ -9,8 +10,4 @@ def enregistrer(lien, reponses):
         return
     tout = reponses_paquet.lire()
     tout.setdefault(lien, {}).update(reponses)
-    # écrit à côté puis remplace d'un seul coup : un arrêt en pleine écriture ne laisse pas un fichier coupé
-    provisoire = reponses_paquet.FICHIER.with_name(reponses_paquet.FICHIER.name + ".enregistrement")
-    provisoire.write_text(json.dumps(tout, ensure_ascii=False, indent=1), encoding="utf-8")
-    import os
-    os.replace(provisoire, reponses_paquet.FICHIER)
+    emplacements.ecrire_d_un_coup(reponses_paquet.FICHIER, json.dumps(tout, ensure_ascii=False, indent=1))

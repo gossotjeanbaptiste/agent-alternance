@@ -1,3 +1,4 @@
+import emplacements
 import commun
 import json
 import reglages
@@ -9,6 +10,6 @@ def _ecrire_alternance(modifs):
     c = assistant._lire(f) or {}
     for chemin, v in modifs.items():
         reglages.ecrire_chemin(c, chemin, v)
-    f.write_text(json.dumps(c, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    emplacements.ecrire_d_un_coup(f, json.dumps(c, ensure_ascii=False, indent=2) + "\n")
     commun.CFG.clear()
     commun.CFG.update(c)

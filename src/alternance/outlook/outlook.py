@@ -167,16 +167,22 @@ class Outlook:
         cibles = set(outlook.adresses(adresse))          # une ou plusieurs adresses (« a@x.fr; b@x.fr »)
         if not cibles or commun.ESSAI:
             return 0
-        a_supprimer = []
-        for it in self.ns.GetDefaultFolder(16).Items:  # on liste d'abord : supprimer en parcourant saute des mails
-            try:
-                if cibles & {self._addr(r) for r in it.Recipients}:
-                    a_supprimer.append(it)
-            except Exception:
-                pass
+        a_supprimer = self._brouillons_vers(cibles)
         for it in a_supprimer:
             it.Delete()
         return len(a_supprimer)
+
+    def _brouillons_vers(self, cibles):
+        """Brouillons adressés à l'une des adresses cibles, listés d'abord (supprimer ou modifier en parcourant le
+        dossier saute des mails)."""
+        res = []
+        for it in self.ns.GetDefaultFolder(16).Items:
+            try:
+                if cibles & {self._addr(r) for r in it.Recipients}:
+                    res.append(it)
+            except Exception:
+                pass
+        return res
 
     def readresser_brouillons(self, ancienne, nouvelle):
         """Brouillons adressés à ancienne (« … (adresse à trouver) ») réadressés à nouvelle (une ou plusieurs
@@ -185,13 +191,7 @@ class Outlook:
         cibles, dest = set(outlook.adresses(ancienne)), outlook.adresses(nouvelle)
         if not cibles or not dest or commun.ESSAI:
             return 0
-        a_faire = []
-        for it in self.ns.GetDefaultFolder(16).Items:   # on liste d'abord : modifier en parcourant saute des mails
-            try:
-                if cibles & {self._addr(r) for r in it.Recipients}:
-                    a_faire.append(it)
-            except Exception:
-                pass
+        a_faire = self._brouillons_vers(cibles)
         nom, sep = outlook.etiquette_a_trouver(), outlook._separateur_liste()
         for it in a_faire:
             it.To = "; ".join(dest)

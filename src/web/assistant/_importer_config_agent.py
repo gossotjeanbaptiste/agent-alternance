@@ -11,7 +11,6 @@ def _importer_config_agent(perso):
         return False
     ancienne_cfg["assistant_a_faire"] = False
     emplacements.config_agent().parent.mkdir(parents=True, exist_ok=True)
-    emplacements.config_agent().write_text(json.dumps(ancienne_cfg, ensure_ascii=False, indent=2) + "\n",
-                                           encoding="utf-8")
+    emplacements.ecrire_d_un_coup(emplacements.config_agent(), json.dumps(ancienne_cfg, ensure_ascii=False, indent=2) + "\n")
     commun.agent.CONFIG.update(ancienne_cfg)
     return True

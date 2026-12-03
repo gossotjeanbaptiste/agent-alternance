@@ -14,6 +14,9 @@ def routine(args):
     except ValueError:
         fois = 1
     import avancement   # avancement en direct (page Routines), routine programmée comprise
+    import os
+    if not os.environ.get("LMAGENT_BOUCLE"):   # passage d'une boucle : la boucle tient déjà le verrou
+        avancement.attendre_son_tour(nom)
     avancement.commencer(nom, fois, essai="--essai" in args)
     code = 1
     try:

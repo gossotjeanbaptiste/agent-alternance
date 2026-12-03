@@ -4,7 +4,7 @@
   par l'IA (« ligne ; entreprise ; email trouvé ; page où il figure ; envoyé »), en Markdown (tableau « | … | »),
   CSV, Excel, OpenDocument ou JSON. Colonnes reconnues d'après leur nom (sans accents ni majuscules).
 - Chaque ligne est retrouvée par son numéro dans le tableau de suivi, et vérifiée : même entreprise (nom comparé
-  sans accents ni majuscules), toujours « adresse à trouver », adresse mail valide. Sans numéro : la seule
+  comme pour les doublons : sans accents, majuscules ni forme juridique, « Pixelo SAS » = « Pixelo »), toujours « adresse à trouver », adresse mail valide. Sans numéro : la seule
   candidature « adresse à trouver » de ce nom.
 - Adresse trouvée, pas encore envoyée : Email noté, statut « Brouillon » (le brouillon de la messagerie garde son
   destinataire de remplacement : y mettre l'adresse avant d'envoyer ; l'envoi est ensuite reconnu par la routine).

@@ -9,6 +9,9 @@ Les mentions « tour » ne concernent que la version avec la tour (branche `main
 
 ## 1.7 — candidatures sans adresse confiées à une IA, relances soignées
 
+- **1.7.4** (03/12/2026) — Une routine programmée attend la fin de celle en cours au lieu d'écraser le tableau ;
+  un simple remerciement n'est plus pris pour une réponse positive (la relance reste prévue) ; réglages et compte
+  enregistrés sans risque ; « Pixelo SAS » reconnu à l'import des adresses ; anciens journaux d'installation effacés.
 - **1.7.3** (03/12/2026) — Recherche : le site d'un grand groupe ne prend plus plusieurs minutes à chercher ;
   les variantes de son nom, achetées et laissées sans site, faisaient attendre 24 s chacune.
 - **1.7.2** (03/12/2026) — Recherche : aussi les entreprises d'informatique proches qui ne publient pas d'offre
