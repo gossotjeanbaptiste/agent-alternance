@@ -5,7 +5,7 @@ Les mentions « tour » ne concernent que la version avec la tour (branche `main
 
 ## À venir (pas encore publié)
 
-(rien pour l'instant)
+- Tests : le test du bouton « Régénérer un brouillon » ne dépend plus de l'ordre des tests (échouait sur GitHub) ; rien ne change dans l'application.
 
 ## 1.7 — candidatures sans adresse confiées à une IA, relances soignées
 
