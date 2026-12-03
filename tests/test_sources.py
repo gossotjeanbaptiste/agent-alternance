@@ -108,6 +108,14 @@ class TestDepuisLba:
         assert "latitude=45.764" in req.full_url and "radius=" in req.full_url
         assert req.get_header("Authorization") == "Bearer jeton"
 
+    def test_rayon_propre_a_une_ville(self, api, cfg):
+        cfg["la_bonne_alternance"]["villes"] = [LYON, {**GRENOBLE, "rayon_km": 60}]
+        cfg["la_bonne_alternance"]["rayon_km"] = 25
+        list(sources.depuis_lba())
+        rayons = {("Lyon" if "45.764" in r.full_url else "Grenoble"): r.full_url.split("radius=")[1]
+                  for r in api.demandes}
+        assert rayons == {"Lyon": "25", "Grenoble": "60"}
+
     def test_entreprise_postulable_ou_non(self, api):
         api.reponses["recruiters"] = [recruteur("AVEC BOUTON"), recruteur("Sans Bouton", recipient=False, siret="2")]
         o = {x["entreprise"]: x for x in sources.depuis_lba()}

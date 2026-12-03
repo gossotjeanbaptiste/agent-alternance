@@ -1,4 +1,5 @@
 """Choix des nouvelles entreprises et rédaction des candidatures en brouillon."""
+import annuaire  # noqa: F401  (lu par les fonctions du paquet)
 from commun import CFG  # noqa: F401  (lu par les fonctions du paquet)
 from commun import PROFIL  # noqa: F401  (lu par les fonctions du paquet)
 from commun import interdits  # noqa: F401  (lu par les fonctions du paquet)

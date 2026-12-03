@@ -5,10 +5,13 @@ Les mentions « tour » ne concernent que la version avec la tour (branche `main
 
 ## À venir (pas encore publié)
 
-- Tests : le test du bouton « Régénérer un brouillon » ne dépend plus de l'ordre des tests (échouait sur GitHub) ; rien ne change dans l'application.
+(rien pour l'instant)
 
 ## 1.7 — candidatures sans adresse confiées à une IA, relances soignées
 
+- **1.7.2** (03/12/2026) — Recherche : aussi les entreprises d'informatique proches qui ne publient pas d'offre
+  (Annuaire des entreprises de l'État), jusqu'à 60 km de tes points de départ, les plus proches d'abord ;
+  rayon propre à une ville pour La Bonne Alternance.
 - **1.7.1** (03/12/2026) — Page À postuler : bouton « 🔁 Régénérer un brouillon » quand le brouillon d'une
   candidature par mail est introuvable ; le modèle réécrit la lettre et un nouveau brouillon est déposé, sans rien envoyer.
 - **1.7.0** (03/12/2026) — Relances (Outlook classique) : une seule signature ; Outlook mettait déjà la sienne dans

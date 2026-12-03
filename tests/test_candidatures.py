@@ -2,6 +2,7 @@
 candidatures par formulaire (reponses.py). Le modèle, la messagerie et les sources sont simulés."""
 import pytest
 
+import annuaire
 import candidatures
 import commun
 import reponses
@@ -91,12 +92,13 @@ def scenario(monkeypatch, cfg, faux_modele):
     faux_modele.reponses_json = [{"objet": "Objet", "corps": "Madame, Monsieur,\n\nLettre.\n\nCordialement,"}] * 20
 
     class S:
-        perso, linkedin, lba = [], [], []
+        perso, linkedin, lba, annuaire = [], [], [], []
         sites = {}        # nom -> {"site", "email", "formulaire"}
 
     monkeypatch.setattr(candidatures, "depuis_a_contacter", lambda suivi: S.perso)
     monkeypatch.setattr(candidatures, "depuis_linkedin", lambda ol: S.linkedin)
     monkeypatch.setattr(candidatures, "depuis_lba", lambda: iter(S.lba))
+    monkeypatch.setattr(annuaire, "depuis_annuaire", lambda: iter(S.annuaire))
     monkeypatch.setattr(candidatures, "trouver_site", lambda nom, lieu="": S.sites.get(nom, {}).get("site", ""))
     monkeypatch.setattr(candidatures, "explorer_site",
                         lambda site, **k: next((dict(v) for v in S.sites.values() if v.get("site") == site),
@@ -126,6 +128,23 @@ class TestOrientation:
         assert l["Statut"] == "Brouillon" and l["Email"] == "contact@avecmail.fr"
         assert ol.deposes[0]["a"] == "contact@avecmail.fr"
         assert "Site : https://avecmail.fr" in l["Notes"]
+
+    def test_annuaire_apres_la_bonne_alternance(self, scenario, tableau, messagerie):
+        """Entreprise de l'annuaire (ne recrute pas forcément) : prise après La Bonne Alternance, adresse cherchée
+        sur son site, SIRET et activité notés."""
+        commun.CFG["mails_par_jour"] = 2
+        scenario.lba = [lba("Lba Ok")]
+        proche = {**lba("Forgeval Dev", postulable=False, siret="12345678900011"), "lien": "",
+                  "activite": "Programmation informatique", "source": "Annuaire des entreprises (Lyon, 12 km)"}
+        scenario.annuaire = [proche, {**proche, "entreprise": "Pas Prise", "siret": "2"}]
+        scenario.sites = {"Forgeval Dev": {"site": "https://forgeval.fr", "email": "contact@forgeval.fr",
+                                           "formulaire": ""}}
+        candidatures.nouvelles_candidatures(tableau, messagerie())
+        l = lignes(tableau)
+        assert set(l) == {"Lba Ok", "Forgeval Dev"}
+        f = l["Forgeval Dev"]
+        assert f["Statut"] == "Brouillon" and f["Source"] == "Annuaire des entreprises (Lyon, 12 km)"
+        assert "SIRET 12345678900011" in f["Notes"] and "Activité : Programmation informatique" in f["Notes"]
 
     def test_bouton_postuler_lba_sans_brouillon(self, scenario, tableau, messagerie):
         scenario.lba = [lba("Lba Ok")]
