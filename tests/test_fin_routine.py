@@ -40,6 +40,7 @@ class TestResume:
         assert routines.resume()["en_cours"] is True
         monkeypatch.setitem(routine, "proc", FauxProc(1))
         r = routines.resume()
+        assert r.pop("numero") == routine.get("numero")
         assert r == {"en_cours": False, "nom": "Recherche", "code": 1, "annulee": False, "notifier": True}
 
     def test_programmee_et_reglage_coupe(self, monkeypatch, cfg):
@@ -125,6 +126,14 @@ class TestAnnonce:
         """Onglet affiché mais une autre fenêtre devant (VS Code, Gmail…) : la page n'est pas regardée."""
         assert simuler([EN_COURS, FINIE], cache=False, focus=False) == {"notes": ["Routine terminée : Recherche"], "messages": []}
         assert simuler([EN_COURS, FINIE], cache=False, focus=False, page="/routines")["notes"] == ["Routine terminée : Recherche"]
+
+    def test_suivante_de_la_file_qui_demarre_aussitot(self):
+        """La routine en attente démarre avant que la page voie « aucune routine » : la fin de la première est annoncée."""
+        premiere = {**EN_COURS, "numero": 1}
+        suivante = {**EN_COURS, "nom": "Relances", "numero": 2, "code": 1}
+        assert simuler([premiere, suivante, {**suivante, "en_cours": False, "code": 0}])["notes"] == \
+            ["Routine terminée : Recherche (« Relances » démarre)", "Routine terminée : Relances"]
+        assert simuler([premiere, premiere])["notes"] == []                     # même lancement : rien
 
     def test_fin_annoncee_apres_un_changement_de_page(self):
         """Routine vue en cours sur la page précédente (retenue pour l'onglet), finie pendant le chargement de celle-ci."""

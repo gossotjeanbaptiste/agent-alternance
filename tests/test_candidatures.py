@@ -188,6 +188,17 @@ class TestOrientation:
         candidatures.nouvelles_candidatures(tableau, messagerie())
         assert "Filiale" not in lignes(tableau)
 
+    def test_autre_etablissement_meme_adresse_grand_public(self, scenario, tableau, messagerie):
+        """Même entreprise, autre ville (autre établissement : le nom ne suffit pas), et son site donne la même adresse
+        @orange.fr que la ligne déjà suivie : doublon, pas de deuxième candidature."""
+        tableau.add(**{"Entreprise": "Forgeval Dev", "Lieu": "69003 Lyon", "Email": "forgeval.dev@orange.fr"})
+        o = {**lba("Forgeval- Dev", site="https://forgeval.example"), "lieu": "38000 Grenoble"}
+        scenario.lba = [o, {**lba("Pixelo", site="https://pixelo.example"), "lieu": "38000 Grenoble"}]
+        scenario.sites = {"Forgeval- Dev": {"site": "https://forgeval.example", "email": "forgeval.dev@orange.fr", "formulaire": ""},
+                          "Pixelo": {"site": "https://pixelo.example", "email": "pixelo@orange.fr", "formulaire": ""}}
+        candidatures.nouvelles_candidatures(tableau, messagerie())
+        assert "Forgeval- Dev" not in lignes(tableau) and "Pixelo" in lignes(tableau)   # autre adresse @orange.fr : gardée
+
     def test_nombre_par_jour_respecte(self, scenario, tableau, messagerie, cfg):
         cfg["mails_par_jour"] = 2
         scenario.lba = [lba(f"Boîte {i}") for i in range(6)]

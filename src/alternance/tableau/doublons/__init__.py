@@ -1,4 +1,5 @@
-"""Entreprise déjà dans le tableau ? Même SIRET, même domaine mail, ou même nom ET même ville
+"""Entreprise déjà dans le tableau ? Même SIRET, même domaine mail (même adresse exacte pour une messagerie grand
+public : un autre établissement de la même entreprise peut avoir la même adresse), ou même nom ET même ville
 (plusieurs établissements du même nom à des adresses différentes sont permis)."""
 from mails import adresses  # noqa: F401  (lu par les fonctions du paquet)
 from mails import domaine  # noqa: F401  (lu par les fonctions du paquet)

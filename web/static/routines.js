@@ -44,11 +44,41 @@ function afficherJournal(texte) {
   }
 }
 
+// File d'attente : routines demandées pendant qu'une autre tournait ; elles démarrent seules, dans l'ordre.
+function afficherFile(file) {
+  const zone = document.getElementById("file-attente");
+  zone.style.display = file && file.length ? "" : "none";
+  zone.textContent = "";
+  if (!file || !file.length) return;
+  const titre = document.createElement("b");
+  titre.textContent = "En attente : ";
+  zone.appendChild(titre);
+  for (const r of file) {
+    const el = document.createElement("span");
+    el.className = "attente";
+    el.textContent = r.position + ". " + r.nom + " ";
+    const croix = document.createElement("button");
+    croix.className = "petit";
+    croix.textContent = "✕";
+    croix.title = "Retirer de la file d'attente";
+    croix.onclick = () => retirerDeLaFile(r.position);
+    el.appendChild(croix);
+    zone.appendChild(el);
+  }
+}
+
+async function retirerDeLaFile(position) {
+  const r = await poster("/api/routine_file/retirer", { position: position });
+  annoncer(r.message || (r.ok ? "Retirée." : "Erreur"), !r.ok);
+  actualiser();
+}
+
 async function actualiser() {
   clearTimeout(suivi);
   let r = {};
   try { r = await (await fetch("/api/routine", { cache: "no-store" })).json(); } catch (e) {}
   afficherAvancement(r);
+  afficherFile(r.file);
   if (!journalChoisi) {
     document.getElementById("titre-journal").textContent = "Journal" + (r.nom ? " — " + r.nom : "");
     afficherJournal(r.sortie || "");
@@ -64,13 +94,14 @@ async function lancer(nom) {
     depuis: document.getElementById("depuis").value,
   });
   if (!r.ok) { annoncer(r.message || "Impossible de lancer", true); return; }
+  if (r.attente) { annoncer(r.message); actualiser(); return; }   // une routine tourne : elle attend son tour
   journalChoisi = null;
   annoncer("Routine lancée."); actualiser();
 }
 
 async function annulerRoutine() {
   if (!confirm("Annuler la routine en cours ?\nCe qui est déjà fait (tableau, brouillons, lettres) est gardé ; "
-               + "les passages suivants ne seront pas lancés.")) return;
+               + "les passages suivants et les routines en attente ne seront pas lancés.")) return;
   const bouton = document.getElementById("annuler");
   bouton.disabled = true;
   const r = await poster("/api/annuler_routine");

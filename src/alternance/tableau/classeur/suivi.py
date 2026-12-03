@@ -64,8 +64,8 @@ class Suivi:
                 noms.setdefault(n, set()).add(classeur.cle_lieu(self.get(r, "Lieu")))
             for a in classeur.adresses(self.get(r, "Email")):          # plusieurs adresses possibles
                 d = classeur.domaine(a)
-                if d not in classeur.DOMAINES_PERSO:
-                    domaines.add(d)
+                # messagerie grand public (orange.fr, gmail.com…) : l'adresse exacte, pas tout le domaine
+                domaines.add(a if d in classeur.DOMAINES_PERSO else d)
             sirets |= set(re.findall(r"\b\d{14}\b", f"{self.get(r, 'Notes')} {self.get(r, 'Lien')}"))
         return noms, domaines, sirets
 

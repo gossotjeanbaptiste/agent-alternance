@@ -10,8 +10,6 @@ import api
 def lancer_routine(nom):
     if nom not in routines.SCRIPTS:
         abort(404)
-    if routines.en_cours():
-        return jsonify(ok=False, message=f"« {routines.ROUTINE['nom']} » tourne déjà."), 409
     donnees = request.get_json(silent=True, force=True) or {}
     try:
         fois = int(donnees.get("fois") or 1)
@@ -21,5 +19,11 @@ def lancer_routine(nom):
         depuis = date.fromisoformat(donnees["depuis"]) if donnees.get("depuis") else None
     except (TypeError, ValueError):
         return jsonify(ok=False, message="Date « depuis » invalide."), 400
+    if routines.en_cours() or routines.FILE:   # une routine tourne (ou d'autres attendent) : elle attend son tour
+        position = routines.mettre_en_file(nom, bool(donnees.get("essai")), fois, depuis)
+        if not position:
+            return jsonify(ok=False, message="File d'attente pleine : retire une routine en attente."), 409
+        return jsonify(ok=True, attente=position, message=f"« {routines.NOMS.get(nom, nom)} » démarrera après la routine "
+                       f"en cours (n° {position} dans la file d'attente).")
     routines.lancer(nom, bool(donnees.get("essai")), fois, depuis)
     return jsonify(ok=True)

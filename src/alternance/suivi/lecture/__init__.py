@@ -1,5 +1,6 @@
 """mettre_a_jour : lit la messagerie, passe chaque candidature suivie en revue (envois, non-remises, réponses,
-relances dues), affiche le bilan puis écrit les brouillons de relance dus."""
+relances dues), affiche le bilan puis écrit les brouillons de relance dus et réadresse les brouillons « adresse à
+trouver » dont l'adresse a été trouvée depuis."""
 from commun import CFG  # noqa: F401  (lu par les fonctions du paquet)
 from commun import say  # noqa: F401  (lu par les fonctions du paquet)
 from jours import date_relance  # noqa: F401  (lu par les fonctions du paquet)
@@ -33,3 +34,4 @@ from ._relance_due import _relance_due  # noqa: E402,F401
 from ._passer_en_revue import _passer_en_revue  # noqa: E402,F401
 from .mettre_a_jour import mettre_a_jour  # noqa: E402,F401
 from .etiqueter import etiqueter  # noqa: E402,F401
+from .readresser_brouillons import readresser_brouillons  # noqa: E402,F401

@@ -5,10 +5,12 @@ Les mentions « tour » ne concernent que la version avec la tour (branche `main
 
 ## À venir (pas encore publié)
 
-(rien pour l'instant)
-
 ## 1.6 — import d'un tableau de suivi, code réorganisé
 
+- **1.6.8** (03/12/2026) — Adresses trouvées par une IA : « 📥 Importer les adresses trouvées » (page À postuler)
+  relit son fichier, vérifie et note chaque adresse, et réadresse tout seul le brouillon (Outlook ou Gmail, rien n'est
+  envoyé) ; routines en file d'attente au lieu d'être refusées ; cartes regroupées par type de candidature ; une
+  entreprise déjà contactée n'est plus reprise sous un autre établissement avec la même adresse.
 - **1.6.7** (02/12/2026) — Page À postuler : bouton « 🤖 Exporter pour une IA » qui télécharge les candidatures sans
   adresse (consignes, entreprises et lettres) à donner à une IA qui cherche les adresses ; aussi en JSON et CSV.
 - **1.6.6** (02/12/2026) — Routine en plusieurs passages plus rapide : le site d'une entreprise déjà fouillé n'est

@@ -10,6 +10,7 @@ CACHE = {"quand": 0, "lettres": {}, "signature": "", "note": None}
 from ._outlook_ferme import _outlook_ferme  # noqa: E402,F401
 from .lettres_et_signature import lettres_et_signature  # noqa: E402,F401
 from .supprimer_brouillons import supprimer_brouillons  # noqa: E402,F401
+from .readresser_brouillons import readresser_brouillons  # noqa: E402,F401
 from .site_ou_recherche import site_ou_recherche  # noqa: E402,F401
 from .recherche_contact import recherche_contact  # noqa: E402,F401
 from .lettre_sans_destinataire import lettre_sans_destinataire  # noqa: E402,F401

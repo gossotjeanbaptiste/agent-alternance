@@ -14,6 +14,8 @@ def lancer_interface():
     import icone_tache
     print(f"Interface : {url}  (accessible uniquement depuis ce PC — bouton Quitter ou icône près de l'horloge)")
     icone_tache.demarrer(url, emplacements.RESSOURCES / "web" / "static" / "logo.png")
+    import routines
+    routines.surveiller_file()      # file d'attente : la routine suivante démarre à la fin de la précédente
     import os
     if not os.environ.pop("LMAGENT_SANS_NAVIGATEUR", None):   # relancée après une mise à jour par git : page déjà ouverte
         threading.Timer(1.2, lambda: webbrowser.open(url)).start()

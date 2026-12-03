@@ -37,7 +37,7 @@ class TestAsDate:
 class TestDejaContactee:
     def setup_method(self):
         self.noms = {tableau.norm(n) for n in ("PIXELO", "Brio", "Lambert Morel")}
-        self.domaines = {"exemple.fr"}
+        self.domaines = {"exemple.fr", "contact.pixelo@orange.fr"}
         self.sirets = {"12345678900011"}
 
     @pytest.mark.parametrize("o, attendu", [
@@ -49,6 +49,8 @@ class TestDejaContactee:
         ({"entreprise": "Autre", "email": "rh@ailleurs.fr"}, False),
         ({"entreprise": "Autre", "email": "rh@ailleurs.fr; jobs@exemple.fr"}, True),   # l'une des adresses
         ({"entreprise": "Autre", "siret": "12345678900011"}, True),
+        ({"entreprise": "Autre", "email": "contact.pixelo@orange.fr"}, True),   # même adresse exacte (grand public)
+        ({"entreprise": "Autre", "email": "autre@orange.fr"}, False),           # même messagerie, autre adresse
         ({"entreprise": "Autre", "siret": "99999999900099"}, False),
         ({"entreprise": ""}, True),                       # sans nom : ignorée
         ({"entreprise": "Abc"}, False),                   # nom court : pas de rapprochement partiel
@@ -232,7 +234,7 @@ class TestSuivi:
                        "Lien": "https://labonnealternance/recruteurs_lba/98765432100022/x"})
         noms, domaines, sirets = tableau.deja_vus()
         assert noms == {"exemple": {""}, "perso": {""}}               # villes inconnues (pas de Lieu)
-        assert domaines == {"exemple.fr"}            # gmail.com : messagerie grand public, ignorée
+        assert domaines == {"exemple.fr", "jean@gmail.com"}   # gmail.com : l'adresse exacte, pas tout le domaine
         assert sirets == {"12345678900011", "98765432100022"}
 
 

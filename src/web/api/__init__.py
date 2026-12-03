@@ -19,6 +19,7 @@ from .fiche_entreprise import fiche_entreprise  # noqa: E402,F401
 from .ecrire import ecrire  # noqa: E402,F401
 from .vers_lba import vers_lba  # noqa: E402,F401
 from .exporter_a_trouver import exporter_a_trouver  # noqa: E402,F401
+from .importer_adresses import importer_adresses  # noqa: E402,F401
 from .formulaire import formulaire  # noqa: E402,F401
 from .extension_installer import extension_installer  # noqa: E402,F401
 from .extension_presente import extension_presente  # noqa: E402,F401
@@ -36,6 +37,7 @@ from .arret import arret  # noqa: E402,F401
 from .veille_proposee import veille_proposee  # noqa: E402,F401
 from .annuler_routine import annuler_routine  # noqa: E402,F401
 from .lancer_routine import lancer_routine  # noqa: E402,F401
+from .retirer_de_la_file import retirer_de_la_file  # noqa: E402,F401
 from .liste_planification import liste_planification  # noqa: E402,F401
 from .planifier import planifier  # noqa: E402,F401
 from .etat_routine import etat_routine  # noqa: E402,F401
