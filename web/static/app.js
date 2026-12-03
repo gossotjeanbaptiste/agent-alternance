@@ -204,7 +204,8 @@ window.addEventListener("load", annoncerMiseAJour);
 // réglage « Notification du navigateur à la fin d'une routine ») ; sans elle, message laissé dans la page.
 // La routine vue en cours est retenue pour l'onglet (sessionStorage) : sa fin est annoncée même après un changement de page.
 const FIN_ROUTINE = { avant: null, notifier: true, cle: "lmagent-routine-en-cours" };
-// routine vue en cours : { nom, numero } (numero : lancement n°, change quand la suivante de la file démarre)
+// routine vue en cours : { nom, numero, lancement } (numero : lancement n°, change quand la suivante de la file
+// démarre ; lancement : heure de début, étiquette de sa notification)
 function routineVue() {
   let v = FIN_ROUTINE.avant;
   try { v = sessionStorage.getItem(FIN_ROUTINE.cle); } catch (x) {}
@@ -226,11 +227,14 @@ function messageFinRoutine(r, nom) {
   if (r.code !== null && r.code !== undefined && r.code !== 0) return "Routine terminée avec une erreur : " + nom;
   return "Routine terminée : " + nom;
 }
-function annoncerFinRoutine(r, nom) {
+function annoncerFinRoutine(r, nom, lancement) {
   const texte = messageFinRoutine(r, nom), surRoutines = location.pathname === "/routines";
   if (!pageRegardee() && r.notifier && "Notification" in window && Notification.permission === "granted") {
     try {
-      const n = new Notification("LMAgent", { body: texte, tag: "lmagent-fin-routine", icon: "/static/logo.png" });
+      // étiquette propre au lancement : une étiquette commune remplaçait en silence la notification restée dans le
+      // centre de notifications de Windows (plus de bannière après la première) ; plusieurs onglets : une seule
+      const n = new Notification("LMAgent", { body: texte, tag: "lmagent-fin-routine-" + (lancement || nom),
+                                              icon: "/static/logo.png" });
       n.onclick = () => { window.focus(); n.close(); if (!surRoutines) location.href = "/routines"; };
       return;
     } catch (x) {}
@@ -246,11 +250,11 @@ async function suivreFinRoutine() {
   if (!r) { setTimeout(suivreFinRoutine, 15000); return; }   // page de connexion, interface fermée : on réessaie
   const avant = routineVue();
   FIN_ROUTINE.notifier = r.notifier !== false;
-  noterRoutineVue(r.en_cours ? { nom: r.nom || "routine", numero: r.numero ?? null } : null);
+  noterRoutineVue(r.en_cours ? { nom: r.nom || "routine", numero: r.numero ?? null, lancement: r.lancement || null } : null);
   const suivante = avant && r.en_cours && avant.numero != null && r.numero != null && r.numero !== avant.numero;
-  if (avant && !r.en_cours) annoncerFinRoutine(r, avant.nom);
+  if (avant && !r.en_cours) annoncerFinRoutine(r, avant.nom, avant.lancement);
   else if (suivante)   // la suivante de la file a démarré aussitôt : son code ne dit rien de la précédente
-    annoncerFinRoutine({ ...r, code: null, annulee: false }, avant.nom + " (« " + r.nom + " » démarre)");
+    annoncerFinRoutine({ ...r, code: null, annulee: false }, avant.nom + " (« " + r.nom + " » démarre)", avant.lancement);
   setTimeout(suivreFinRoutine, 5000);
 }
 function demanderNotifications() {

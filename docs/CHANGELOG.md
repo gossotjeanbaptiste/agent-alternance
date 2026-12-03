@@ -5,8 +5,13 @@ Les mentions « tour » ne concernent que la version avec la tour (branche `main
 
 ## À venir (pas encore publié)
 
+(rien pour l'instant)
+
 ## 1.6 — import d'un tableau de suivi, code réorganisé
 
+- **1.6.9** (03/12/2026) — Le fichier des adresses trouvées par une IA est aussi reconnu par « Importer un tableau
+  de suivi » (page Suivi) : ses adresses sont notées au lieu d'être ignorées ; notifications de fin de routine de
+  nouveau affichées à chaque fois ; boutons d'import mieux espacés.
 - **1.6.8** (03/12/2026) — Adresses trouvées par une IA : « 📥 Importer les adresses trouvées » (page À postuler)
   relit son fichier, vérifie et note chaque adresse, et réadresse tout seul le brouillon (Outlook ou Gmail, rien n'est
   envoyé) ; routines en file d'attente au lieu d'être refusées ; cartes regroupées par type de candidature ; une
