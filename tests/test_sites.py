@@ -113,13 +113,14 @@ def test_liens_contact_tries_et_meme_site():
 def faux_web(monkeypatch):
     pages = {}
 
-    def lire(url, maxi=500_000):
+    def lire(url, maxi=500_000, timeout=12):
         url = url.rstrip("/")
         if url not in pages:
             raise OSError("introuvable")
         contenu, final = pages[url] if isinstance(pages[url], tuple) else (pages[url], url)
         return contenu, final
     monkeypatch.setattr(sites, "_lire", lire)
+    monkeypatch.setattr(sites.recherche, "_ip", lambda h: "10.0.0.1" if f"https://{h}" in pages else None)
     return pages
 
 
@@ -185,6 +186,22 @@ class TestExplorerSite:
 
 
 class TestDevinerSite:
+    def test_variantes_garees_sur_un_serveur_muet_essayees_une_fois(self, faux_web, monkeypatch):
+        """Grand groupe : variantes du nom garées sur un serveur qui ne répond jamais. Attente courte, serveur muet
+        pas réessayé ; le vrai site (autre serveur) est quand même trouvé."""
+        essais = []
+
+        def lire(url, maxi=500_000, timeout=12):
+            essais.append((url, timeout))
+            if url == "https://lambert-morel.com":
+                return "<h1>Lambert-Morel</h1> RCS Toulouse", "https://lambert-morel.com/"
+            import urllib.error
+            raise urllib.error.URLError(TimeoutError("timed out"))
+        monkeypatch.setattr(sites, "_lire", lire)
+        monkeypatch.setattr(sites.recherche, "_ip", lambda h: "10.0.0.2" if h == "lambert-morel.com" else "10.0.0.9")
+        assert sites.deviner_site("Lambert Morel") == "https://lambert-morel.com"
+        assert len(essais) == 2 and all(t <= 5 for _, t in essais)     # un seul essai sur le serveur muet
+
     def test_domaine_evident(self, faux_web):
         faux_web["https://lambertmorel.fr"] = ("Autre chose", "https://lambertmorel.fr")
         faux_web["https://lambert-morel.com"] = ("<h1>Lambert-Morel</h1> éditeur, RCS Toulouse",

@@ -54,13 +54,14 @@ def test_telephone_belge_ou_suisse_pas_compte():
 def faux_web(monkeypatch):
     pages = {}
 
-    def lire(url, maxi=500_000):
+    def lire(url, maxi=500_000, timeout=12):
         url = url.rstrip("/")
         if url not in pages:
             raise OSError("introuvable")
         contenu, final = pages[url] if isinstance(pages[url], tuple) else (pages[url], url)
         return contenu, final
     monkeypatch.setattr(sites, "_lire", lire)
+    monkeypatch.setattr(sites.recherche, "_ip", lambda h: "10.0.0.1" if f"https://{h}" in pages else None)
     return pages
 
 

@@ -71,6 +71,8 @@ def sans_reseau(monkeypatch):
         raise ReseauInterdit("accès réseau interdit pendant les tests")
     import urllib.request
     monkeypatch.setattr(urllib.request, "urlopen", refuse)
+    import socket
+    monkeypatch.setattr(socket, "gethostbyname", refuse)
 
 
 @pytest.fixture(autouse=True)

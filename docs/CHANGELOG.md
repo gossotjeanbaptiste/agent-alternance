@@ -9,6 +9,8 @@ Les mentions « tour » ne concernent que la version avec la tour (branche `main
 
 ## 1.7 — candidatures sans adresse confiées à une IA, relances soignées
 
+- **1.7.3** (03/12/2026) — Recherche : le site d'un grand groupe ne prend plus plusieurs minutes à chercher ;
+  les variantes de son nom, achetées et laissées sans site, faisaient attendre 24 s chacune.
 - **1.7.2** (03/12/2026) — Recherche : aussi les entreprises d'informatique proches qui ne publient pas d'offre
   (Annuaire des entreprises de l'État), jusqu'à 60 km de tes points de départ, les plus proches d'abord ;
   rayon propre à une ville pour La Bonne Alternance.

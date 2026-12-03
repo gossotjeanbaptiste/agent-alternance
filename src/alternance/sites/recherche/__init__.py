@@ -10,9 +10,11 @@ from sites.pages import _racine  # noqa: F401  (lu par les fonctions du paquet)
 
 
 RECHERCHE = {"bloquee": False, "derniere": 0.0}
+ATTENTE_DEVINE_S = 5   # domaine deviné : un vrai site répond en moins d'une seconde
 
 # une fonction par fichier ; ré-exportées ici : appeler et remplacer (tests) par sites.recherche.nom
 from ._bases import _bases  # noqa: E402,F401
+from ._ip import _ip  # noqa: E402,F401
 from ._page_cite_l_entreprise import _page_cite_l_entreprise  # noqa: E402,F401
 from .deviner_site import deviner_site  # noqa: E402,F401
 from ._resultats_web import _resultats_web  # noqa: E402,F401
