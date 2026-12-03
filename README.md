@@ -312,6 +312,12 @@ ou pars d'un fichier vide : il est créé automatiquement s'il n'existe pas.
 - Rien n'est envoyé automatiquement : les candidatures et relances par mail arrivent en **brouillon** dans Outlook ou Gmail,
   à relire et envoyer. Les candidatures par formulaire (La Bonne Alternance, site de l'entreprise) ne créent pas de brouillon :
   leur lettre est gardée dans `alternance/donnees/reponses_lba.json` et affichée sur la page « À postuler ».
+- Nouvelles entreprises, dans l'ordre : feuille « À contacter », alertes LinkedIn, La Bonne Alternance (offres et
+  entreprises « susceptibles de recruter », gare par gare ; un `rayon_km` sur une ville remplace le rayon commun),
+  puis l'**Annuaire des entreprises** de l'État (gratuit, sans clé) : toutes les entreprises actives des activités
+  informatiques choisies, avec au moins un salarié, à moins de 60 km (≈ 1 h de route) de tes points de départ, même
+  si elles ne cherchent pas d'alternant — les plus proches d'abord (Paramètres → Recherche d'entreprises →
+  « Entreprises proches (annuaire) »).
 - Entreprise sans adresse : son site est cherché (domaine évident type `nom.fr`, sinon recherche web), puis ses pages
   contact / recrutement sont lues pour trouver une adresse mail ou un formulaire de contact. Adresse trouvée → brouillon
   de mail ; sinon formulaire La Bonne Alternance (seulement si sa page a un bouton « Postuler », c'est-à-dire si
@@ -372,6 +378,7 @@ lm_agent/
 | `imap/` | Gmail / IMAP : lecture, brouillons déposés sur le serveur |
 | `suivi/` | mise à jour du suivi et relances ; candidatures faites ailleurs (`ailleurs/`) |
 | `sources/` | liste « À contacter », alertes LinkedIn, La Bonne Alternance |
+| `annuaire/` | entreprises proches qui ne recrutent pas forcément (Annuaire des entreprises de l'État) |
 | `candidatures/` | choix et rédaction des nouvelles candidatures |
 | `sites/` | site des entreprises : le trouver, y chercher une adresse ou un formulaire de contact |
 | `reponses/` | candidatures par formulaire : lettre et réponses aux questions |

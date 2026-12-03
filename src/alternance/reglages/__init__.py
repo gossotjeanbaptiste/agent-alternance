@@ -29,7 +29,10 @@ MOTS_POSTES = ["develop", "informati", "logiciel", "software", "web", "data", "c
                "full stack", "fullstack", "full-stack", "front", "back", "java", "python", ".net", "c#", "php",
                "react", "ingenieur", "engineer", "technicien", "cyber", "securite", "digital", "numerique",
                "application", "programm", "it", "ia", "alternance", "apprenti"]
-NAF_ACCEPTES = ["62", "63.11", "63.12", "58.2", "26.1", "26.2", "26.3", "26.4", "26.5", "46.51", "61"]
+# activités cherchées dans l'Annuaire des entreprises (codes exacts, l'API ne prend pas de préfixe)
+NAF_ANNUAIRE = ["62.01Z", "62.02A", "62.02B", "62.03Z", "62.09Z", "58.21Z", "58.29A", "58.29B", "58.29C",
+                "63.11Z", "63.12Z"]
+NAF_ACCEPTES = ["62","63.11", "63.12", "58.2", "26.1", "26.2", "26.3", "26.4", "26.5", "46.51", "61"]
 OUTLOOK_EXE = [r"C:\Program Files\Microsoft Office\root\Office16\OUTLOOK.EXE",
                r"C:\Program Files (x86)\Microsoft Office\root\Office16\OUTLOOK.EXE"]
 QUESTIONS = {
@@ -46,6 +49,7 @@ QUESTIONS = {
 
 A, G = "alternance", "agent"
 F = "Formulaire La Bonne Alternance prérempli"
+P = "Entreprises proches (annuaire)"
 
 # une fonction par fichier ; ré-exportées ici : appeler et remplacer (tests) par reglages.nom
 from ._r import _r  # noqa: E402,F401
@@ -122,11 +126,23 @@ REGLAGES = [
     _r("La Bonne Alternance", A, "la_bonne_alternance.demi_distance_km", "Le poids est divisé par 2 tous les (km)", "entier", 30),
     _r("La Bonne Alternance", A, "la_bonne_alternance.poids_min", "Poids minimal d'une ville", "decimal", 0.05),
     _r("La Bonne Alternance", A, "la_bonne_alternance.villes", "Villes de recherche", "json", [],
-       "Liste de {\"nom\", \"lat\", \"lon\"} (un \"poids\" écrit à la main passe avant le calcul)."),
+       "Liste de {\"nom\", \"lat\", \"lon\"} (un \"poids\" écrit à la main passe avant le calcul, "
+       "un \"rayon_km\" remplace le rayon commun pour cette ville)."),
     _r("La Bonne Alternance", A, "la_bonne_alternance.recherches_site_max", "Sites d'entreprise fouillés par passage", "entier", 30),
     _r("La Bonne Alternance", A, "la_bonne_alternance.jours_recherche_site", "Jours avant de refouiller le site d'une entreprise",
        "entier", 7, "Une entreprise dont le site a été fouillé (adresse trouvée ou non) n'est pas refouillée pendant "
        "ce nombre de jours : le résultat gardé est repris. 0 : refouiller à chaque passage."),
+    # --- entreprises proches, qu'elles recrutent ou non (Annuaire des entreprises de l'État, sans clé)
+    _r(P, A, "annuaire.actif", "Chercher aussi les entreprises qui ne publient pas d'offre", "oui_non", True,
+       "Après La Bonne Alternance : toutes les entreprises actives de ces activités autour des points de départ."),
+    _r(P, A, "annuaire.points", "Points de départ (là où tu prends la voiture)", "json", [],
+       "Liste de {\"nom\", \"lat\", \"lon\"}. Vide : la ville de référence de La Bonne Alternance."),
+    _r(P, A, "annuaire.rayon_km", "Distance maximale (km à vol d'oiseau)", "entier", 60,
+       "Environ 60 km pour 1 h de route, autour de chaque point de départ."),
+    _r(P, A, "annuaire.effectif_min", "Salariés au minimum", "entier", 1,
+       "0 : aussi les indépendants sans salarié (qui prennent rarement un alternant)."),
+    _r(P, A, "annuaire.naf", "Activités cherchées (codes NAF complets)", "liste", NAF_ANNUAIRE,
+       "Codes exacts (62.01Z…) : programmation, conseil, édition de logiciels, hébergement, portails web."),
     # --- formulaire La Bonne Alternance prérempli (bouton de la page À postuler)
     _r(F, A, "la_bonne_alternance.ouverture", "Ouvrir le formulaire dans", "choix", "mon Chrome (extension LMAgent)",
        "« Mon Chrome » : nouvel onglet dans ton Chrome habituel, rempli par l'extension LMAgent (à installer une fois, "
