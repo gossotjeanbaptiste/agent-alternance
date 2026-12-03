@@ -28,6 +28,7 @@ COLONNES = {
              "source de l adresse", "url source", "lien source", "page de l adresse"],
     "envoye": ["envoye", "envoye oui non", "envoye oui ou non", "envoi", "mail envoye", "sent"],
 }
+LIGNE_EXPLICITE = {"ligne", "numero de ligne", "n ligne", "ligne du tableau"}   # reconnaît un retour de l'export
 OUI = {"oui", "o", "yes", "y", "x", "vrai", "true", "1", "envoye", "envoyee", "fait", "ok"}
 
 # une fonction par fichier ; ré-exportées ici : appeler et remplacer (tests) par importation_adresses.nom
@@ -41,3 +42,4 @@ from ._appliquer import _appliquer  # noqa: E402,F401
 from ._noter import _noter  # noqa: E402,F401
 from ._message import _message  # noqa: E402,F401
 from .importer import importer  # noqa: E402,F401
+from .est_fichier_adresses import est_fichier_adresses  # noqa: E402,F401

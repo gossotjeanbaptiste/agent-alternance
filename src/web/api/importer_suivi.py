@@ -16,5 +16,13 @@ def importer_suivi():
     donnees = f.read(importation_suivi.TAILLE_MAX + 1)
     if len(donnees) > importation_suivi.TAILLE_MAX:
         return jsonify(ok=False, message="Fichier trop gros (20 Mo maximum)."), 400
+    import importation_adresses
+    if importation_adresses.est_fichier_adresses(f.filename, donnees):   # retour de « Exporter pour une IA »
+        ok, message = importation_adresses.importer(f.filename, donnees)
+        if ok:
+            import lettres
+            message += lettres.readresser_brouillons()
+        return jsonify(ok=ok, message="Fichier des adresses trouvées reconnu (retour de « Exporter pour une IA ») : "
+                                      "adresses notées sur les candidatures sans adresse. " + message), (200 if ok else 400)
     ok, message = importation_suivi.importer(f.filename, donnees)
     return jsonify(ok=ok, message=message), (200 if ok else 400)

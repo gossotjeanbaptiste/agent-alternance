@@ -62,6 +62,9 @@ a { color: var(--accent); }
 .pli .masquer, .pli[open] .voir { display: none; }
 .pli[open] .masquer { display: inline; }
 .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+/* fichier à envoyer + bouton Importer (À postuler, Suivi) : sur une ligne, espacés */
+.choix-fichier { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-top: 12px; }
+.choix-fichier input[type=file]::file-selector-button { padding: 6px 12px; margin-right: 10px; border-radius: 6px; cursor: pointer; }
 .tri { display: flex; gap: 8px; align-items: center; margin: 0 0 12px; color: var(--doux); }
 .filtres .tri { margin: 0 0 0 auto; }   /* dans la barre de filtres : le tri à droite */
 .etat { display: flex; gap: 10px; align-items: center; padding: 6px 0; }

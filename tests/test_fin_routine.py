@@ -24,6 +24,7 @@ class FauxProc:
 def routine(monkeypatch):
     monkeypatch.setitem(routines.ROUTINE, "nom", "Recherche")
     monkeypatch.setitem(routines.ROUTINE, "annulee", False)    # un autre test peut l'avoir laissée à vrai
+    monkeypatch.setitem(routines.ROUTINE, "debut", None)
     monkeypatch.setattr(routines, "externe", lambda: None)
     return routines.ROUTINE
 
@@ -40,8 +41,16 @@ class TestResume:
         assert routines.resume()["en_cours"] is True
         monkeypatch.setitem(routine, "proc", FauxProc(1))
         r = routines.resume()
-        assert r.pop("numero") == routine.get("numero")
+        assert r.pop("numero") == routine.get("numero") and r.pop("lancement") == ""
         assert r == {"en_cours": False, "nom": "Recherche", "code": 1, "annulee": False, "notifier": True}
+
+    def test_lancement_heure_de_debut(self, routine, monkeypatch):
+        from datetime import datetime
+        monkeypatch.setitem(routine, "proc", FauxProc())
+        monkeypatch.setitem(routine, "debut", datetime(2026, 12, 3, 9, 5, 7))
+        assert routines.resume()["lancement"] == "2026-12-03T09:05:07"
+        monkeypatch.setattr(routines, "externe", lambda: {"routine": "relances", "debut": "2026-12-03T08:00:00"})
+        assert routines.resume()["lancement"] == "2026-12-03T08:00:00"
 
     def test_programmee_et_reglage_coupe(self, monkeypatch, cfg):
         monkeypatch.setattr(routines, "externe", lambda: {"routine": "relances"})
@@ -60,11 +69,11 @@ class TestResume:
 SCRIPT = r"""
 const vm = require("vm"), fs = require("fs");
 const cas = JSON.parse(process.argv[1]);
-const notes = [], messages = [];
+const notes = [], messages = [], etiquettes = [];
 const etats = cas.etats.slice();
 const memoire = cas.vue ? { "lmagent-routine-en-cours": cas.vue } : {};
 const document = { hidden: cas.cache, hasFocus: () => cas.focus, addEventListener() {}, querySelector: () => ({ content: "jeton" }),querySelectorAll: () => [], getElementById: () => ({ classList: { add() {}, remove() {} }, style: {} }) };
-function Notification(titre, o) { notes.push(o.body); }
+function Notification(titre, o) { notes.push(o.body); etiquettes.push(o.tag); }
 Notification.permission = cas.permission;
 const bac = { document, location: { pathname: cas.page, search: "" }, Notification, console, notes, messages, JSON,
   URLSearchParams, history: { replaceState() {} }, localStorage: { getItem: () => null, setItem() {} },
@@ -79,17 +88,17 @@ vm.runInContext("annoncer = (t, e) => messages.push(t);", bac);
 (async () => {
   bac.suivant = bac.suivreFinRoutine;
   while (bac.suivant) { const f = bac.suivant; bac.suivant = null; await f(); }
-  console.log(JSON.stringify({ notes, messages }));
+  console.log(JSON.stringify(cas.etiquettes ? { notes, etiquettes } : { notes, messages }));
 })();
 """
 
 
-def simuler(etats, cache=True, page="/suivi", permission="granted", focus=True, vue=None):
+def simuler(etats, cache=True, page="/suivi", permission="granted", focus=True, vue=None, etiquettes=False):
     node = shutil.which("node")
     if not node:
         pytest.skip("Node.js non installé")
     cas = {"etats": etats, "cache": cache, "page": page, "permission": permission, "focus": focus, "vue": vue,
-           "app": str(APP_JS)}
+           "etiquettes": etiquettes, "app": str(APP_JS)}
     r = subprocess.run([node, "-e", SCRIPT, json.dumps(cas)], capture_output=True, text=True, encoding="utf-8", timeout=30)
     assert r.returncode == 0, r.stderr
     return json.loads(r.stdout)
@@ -134,6 +143,15 @@ class TestAnnonce:
         assert simuler([premiere, suivante, {**suivante, "en_cours": False, "code": 0}])["notes"] == \
             ["Routine terminée : Recherche (« Relances » démarre)", "Routine terminée : Relances"]
         assert simuler([premiere, premiere])["notes"] == []                     # même lancement : rien
+
+    def test_etiquette_propre_a_chaque_lancement(self):
+        """Une étiquette commune remplaçait en silence la notification restée dans le centre de notifications de Windows."""
+        a = {**EN_COURS, "numero": 1, "lancement": "2026-12-03T09:00:00"}
+        b = {**EN_COURS, "nom": "Relances", "numero": 2, "lancement": "2026-12-03T09:20:00"}
+        r = simuler([a, b, {**b, "en_cours": False, "code": 0}], etiquettes=True)
+        assert r["etiquettes"] == ["lmagent-fin-routine-2026-12-03T09:00:00", "lmagent-fin-routine-2026-12-03T09:20:00"]
+        prog = {**EN_COURS, "nom": "Relances (programmée)"}      # sans heure de début : le nom
+        assert simuler([prog, FINIE], etiquettes=True)["etiquettes"] == ["lmagent-fin-routine-Relances (programmée)"]
 
     def test_fin_annoncee_apres_un_changement_de_page(self):
         """Routine vue en cours sur la page précédente (retenue pour l'onglet), finie pendant le chargement de celle-ci."""

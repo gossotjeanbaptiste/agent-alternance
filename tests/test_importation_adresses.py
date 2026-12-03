@@ -114,6 +114,26 @@ def test_route_import_adresses(client, suivi, monkeypatch):
     assert lignes(suivi)["Pixelo"]["Statut"] == "Brouillon"
 
 
+def test_fichier_d_adresses_envoye_a_l_import_du_suivi(client, suivi, monkeypatch):
+    """Retour de l'export envoyé par erreur à « Importer un tableau de suivi » : adresses notées quand même."""
+    import io
+    import lettres
+    monkeypatch.setattr(lettres, "readresser_brouillons", lambda: "")
+    contenu = "ligne;entreprise;adresse;email;page_email\n2;Pixelo;Lyon;contact@pixelo.fr;https://pixelo.fr/contact\n"
+    r = client.post("/api/suivi/importer", data={"fichier": (io.BytesIO(contenu.encode()), "a.csv")},
+                    content_type="multipart/form-data")
+    assert r.status_code == 200 and "adresses trouvées reconnu" in r.get_json()["message"]
+    t = lignes(suivi)
+    assert t["Pixelo"]["Email"] == "contact@pixelo.fr" and t["Pixelo"]["Statut"] == "Brouillon"
+    assert t["Pixelo"]["Notes"].endswith("https://pixelo.fr/contact") and len(t) == 4
+
+
+def test_un_vrai_tableau_de_suivi_n_est_pas_un_fichier_d_adresses():
+    assert imp.est_fichier_adresses("a.csv", b"ligne;email\n2;a@b.fr\n")
+    assert not imp.est_fichier_adresses("a.csv", "N°;Entreprise;Email;Statut\n1;Pixelo;a@b.fr;Envoyé\n".encode())
+    assert not imp.est_fichier_adresses("a.csv", b"Entreprise;Ville\nPixelo;Lyon\n")
+
+
 def test_carte_brouillon_dont_l_adresse_a_ete_trouvee_apres_coup(cfg):
     """Page À postuler : la lettre vient du brouillon encore adressé à « (adresse à trouver) »."""
     import lettres
