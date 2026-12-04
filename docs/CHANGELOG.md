@@ -9,6 +9,8 @@ Les mentions « tour » ne concernent que la version avec la tour (branche `main
 
 ## 1.7 — candidatures sans adresse confiées à une IA, relances soignées
 
+- **1.7.7** (04/12/2026) — Fin de routine annoncée par une vraie notification Windows (centre de notifications,
+  même sans onglet ouvert), plus aucune fenêtre du navigateur ; projets décrits en une phrase dans les lettres et relances, jamais cités par leur nom.
 - **1.7.6** (03/12/2026) — Page Rapport : les graphiques « par canal » et « par source » ne laissent plus
   de grand vide ; les trois graphiques sont côte à côte, les relances à venir en dessous.
 - **1.7.5** (03/12/2026) — Relances programmées dans Outlook : l'heure affichée est juste (une heure de trop

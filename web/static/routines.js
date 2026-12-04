@@ -87,7 +87,6 @@ async function actualiser() {
 }
 
 async function lancer(nom) {
-  demanderNotifications();   // clic sur un bouton : seul moment où le navigateur accepte de demander l'autorisation
   const r = await poster("/api/routine/" + nom, {
     essai: document.getElementById("essai").checked,
     fois: parseInt(document.getElementById("fois").value, 10) || 1,
@@ -100,7 +99,7 @@ async function lancer(nom) {
 }
 
 async function annulerRoutine() {
-  if (!confirm("Annuler la routine en cours ?\nCe qui est déjà fait (tableau, brouillons, lettres) est gardé ; "
+  if (!await demanderOuiNon("Annuler la routine en cours ?", "Ce qui est déjà fait (tableau, brouillons, lettres) est gardé ; "
                + "les passages suivants et les routines en attente ne seront pas lancés.")) return;
   const bouton = document.getElementById("annuler");
   bouton.disabled = true;
@@ -148,7 +147,6 @@ async function chargerPlanification() {
   }
 }
 async function planifier(nom) {
-  demanderNotifications();
   const heure = document.getElementById("heure-" + nom).value;
   if (!heure) { annoncer("Choisis une heure.", true); return; }
   const fois = parseInt(document.getElementById("fois-" + nom).value, 10) || 1;
@@ -157,7 +155,7 @@ async function planifier(nom) {
   chargerPlanification();
 }
 async function supprimerPlanification(id, heure) {
-  if (!confirm("Supprimer le passage programmé de " + heure + " ?")) return;
+  if (!await demanderOuiNon("Supprimer le passage programmé de " + heure + " ?")) return;
   const r = await poster("/api/planification", {supprimer: id});
   annoncer(r.message || (r.ok ? "Supprimé." : "Erreur"), !r.ok);
   chargerPlanification();

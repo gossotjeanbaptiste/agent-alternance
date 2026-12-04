@@ -280,7 +280,19 @@ class TestPasDInvention:
         for p in faux_modele.consignes:
             assert reponses.NE_PAS_INVENTER in p and "Ne déduis RIEN de son nom" in p and "m'inspire" in p
             assert p.index("RÈGLE ABSOLUE") < p.index("INTERDIT")      # contre-prompt toujours à la fin
+            assert reponses.PROJETS_SANS_NOM in p and p.index("RÈGLE SUR MES PROJETS") < p.index("INTERDIT")
         assert "appuie-toi sur son nom et son secteur" not in faux_modele.consignes[1]
+
+    def test_projets_sans_nom_dans_la_relance(self, monkeypatch):
+        """Relance : projets décrits en une phrase, jamais nommés ; contre-prompt toujours à la fin."""
+        from datetime import datetime
+        from suivi import relance
+        vues = []
+        monkeypatch.setattr(relance, "llm", lambda consigne, *a, **k: vues.append(consigne) or "corps")
+        monkeypatch.setattr(relance, "interdits", lambda: "\n\nINTERDIT dans ce texte :\n- règle A\n")
+        relance._rediger("Pixelo", "", 1, datetime(2026, 11, 2), "Ton : formel.", False)
+        assert relance.PROJETS_SANS_NOM in vues[0] and "ne cite JAMAIS le nom" in vues[0]
+        assert vues[0].index("RÈGLE SUR MES PROJETS") < vues[0].index("INTERDIT")
 
     @pytest.mark.parametrize("notes, attendu", [
         ("SIRET 12345678900011 | Activité : Edition de logiciels applicatifs | Site : https://pixelo.example",

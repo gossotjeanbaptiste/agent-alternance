@@ -172,7 +172,7 @@ async function suivant() {
 async function importer() {
   const r = await poster("/api/assistant/importer", {chemin: v("chemin_import")});
   if (!r.ok) { erreur(r.message); return; }
-  alert(r.message + "\n\nVérifie les étapes suivantes (elles reprennent tes réglages importés).");
+  await informer(r.message, "Vérifie les étapes suivantes (elles reprennent tes réglages importés).");
   location.reload();
 }
 async function importerSuivi() {

@@ -14,6 +14,6 @@ def rediger_reponses(o):
         f"Questions :\n{consignes}\n\n"
         f"Chaque réponse : {reglages.valeur('redaction.longueur_reponses')}, ton sincère et professionnel, "
         "sans formule de politesse, sans inventer d'expérience absente du profil.\n"
-        + reponses_paquet.NE_PAS_INVENTER + reponses_paquet.interdits() +
+        + reponses_paquet.NE_PAS_INVENTER + reponses_paquet.PROJETS_SANS_NOM + reponses_paquet.interdits() +
         "{" + ", ".join(f'"{cle}": "..."' for cle, _, _ in reponses_paquet.QUESTIONS) + "}")
     return {cle: str(r.get(cle) or "").strip() for cle, _, _ in reponses_paquet.QUESTIONS}

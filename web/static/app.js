@@ -34,9 +34,10 @@ async function changerStatut(ligne, entreprise, statut, postule, brouillon_a) {
   return r.ok;
 }
 
-// Question Oui / Non dans une fenêtre de l'appli (au lieu du confirm() du navigateur, « OK / Annuler »).
-// Renvoie une promesse : true pour Oui ; Non, Échap ou clic à côté : false.
-function demanderOuiNon(question, detail) {
+// Fenêtres de l'appli (jamais confirm(), alert(), prompt() ni les notifications du navigateur).
+// fenetre(question, detail, {oui, non, champ}) : promesse ; true pour le bouton principal, false pour l'autre, Échap
+// ou un clic à côté ; avec champ (valeur de départ) : le texte saisi, ou null. non: null = un seul bouton.
+function fenetre(question, detail, o = {}) {
   return new Promise(repondre => {
     const d = document.createElement("dialog");
     d.className = "oui-non";
@@ -50,24 +51,38 @@ function demanderOuiNon(question, detail) {
       p.textContent = detail;
       d.appendChild(p);
     }
+    let champ = null;
+    if (o.champ !== undefined) {
+      champ = document.createElement("input");
+      champ.value = o.champ;
+      champ.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); oui.click(); } });
+      d.appendChild(champ);
+    }
     const actions = document.createElement("div");
     actions.className = "actions";
-    const oui = document.createElement("button"), non = document.createElement("button");
+    const oui = document.createElement("button");
     oui.className = "principal";
-    oui.textContent = "Oui";
-    non.textContent = "Non";
-    actions.append(oui, non);
-    d.appendChild(actions);
+    oui.textContent = o.oui || "Oui";
+    actions.appendChild(oui);
     let reponse = false;
     oui.addEventListener("click", () => { reponse = true; d.close(); });
-    non.addEventListener("click", () => d.close());
+    if (o.non !== null) {
+      const non = document.createElement("button");
+      non.textContent = o.non || "Non";
+      non.addEventListener("click", () => d.close());
+      actions.appendChild(non);
+    }
+    d.appendChild(actions);
     d.addEventListener("click", e => { if (e.target === d) d.close(); });     // clic à côté de la fenêtre
-    d.addEventListener("close", () => { d.remove(); repondre(reponse); });
+    d.addEventListener("close", () => { d.remove(); repondre(champ ? (reponse ? champ.value : null) : reponse); });
     document.body.appendChild(d);
     d.showModal();
-    oui.focus();
+    (champ || oui).focus();
   });
 }
+const demanderOuiNon = (question, detail) => fenetre(question, detail);
+const informer = (question, detail) => fenetre(question, detail, { oui: "OK", non: null });
+const demanderTexte = (question, detail, valeur = "") => fenetre(question, detail, { oui: "Valider", non: "Annuler", champ: valeur });
 
 async function quitter() {
   let enCours = false;
@@ -198,12 +213,11 @@ async function installerMiseAJour(bouton) {
 }
 window.addEventListener("load", annoncerMiseAJour);
 
-// Fin d'une routine : chaque page LMAgent suit la routine (toutes les 5 s) et annonce sa fin. Page regardée (onglet
-// affiché ET fenêtre au premier plan) : message en bas de la page (rien sur la page Routines, qui le montre déjà).
-// Sinon (onglet caché, autre fenêtre devant) : notification du navigateur (autorisation demandée au premier clic,
-// réglage « Notification du navigateur à la fin d'une routine ») ; sans elle, message laissé dans la page.
+// Fin d'une routine : la notification Windows est envoyée par l'interface elle-même (routines.annoncer_fin, icône
+// près de l'horloge : centre de notifications, sans autorisation du navigateur). Chaque page LMAgent suit aussi la
+// routine (toutes les 5 s) et met un message en bas de page à sa fin (rien sur la page Routines, qui le montre déjà).
 // La routine vue en cours est retenue pour l'onglet (sessionStorage) : sa fin est annoncée même après un changement de page.
-const FIN_ROUTINE = { avant: null, notifier: true, cle: "lmagent-routine-en-cours" };
+const FIN_ROUTINE = { avant: null, cle: "lmagent-routine-en-cours" };
 // routine vue en cours : { nom, numero, lancement } (numero : lancement n°, change quand la suivante de la file
 // démarre ; lancement : heure de début, étiquette de sa notification)
 function routineVue() {
@@ -218,28 +232,15 @@ function noterRoutineVue(vue) {
   FIN_ROUTINE.avant = v;
   try { if (v) sessionStorage.setItem(FIN_ROUTINE.cle, v); else sessionStorage.removeItem(FIN_ROUTINE.cle); } catch (x) {}
 }
-function pageRegardee() {
-  return !document.hidden && (typeof document.hasFocus !== "function" || document.hasFocus());
-}
 function messageFinRoutine(r, nom) {
   if (nom.endsWith("(programmée)")) return "Routine terminée : " + nom;   // code de sortie inconnu ici
   if (r.annulee) return "Routine annulée : " + nom;
   if (r.code !== null && r.code !== undefined && r.code !== 0) return "Routine terminée avec une erreur : " + nom;
   return "Routine terminée : " + nom;
 }
-function annoncerFinRoutine(r, nom, lancement) {
-  const texte = messageFinRoutine(r, nom), surRoutines = location.pathname === "/routines";
-  if (!pageRegardee() && r.notifier && "Notification" in window && Notification.permission === "granted") {
-    try {
-      // étiquette propre au lancement : une étiquette commune remplaçait en silence la notification restée dans le
-      // centre de notifications de Windows (plus de bannière après la première) ; plusieurs onglets : une seule
-      const n = new Notification("LMAgent", { body: texte, tag: "lmagent-fin-routine-" + (lancement || nom),
-                                              icon: "/static/logo.png" });
-      n.onclick = () => { window.focus(); n.close(); if (!surRoutines) location.href = "/routines"; };
-      return;
-    } catch (x) {}
-  }
-  if (!surRoutines) annoncer(texte, texte.includes("erreur"));   // vu en revenant sur la page
+function annoncerFinRoutine(r, nom) {
+  const texte = messageFinRoutine(r, nom);
+  if (location.pathname !== "/routines") annoncer(texte, texte.includes("erreur"));
 }
 async function suivreFinRoutine() {
   let r = null;
@@ -249,20 +250,11 @@ async function suivreFinRoutine() {
   } catch (x) {}
   if (!r) { setTimeout(suivreFinRoutine, 15000); return; }   // page de connexion, interface fermée : on réessaie
   const avant = routineVue();
-  FIN_ROUTINE.notifier = r.notifier !== false;
   noterRoutineVue(r.en_cours ? { nom: r.nom || "routine", numero: r.numero ?? null, lancement: r.lancement || null } : null);
   const suivante = avant && r.en_cours && avant.numero != null && r.numero != null && r.numero !== avant.numero;
-  if (avant && !r.en_cours) annoncerFinRoutine(r, avant.nom, avant.lancement);
+  if (avant && !r.en_cours) annoncerFinRoutine(r, avant.nom);
   else if (suivante)   // la suivante de la file a démarré aussitôt : son code ne dit rien de la précédente
-    annoncerFinRoutine({ ...r, code: null, annulee: false }, avant.nom + " (« " + r.nom + " » démarre)", avant.lancement);
+    annoncerFinRoutine({ ...r, code: null, annulee: false }, avant.nom + " (« " + r.nom + " » démarre)");
   setTimeout(suivreFinRoutine, 5000);
 }
-function demanderNotifications() {
-  try {
-    if ("Notification" in window && Notification.permission === "default") Notification.requestPermission();
-  } catch (x) {}
-}
 window.addEventListener("load", suivreFinRoutine);
-// le navigateur ne demande l'autorisation qu'après un clic : le premier clic de la page suffit (une routine
-// programmée n'a pas de clic sur « Lancer »)
-document.addEventListener("click", () => { if (FIN_ROUTINE.notifier) demanderNotifications(); }, { once: true });

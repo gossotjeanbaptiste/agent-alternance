@@ -35,7 +35,7 @@ async function actualiser() {
   t = setTimeout(actualiser, r.action ? 2000 : 15000);
 }
 async function agir(nom, question) {
-  if (question && !confirm(question)) return;
+  if (question && !await demanderOuiNon(question)) return;
   const r = await poster("/api/tour/" + nom);
   if (!r.ok) { annoncer(r.message || "Impossible", true); return; }
   annoncer("Action lancée…"); setTimeout(actualiser, 800);

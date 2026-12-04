@@ -150,4 +150,4 @@ def test_questions_dans_une_fenetre_de_l_appli():
     js = (emplacements.RESSOURCES / "web" / "static" / "app.js").read_text(encoding="utf-8")
     quitter = js[js.index("async function quitter()"):js.index("async function copier(")]
     assert "confirm(" not in quitter and quitter.count("await demanderOuiNon(") == 2
-    assert 'oui.textContent = "Oui"' in js and 'non.textContent = "Non"' in js
+    assert 'o.oui || "Oui"' in js and 'o.non || "Non"' in js

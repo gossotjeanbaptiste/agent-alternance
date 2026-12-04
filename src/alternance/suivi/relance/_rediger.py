@@ -13,4 +13,5 @@ def _rediger(ent, contact, nb, t_envoi, consigne_ton, transfert):
         + ("Le mail précédent sera transféré en dessous. " if transfert
            else "Le CV et le calendrier d'alternance sont joints à nouveau. ")
         + "Termine par « Cordialement, ». "
-        "Pas de signature, pas d'objet : uniquement le corps du mail." + relance.interdits())
+        "Pas de signature, pas d'objet : uniquement le corps du mail.\n" + relance.PROJETS_SANS_NOM
+        + relance.interdits())

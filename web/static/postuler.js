@@ -7,8 +7,8 @@ async function fait(ligne, statut, postule) {
 }
 async function envoyeeSansAdresse(ligne) {
   const carte = document.getElementById("c" + ligne);
-  const adresse = prompt("À quelle adresse as-tu envoyé la candidature de " + carte.dataset.entreprise + " ?\n"
-    + "(elle sert au suivi des réponses et à la relance ; laisse vide si tu ne la connais pas)", "");
+  const adresse = await demanderTexte("À quelle adresse as-tu envoyé la candidature de " + carte.dataset.entreprise + " ?",
+    "Elle sert au suivi des réponses et à la relance ; laisse vide si tu ne la connais pas.");
   if (adresse === null) return;
   const r = await poster("/api/statut", { ligne, entreprise: carte.dataset.entreprise, statut: "Candidaté (mail)",
                                          postule: true, email: adresse.trim() });
@@ -25,7 +25,7 @@ async function importerAdresses(bouton) {   // « 📥 Importer les adresses tro
   const j = await r.json().catch(() => ({ok: false, message: "Erreur " + r.status}));
   bouton.disabled = false;
   if (!j.ok) { annoncer(j.message, true); return; }
-  alert(j.message);
+  await informer(j.message);
   recharger();
 }
 async function ecrireManque(bouton, ligne) {
@@ -41,7 +41,7 @@ async function ecrireManque(bouton, ligne) {
 async function regenererBrouillon(bouton, ligne) {
   // brouillon introuvable : lettre réécrite par le modèle et nouveau brouillon déposé (rien n'est envoyé)
   const carte = document.getElementById("c" + ligne), texte = bouton.textContent;
-  if (!confirm("Écrire un nouveau brouillon pour " + carte.dataset.entreprise + " ? Le modèle réécrit la lettre et le brouillon est déposé dans ta messagerie (rien n'est envoyé).")) return;
+  if (!await demanderOuiNon("Écrire un nouveau brouillon pour " + carte.dataset.entreprise + " ?", "Le modèle réécrit la lettre et le brouillon est déposé dans ta messagerie (rien n'est envoyé).")) return;
   document.querySelectorAll("button[onclick^='regenererBrouillon'], button[onclick^='ecrireManque']").forEach(b => b.disabled = true);
   bouton.textContent = "🔁 Rédaction en cours… (environ une minute)";
   const r = await poster("/api/regenerer_brouillon", { ligne, entreprise: carte.dataset.entreprise });
@@ -52,8 +52,8 @@ async function regenererBrouillon(bouton, ligne) {
 }
 async function versLba(bouton, ligne, chercher) {
   const carte = document.getElementById("c" + ligne);
-  if (!confirm("Postuler chez " + carte.dataset.entreprise + " par le formulaire de La Bonne Alternance ? "
-               + (chercher ? "L'entreprise y est d'abord cherchée (SIRET, sinon nom et adresse). " : "")
+  if (!await demanderOuiNon("Postuler chez " + carte.dataset.entreprise + " par le formulaire de La Bonne Alternance ?",
+               (chercher ? "L'entreprise y est d'abord cherchée (SIRET, sinon nom et adresse). " : "")
                + "La lettre est gardée, le brouillon sans adresse va à la corbeille et le modèle écrit les réponses aux questions.")) return;
   document.querySelectorAll("button[onclick^='versLba'], button[onclick^='ecrireManque']").forEach(b => b.disabled = true);
   bouton.textContent = chercher ? "🎓 Recherche sur La Bonne Alternance…" : "🎓 En cours… (environ une minute)";
@@ -102,6 +102,6 @@ function choisirNavigateur(bouton, ligne, liste) {
 }
 async function abandonnerMail(ligne) {
   const carte = document.getElementById("c" + ligne);
-  if (!confirm("Abandonner " + carte.dataset.entreprise + " et mettre son brouillon à la corbeille ?")) return;
+  if (!await demanderOuiNon("Abandonner " + carte.dataset.entreprise + " et mettre son brouillon à la corbeille ?")) return;
   if (await changerStatut(ligne, carte.dataset.entreprise, "Abandonné", false, carte.dataset.email)) retirer(carte);
 }
