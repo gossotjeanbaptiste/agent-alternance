@@ -21,6 +21,8 @@ def annoncer_fin():
         texte = f"Routine terminée avec une erreur : {nom}"
     else:
         texte = f"Routine terminée : {nom}"
+    import lettres
+    lettres.CACHE["quand"] = 0     # nouveaux brouillons : la page À postuler les relit tout de suite
     if r["notifier"]:
         import icone_tache
         icone_tache.notifier("LMAgent", texte)

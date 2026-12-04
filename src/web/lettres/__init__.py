@@ -1,13 +1,17 @@
-"""Lettres des candidatures « À postuler » (brouillons, mis en cache 5 min) et réponses du formulaire."""
+"""Lettres des candidatures « À postuler » (brouillons, mis en cache 5 min, puis relus en arrière-plan) et réponses du formulaire."""
+import threading
 import chemins  # noqa: F401
 from tableau import cle_lieu  # noqa: F401  (lu par les fonctions du paquet)
 from tableau import ville  # noqa: F401  (lu par les fonctions du paquet)
 
 
-CACHE = {"quand": 0, "lettres": {}, "signature": "", "note": None}
+CACHE = {"quand": 0, "lettres": {}, "signature": "", "note": None, "en_fond": False}
+VERROU = threading.Lock()   # une seule lecture des brouillons à la fois
 
 # une fonction par fichier ; ré-exportées ici : appeler et remplacer (tests) par lettres.nom
 from ._outlook_ferme import _outlook_ferme  # noqa: E402,F401
+from ._relire import _relire  # noqa: E402,F401
+from .relire_en_fond import relire_en_fond  # noqa: E402,F401
 from .lettres_et_signature import lettres_et_signature  # noqa: E402,F401
 from .supprimer_brouillons import supprimer_brouillons  # noqa: E402,F401
 from .readresser_brouillons import readresser_brouillons  # noqa: E402,F401

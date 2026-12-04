@@ -154,6 +154,15 @@ class TestNotificationWindows:
         assert textes == [None, None, "Routine terminée : Recherche", None]
         assert envoyees == [("LMAgent", "Routine terminée : Recherche")]
 
+    def test_fin_remet_les_lettres_a_relire(self, suite, monkeypatch):
+        """Nouveaux brouillons de la routine : la page À postuler les relit tout de suite (pas l'ancien cache)."""
+        import lettres
+        monkeypatch.setitem(lettres.CACHE, "quand", 10 ** 12)
+        suite(EN_COURS)
+        assert lettres.CACHE["quand"] == 10 ** 12
+        suite(FINIE)
+        assert lettres.CACHE["quand"] == 0
+
     def test_erreur_annulee_programmee_suivante(self, suite):
         assert suite(EN_COURS, {**FINIE, "code": 2})[0][1] == "Routine terminée avec une erreur : Recherche"
         assert suite(EN_COURS, {**FINIE, "code": None, "annulee": True})[0][1] == "Routine annulée : Recherche"
