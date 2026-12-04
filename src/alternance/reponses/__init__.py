@@ -8,6 +8,7 @@ import donnees
 import reglages
 from commun import PROFIL  # noqa: F401  (lu par les fonctions du paquet)
 from commun import interdits  # noqa: F401  (lu par les fonctions du paquet)
+from commun import PROJETS_SANS_NOM  # noqa: F401  (lu par les fonctions du paquet)
 
 
 FICHIER = donnees.chemin("reponses_lba.json")

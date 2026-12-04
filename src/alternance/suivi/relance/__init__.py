@@ -3,6 +3,7 @@ tu le planifies toi-même dans ta messagerie)."""
 from commun import CFG  # noqa: F401  (lu par les fonctions du paquet)
 from commun import PROFIL  # noqa: F401  (lu par les fonctions du paquet)
 from commun import interdits  # noqa: F401  (lu par les fonctions du paquet)
+from commun import PROJETS_SANS_NOM  # noqa: F401  (lu par les fonctions du paquet)
 from commun import say  # noqa: F401  (lu par les fonctions du paquet)
 from jours import heure_aleatoire  # noqa: F401  (lu par les fonctions du paquet)
 from jours import prochain_ouvrable  # noqa: F401  (lu par les fonctions du paquet)

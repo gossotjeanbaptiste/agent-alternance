@@ -125,7 +125,7 @@ async function ajouter(forcer) {
   for (const c of champs) d[c] = document.getElementById("a-" + c).value;
   const r = await poster("/api/suivi/ajouter", d);
   if (!r.ok && r.doublon) {
-    if (confirm(r.message + "\nL'ajouter quand même ?")) return ajouter(true);
+    if (await demanderOuiNon(r.message, "L'ajouter quand même ?")) return ajouter(true);
     return;
   }
   annoncer(r.message || (r.ok ? "Ajoutée." : "Erreur"), !r.ok);
@@ -139,7 +139,7 @@ async function importerSuivi() {
   const r = await fetch("/api/suivi/importer", {method: "POST", headers: {"X-Jeton": JETON}, body: fd});
   const j = await r.json().catch(() => ({ok: false, message: "Erreur " + r.status}));
   if (!j.ok) { annoncer(j.message, true); return; }
-  alert(j.message);
+  await informer(j.message);
   recharger();
 }
 function filtrer() {

@@ -125,3 +125,5 @@ dialog.oui-non::backdrop { background: rgba(0, 0, 0, .45); }
 dialog.oui-non .question { font-size: 1.1em; font-weight: 600; margin: 0 0 8px; }
 dialog.oui-non .actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
 dialog.oui-non button { min-width: 80px; }
+dialog.oui-non p { white-space: pre-line; }
+dialog.oui-non input { width: 100%; box-sizing: border-box; padding: 8px 10px; }

@@ -14,6 +14,7 @@ ROUTINE = {"proc": None, "nom": None, "fichier": None, "debut": None, "numero": 
 FILE = []                 # routines en attente, dans l'ordre : {"nom", "essai", "fois", "depuis"} (perdues en quittant)
 FILE_MAX = 10
 VERROU_FILE = threading.Lock()
+VUE = {"routine": None}   # routine vue en cours par le fil de la file (fin annoncée par une notification Windows)
 PAUSE_FILE_S = 3          # la file est regardée toutes les 3 s
 _EXTERNE = {"quand": 0, "etat": None}     # routine lancée hors de cette interface, vérifiée au plus toutes les 3 s
 
@@ -32,6 +33,7 @@ from .mettre_en_file import mettre_en_file  # noqa: E402,F401
 from .retirer_de_la_file import retirer_de_la_file  # noqa: E402,F401
 from .file_affichee import file_affichee  # noqa: E402,F401
 from .lancer_suivante import lancer_suivante  # noqa: E402,F401
+from .annoncer_fin import annoncer_fin  # noqa: E402,F401
 from .surveiller_file import surveiller_file  # noqa: E402,F401
 from .annuler import annuler  # noqa: E402,F401
 from ._annuler_externe import _annuler_externe  # noqa: E402,F401

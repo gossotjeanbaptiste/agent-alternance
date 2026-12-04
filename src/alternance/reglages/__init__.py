@@ -191,9 +191,9 @@ REGLAGES = [
        "Système : suit le thème clair ou sombre de Windows.", choix=["système", "clair", "sombre"]),
     _r("Interface", A, "interface.cache_lettres_minutes", "Relecture des lettres de la page À postuler (minutes)", "entier", 5),
     _r("Interface", A, "interface.passages_max", "Passages max d'une routine", "entier", 50),
-    _r("Interface", A, "interface.notifier_fin_routine", "Notification du navigateur à la fin d'une routine", "oui_non",
-       True, "Quand tu n'es pas sur la page Routines (onglet LMAgent caché ou autre page). Le navigateur demande "
-       "l'autorisation au premier lancement d'une routine ; un onglet LMAgent doit rester ouvert."),
+    _r("Interface", A, "interface.notifier_fin_routine", "Notification Windows à la fin d'une routine", "oui_non",
+       True, "Envoyée par l'icône de LMAgent près de l'horloge, gardée dans le centre de notifications ; aucun "
+       "onglet ni autorisation du navigateur nécessaire. En mode « Ne pas déranger », seule la bannière est cachée."),
     # --- agent et modèle (config.json)
     _r("Agent et modèle", G, "utiliser_tour", "Utiliser un deuxième PC (la tour) pour faire tourner l'IA", "oui_non", False,
        "Décoché : l'IA tourne sur ce PC uniquement, la page et les réglages de la tour sont cachés."),

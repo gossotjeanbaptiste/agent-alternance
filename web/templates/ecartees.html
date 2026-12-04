@@ -104,7 +104,7 @@ const refiltrer = activerFiltres({recherche: "recherche", boites: LISTES, compte
                            {id: "f-ville", champ: "villenom", dynamique: true}]}) || (() => {});
 async function decider(bouton, action) {
   const carte = bouton.closest(".carte");
-  if (action === "candidater" && !confirm("Ajouter " + carte.dataset.entreprise + " à la feuille « À contacter » ? Sa candidature sera écrite à la prochaine recherche.")) return;
+  if (action === "candidater" && !await demanderOuiNon("Ajouter " + carte.dataset.entreprise + " à la feuille « À contacter » ?", "Sa candidature sera écrite à la prochaine recherche.")) return;
   const r = await poster("/api/ecartee", { cle: carte.dataset.cle, action });
   annoncer(r.message || (r.ok ? "Enregistré." : "Erreur"), !r.ok);
   if (r.ok) { if (action === "remettre") location.reload(); else { carte.remove(); refiltrer(); } }
