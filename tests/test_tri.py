@@ -235,6 +235,35 @@ def test_recharger_relit_les_lettres(client, tableau, sans_outlook):
     assert lettres.CACHE["quand"] != 10 ** 12
 
 
+
+def test_lettres_trop_vieilles_relues_en_arriere_plan(monkeypatch):
+    """Cache expiré : la page sort tout de suite avec les lettres déjà lues, Outlook est relu en arrière-plan ;
+    jamais lu ou remis à zéro (Recharger, fin de routine) : lu tout de suite."""
+    import lettres
+    lus, fond = [], []
+    monkeypatch.setattr(lettres, "_relire", lambda: lus.append(1) or lettres.CACHE.update(lettres={"a": "neuve"}, quand=10 ** 12))
+    monkeypatch.setattr(lettres, "relire_en_fond", lambda: fond.append(1))
+    monkeypatch.setattr(lettres, "CACHE", {"quand": 1, "lettres": {"a": "ancienne"}, "signature": "", "note": None})
+    assert lettres.lettres_et_signature()[0] == {"a": "ancienne"} and fond == [1] and lus == []
+    lettres.CACHE["quand"] = 0
+    assert lettres.lettres_et_signature()[0] == {"a": "neuve"} and lus == [1]
+    assert lettres.lettres_et_signature()[0] == {"a": "neuve"} and lus == [1] and fond == [1]   # frais : rien
+
+
+def test_relire_en_fond_une_seule_fois(monkeypatch):
+    import threading
+    import lettres
+    pret, lancees = threading.Event(), []
+    monkeypatch.setattr(lettres, "CACHE", {"quand": 1, "lettres": {}, "signature": "", "note": None, "en_fond": False})
+    monkeypatch.setattr(lettres, "_relire", lambda: lancees.append(1) or pret.wait(5))
+    lettres.relire_en_fond(); lettres.relire_en_fond()       # la deuxième ne relance rien tant que la première tourne
+    pret.set()
+    for f in threading.enumerate():
+        if f.name == "relire-lettres":
+            f.join(5)
+    assert lancees == [1] and lettres.CACHE["en_fond"] is False
+
+
 # --- regroupement par ville / type (web/static/groupes.js) -------------------------------------------
 def test_ordre_des_groupes():
     node = shutil.which("node")
