@@ -7,6 +7,11 @@ Les mentions « tour » ne concernent que la version avec la tour (branche `main
 
 (rien pour l'instant)
 
+## 1.8 — un modèle par machine
+
+- **1.8.0** (06/12/2026) — Paramètres → Modèle et tour : champ « Modèle sur ce PC (quand la tour n'est pas là) »
+  (tour) : un modèle plus léger sur ce PC que sur la tour, sans écrire de JSON dans « Avancé ».
+
 ## 1.7 — candidatures sans adresse confiées à une IA, relances soignées
 
 - **1.7.9** (06/12/2026) — Un modèle par machine (réglage « Serveurs LM Studio », clé `modele`) : par exemple Gemma
