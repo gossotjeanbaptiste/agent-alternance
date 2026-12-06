@@ -30,6 +30,6 @@ def choisir_moteur(famille=None):
         return True
     agent.say(f"🎮 Moteur {gpu} → sélection de {meilleur}")
     agent._lms("runtime", "select", meilleur)
-    if agent.CONFIG["modele"] in agent._lms("ps").stdout:  # recharger avec le nouveau moteur
-        agent._lms("unload", agent.CONFIG["modele"])
+    if agent.modele_actif() in agent._lms("ps").stdout:  # recharger avec le nouveau moteur
+        agent._lms("unload", agent.modele_actif())
     return True

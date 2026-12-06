@@ -50,6 +50,7 @@ if emplacements.config_agent().exists():
 
 
 from .utiliser_tour import utiliser_tour  # noqa: E402,F401
+from .modele_actif import modele_actif  # noqa: E402,F401
 
 
 LMS = Path(os.path.expanduser(CONFIG.get("lms_local") or "~/.lmstudio/bin/lms.exe"))
@@ -59,6 +60,7 @@ BASE_URL = None       # choisi par ensure_server()
 # Tout tourne sur CE PC, dans l'ordre : carte graphique dédiée, NPU Intel (OpenVINO), carte graphique du processeur,
 # processeur (voir local/) ; à la fin : déchargement (mémoire libérée).
 SERVEUR = "ce PC"     # niveau de ce PC qui fait tourner le modèle (pour le journal)
+MODELE_SERVEUR = None  # (branche main : modèle propre à la tour) ; ici toujours le réglage « modele »
 MOTEUR = "lmstudio"   # « openvino » quand le modèle tourne sur le NPU (requêtes adaptées)
 ECARTES = []          # niveaux qui ont lâché en cours de route : pas réessayés
 A_DECHARGER = []      # modèles chargés par le script, déchargés à la fin
