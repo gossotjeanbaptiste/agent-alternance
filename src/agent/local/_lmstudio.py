@@ -5,7 +5,7 @@ from agent import local
 def _lmstudio(niveau):
     """LM Studio de ce PC avec le moteur du niveau ; le modèle chargé entièrement sur la carte graphique, ou
     entièrement sur le processeur."""
-    c = agent.CONFIG
+    c = {**agent.CONFIG, "modele": agent.modele_actif()}
     url = agent._lmstudio_demarre()
     if not url or not agent.choisir_moteur(local.famille(niveau)):
         return None

@@ -216,7 +216,9 @@ REGLAGES = [
     _r("Agent et modèle", G, "decharger_a_la_fin", "Décharger le modèle à la fin", "oui_non", True),
     _r("Agent et modèle", G, "fermer_lmstudio_apres", "Refermer LM Studio s'il a été ouvert par le script", "oui_non", True),
     _r("Agent et modèle", G, "lms_local", "Chemin de lms.exe sur ce PC", "texte", "~/.lmstudio/bin/lms.exe"),
-    _r("Agent et modèle", G, "serveurs", "Serveurs LM Studio (dans l'ordre)", "json", [{"nom": "ce PC", "url": "local"}]),
+    _r("Agent et modèle", G, "serveurs", "Serveurs LM Studio (dans l'ordre)", "json", [{"nom": "ce PC", "url": "local"}],
+       "Clé « modele » facultative par serveur, ex. {\"nom\": \"ce PC\", \"url\": \"local\", \"modele\": \"qwen/qwen3.5-9b\"} : "
+       "ce modèle-là sur ce serveur (sinon « Modèle LM Studio »)."),
     _r("Agent et modèle", G, "dossiers_autorises", "Dossiers accessibles à l'agent", "liste", []),
     _r("Agent et modèle", G, "powershell_en_auto", "PowerShell dans les tâches automatiques", "oui_non", False, "Risqué."),
     _r("Agent et modèle", G, "etapes_max", "Actions max par demande", "entier", 20),

@@ -9,6 +9,7 @@ def ensure_server(sauf=()):
     for s in serveur._serveurs_a_essayer():
         if s["nom"] in sauf:
             continue
+        agent.MODELE_SERVEUR = s.get("modele")
         if s["url"] == "local":
             url = agent.demarrer_local(s["niveau"])
         else:

@@ -9,6 +9,8 @@ Les mentions « tour » ne concernent que la version avec la tour (branche `main
 
 ## 1.7 — candidatures sans adresse confiées à une IA, relances soignées
 
+- **1.7.9** (06/12/2026) — Un modèle par machine (réglage « Serveurs LM Studio », clé `modele`) : par exemple Gemma
+  sur la tour et Qwen sur ce PC, y compris quand la tour lâche en pleine routine.
 - **1.7.8** (04/12/2026) — Page À postuler plus rapide : elle s'affiche tout de suite, la messagerie (Outlook ou Gmail)
   est relue en arrière-plan ; après une routine ou avec « Recharger », les brouillons sont relus tout de suite.
 - **1.7.7** (04/12/2026) — Fin de routine annoncée par une vraie notification Windows (centre de notifications,

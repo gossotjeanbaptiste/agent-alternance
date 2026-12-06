@@ -7,7 +7,8 @@ def post_chat(req_body):
     """Envoie une requête au modèle. Si le serveur lâche en cours de route (tour éteinte,
     connexion coupée), bascule une fois sur le serveur suivant et recommence."""
     for essai in range(2):
-        corps = agent.npu.adapter(req_body) if agent.MOTEUR == "openvino" else req_body
+        corps = {**req_body, "model": agent.modele_actif()}  # après une bascule, le modèle du serveur suivant
+        corps = agent.npu.adapter(corps) if agent.MOTEUR == "openvino" else corps
         req = serveur.urllib.request.Request(f"{agent.BASE_URL}/chat/completions", data=json.dumps(corps).encode(),
                                      headers={"Content-Type": "application/json"})
         try:

@@ -4,7 +4,7 @@ from agent import serveur
 
 def _charger_une_fois(nom, base):
     """Instance du modèle sur le serveur distant : celle déjà chargée, sinon chargée maintenant."""
-    c = agent.CONFIG
+    c = {**agent.CONFIG, "modele": agent.modele_actif()}
     infos = agent._api(base, "GET", "/api/v1/models", timeout=15)
     m = next((x for x in infos.get("models", []) if x.get("key") == c["modele"]), {})
     instances = m.get("loaded_instances") or []

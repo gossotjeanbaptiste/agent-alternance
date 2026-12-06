@@ -67,3 +67,33 @@ def test_tour_injoignable_puis_niveaux_de_ce_pc_dans_l_ordre(monkeypatch):
     agent.ensure_server()
     assert ordre[-3:] == ["détection", "npu", "carte_integree"] and set(ordre[:-3]) == {"tour"}
     assert agent.SERVEUR == "ce PC (carte graphique du processeur)" and agent.BASE_URL == "http://l/v1"
+
+
+def test_modele_propre_a_chaque_serveur(monkeypatch):
+    """Tour avec Gemma, ce PC avec Qwen : la tour lâche en cours de route, la requête repart avec Qwen."""
+    monkeypatch.setitem(agent.CONFIG, "utiliser_tour", True)
+    monkeypatch.setitem(agent.CONFIG, "modele", "google/gemma-4-12b-qat")
+    monkeypatch.setitem(agent.CONFIG, "serveurs", [{"nom": "tour", "url": "http://tour:1236/v1"},
+                                                   {"nom": "ce PC", "url": "local", "modele": "qwen/qwen3.5-9b"}])
+    monkeypatch.delenv("LMSTUDIO_URL", raising=False)
+    for nom, v in (("SERVEUR", "?"), ("BASE_URL", None), ("MODELE_SERVEUR", None), ("ECARTES", []), ("MOTEUR", "lmstudio")):
+        monkeypatch.setattr(agent, nom, v)
+    monkeypatch.setattr(serveur, "_serveur_distant", lambda s: s["url"])
+    monkeypatch.setattr(agent, "niveaux_locaux", lambda: [("carte_integree", "ce PC")])
+    charges = []
+    monkeypatch.setattr(agent, "demarrer_local", lambda n: charges.append(agent.modele_actif()) or "http://l/v1")
+    monkeypatch.setattr(agent, "say", lambda m: None)
+    agent.ensure_server()
+    assert agent.modele_actif() == "google/gemma-4-12b-qat"
+    envoyes = []
+
+    def urlopen(req, timeout=0):
+        import json
+        envoyes.append(json.loads(req.data)["model"])
+        if len(envoyes) == 1:
+            raise ConnectionResetError("tour coupée")
+        import io
+        return io.BytesIO(b'{"choices": [{"message": {"content": "ok"}}]}')
+    monkeypatch.setattr(serveur.urllib.request, "urlopen", urlopen)
+    assert agent.post_chat({"model": "google/gemma-4-12b-qat", "messages": []})["content"] == "ok"
+    assert envoyes == ["google/gemma-4-12b-qat", "qwen/qwen3.5-9b"] and charges == ["qwen/qwen3.5-9b"]
