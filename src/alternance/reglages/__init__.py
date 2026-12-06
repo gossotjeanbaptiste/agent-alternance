@@ -198,6 +198,9 @@ REGLAGES = [
     _r("Agent et modèle", G, "utiliser_tour", "Utiliser un deuxième PC (la tour) pour faire tourner l'IA", "oui_non", False,
        "Décoché : l'IA tourne sur ce PC uniquement, la page et les réglages de la tour sont cachés."),
     _r("Agent et modèle", G, "modele", "Modèle LM Studio", "texte", "qwen/qwen3.5-9b"),
+    _r("Agent et modèle", G, "modele_ce_pc", "Modèle sur ce PC (quand la tour n'est pas là)", "texte", "",
+       "Vide : le même que « Modèle LM Studio ». Utile si la tour fait tourner un modèle trop lourd pour ce PC "
+       "(ex. qwen/qwen3.5-9b ici, un modèle plus gros sur la tour)."),
     _r("Agent et modèle", G, "contexte", "Taille du contexte", "entier", 16384),
     _r("Agent et modèle", G, "ordre_ce_pc", "Sur ce PC, essayer dans l'ordre", "liste",
        ["carte_dediee", "npu", "carte_integree", "processeur"],

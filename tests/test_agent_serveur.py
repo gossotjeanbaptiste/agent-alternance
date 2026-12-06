@@ -97,3 +97,14 @@ def test_modele_propre_a_chaque_serveur(monkeypatch):
     monkeypatch.setattr(serveur.urllib.request, "urlopen", urlopen)
     assert agent.post_chat({"model": "google/gemma-4-12b-qat", "messages": []})["content"] == "ok"
     assert envoyes == ["google/gemma-4-12b-qat", "qwen/qwen3.5-9b"] and charges == ["qwen/qwen3.5-9b"]
+
+
+def test_reglage_modele_ce_pc_prioritaire(monkeypatch):
+    """Le champ « Modèle sur ce PC » l'emporte sur la clé du JSON ; vide, la clé du JSON reste valable."""
+    monkeypatch.setitem(agent.CONFIG, "serveurs", [{"nom": "ce PC", "url": "local", "modele": "json/modele"}])
+    monkeypatch.delenv("LMSTUDIO_URL", raising=False)
+    monkeypatch.setattr(agent, "niveaux_locaux", lambda: [("processeur", "ce PC")])
+    monkeypatch.setitem(agent.CONFIG, "modele_ce_pc", "qwen/qwen3.5-9b")
+    assert [s["modele"] for s in serveur._serveurs_a_essayer()] == ["qwen/qwen3.5-9b"]
+    monkeypatch.setitem(agent.CONFIG, "modele_ce_pc", "")
+    assert [s["modele"] for s in serveur._serveurs_a_essayer()] == ["json/modele"]

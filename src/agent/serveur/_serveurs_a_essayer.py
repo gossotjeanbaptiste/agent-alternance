@@ -15,6 +15,6 @@ def _serveurs_a_essayer():
         liste.append({"nom": "ce PC", "url": "local"})
     for s in liste:
         if s.get("url") == "local":
-            yield from ({**s, "nom": nom, "niveau": n} for n, nom in agent.niveaux_locaux())
+            yield from ({**s, "nom": nom, "niveau": n, "modele": agent.CONFIG.get("modele_ce_pc") or s.get("modele")} for n, nom in agent.niveaux_locaux())
         else:
             yield s
