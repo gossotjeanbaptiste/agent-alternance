@@ -96,7 +96,7 @@ class FauxOnglet:
 
     def evaluer(self, js):
         self.js.append(js)
-        return self.reponse if js.startswith("lmagentRemplir(") else None
+        return self.reponse if js.startswith(("lmagentRemplir(", "lmagentRemplirSite(")) else None
 
     def fermer(self):
         self.ferme = True
@@ -157,13 +157,13 @@ def ligne_lba(tableau, **v):
     return next(r[0].row for r in tableau.rows() if tableau.get(r, "Entreprise") == "Pixelo")
 
 
-def test_bouton_seulement_pour_la_bonne_alternance(client, tableau, sans_outlook):
+def test_bouton_pour_les_deux_formulaires(client, tableau, sans_outlook):
     from tableau import FORMULAIRE
     ligne_lba(tableau)
     tableau.add(**{"Entreprise": "Brio", "Statut": FORMULAIRE, "Lien": "https://brio.example/contact"})
     tableau.save()
     h = client.get("/postuler").get_data(as_text=True)
-    assert h.count("ouvrirFormulaire(this") == 1 and "Ouvrir le formulaire prérempli" in h
+    assert h.count("ouvrirFormulaire(this") == 2 and "Ouvre le formulaire du site" in h   # La Bonne Alternance et site
 
 
 def test_api_remplit_avec_lettre_reponses_et_cv(client, tableau, cfg, sans_outlook, monkeypatch, tmp_path):
@@ -175,11 +175,36 @@ def test_api_remplit_avec_lettre_reponses_et_cv(client, tableau, cfg, sans_outlo
     reponses.enregistrer("https://lba.example/pixelo", {"lettre": "Lettre pour Pixelo", "motivations": "Parce que"})
     cfg.setdefault("la_bonne_alternance", {})["ouverture"] = "Chrome à part (piloté par LMAgent)"
     vu = {}
-    monkeypatch.setattr(fc, "ouvrir_et_remplir", lambda lien, d, navigateur=None: vu.update(lien=lien, d=d) or (True, "Prérempli."))
+    monkeypatch.setattr(fc, "ouvrir_et_remplir", lambda lien, d, navigateur=None, site=False: vu.update(lien=lien, d=d, site=site) or (True, "Prérempli."))
     r = client.post("/api/formulaire", json={"ligne": n, "entreprise": "Pixelo"})
     assert r.status_code == 200 and r.get_json()["ok"]
     assert vu["lien"] == "https://lba.example/pixelo" and vu["d"]["cv"]["nom"] == "CV.pdf"
     assert vu["d"]["applicant_message"].startswith("Lettre pour Pixelo") and vu["d"]["reponses"] == {"motivations": "Parce que"}
+
+
+def test_api_formulaire_du_site_toujours_chrome_pilote(client, tableau, cfg, sans_outlook, monkeypatch):
+    """Formulaire du site : fenêtre Chrome pilotée même si le réglage dit « extension » (elle n'agit qu'au clic sur
+    son icône) ; lettre de reponses_lba.json, pas de « réponses » réclamées."""
+    import reponses
+    from tableau import FORMULAIRE
+    tableau.add(**{"Entreprise": "Brio", "Statut": FORMULAIRE, "Lien": "https://brio.example/contact"})
+    tableau.save()
+    n = next(r[0].row for r in tableau.rows() if tableau.get(r, "Entreprise") == "Brio")
+    reponses.enregistrer("https://brio.example/contact", {"lettre": "Lettre pour Brio"})
+    vu = {}
+    monkeypatch.setattr(fc, "ouvrir_et_remplir", lambda lien, d, navigateur=None, site=False: vu.update(lien=lien, d=d, site=site) or (True, "Prérempli."))
+    r = client.post("/api/formulaire", json={"ligne": n, "entreprise": "Brio"})
+    assert r.status_code == 200 and vu["site"] and vu["lien"] == "https://brio.example/contact"
+    assert vu["d"]["applicant_message"].startswith("Lettre pour Brio") and "réponses" not in r.get_json()["message"]
+
+
+def test_chrome_pilote_site(onglet):
+    onglet.reponse = {"ok": True, "faits": ["email", "cv"]}
+    ok, message = fc.ouvrir_et_remplir("https://brio.example/contact", {"cv": {"nom": "CV.pdf"}}, site=True)
+    assert ok and "CV joint" in message and "coche" in message and any("lmagentRemplirSite(" in j for j in onglet.js)
+    onglet.reponse = {"ok": False, "faits": []}
+    ok, message = fc.ouvrir_et_remplir("https://brio.example/contact", {"cv": None}, site=True)
+    assert not ok and "Aucun champ reconnu" in message
 
 
 def test_api_refuse_une_autre_ligne(client, tableau, sans_outlook):

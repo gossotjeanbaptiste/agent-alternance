@@ -1,4 +1,4 @@
-def _ouvrir_dans(navigateur, lien, donnees, port, extension):
+def _ouvrir_dans(navigateur, lien, donnees, port, extension, site=False):
     """Navigateur choisi (Chrome absent) : l'extension LMAgent qui y est installée, la page seule (lettre copiée),
     ou le navigateur piloté comme Chrome. Renvoie (ok, message, extra)."""
     from chrome import navigateurs
@@ -14,10 +14,10 @@ def _ouvrir_dans(navigateur, lien, donnees, port, extension):
     if not navigateurs.chromium(navigateur):
         navigateurs.ouvrir_page(navigateur, lien)
         extra["lettre"] = donnees["applicant_message"]
-        return True, (f"Fiche ouverte dans {navigateurs.nom(navigateur)} : le préremplissage ne marche "
+        return True, (f"Page ouverte dans {navigateurs.nom(navigateur)} : le préremplissage ne marche "
                       "qu'avec Chrome, Edge, Brave, Vivaldi, Opera ou Opera GX. Remplis le formulaire à la main"
                       + (" (lettre copiée : Ctrl+V)" if extra["lettre"] else "")
                       + ", envoie-le toi-même, puis « ✅ Envoyée » ici"), extra
     import formulaire_lba_chrome
-    ok, message = formulaire_lba_chrome.ouvrir_et_remplir(lien, donnees, navigateur)
+    ok, message = formulaire_lba_chrome.ouvrir_et_remplir(lien, donnees, navigateur, site=site)
     return ok, message, extra
