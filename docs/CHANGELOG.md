@@ -9,6 +9,7 @@ Les mentions « tour » ne concernent que la version avec la tour (branche `main
 
 ## 1.8 — un modèle par machine
 
+- **1.8.3** (07/12/2026) — « 🧾 Ouvrir le formulaire prérempli » d'un formulaire du site s'ouvre dans ton Chrome habituel et l'extension le remplit, comme pour La Bonne Alternance (elle a désormais accès aux sites, mais n'agit que sur une page ouverte par LMAgent ou au clic sur son icône). Après la mise à jour : ↻ sous l'extension dans Chrome.
 - **1.8.2** (07/12/2026) — Page À postuler : bouton « 🧾 Ouvrir le formulaire prérempli » aussi sur les candidatures « Formulaire du site » (fenêtre Chrome de LMAgent : identité, lettre, CV dans les champs vides) ; rien n'est envoyé.
 - **1.8.1** (07/12/2026) — Extension Chrome : sur le site d'une entreprise, un clic sur l'icône LMAgent remplit les champs vides de son formulaire (identité, lettre si LMAgent en a une pour ce site, CV) ; rien n'est envoyé. Après la mise à jour : ↻ sous l'extension dans la page des extensions de Chrome, puis épingle son icône.
 - **1.8.0** (06/12/2026) — Paramètres → Modèle et tour : champ « Modèle sur ce PC (quand la tour n'est pas là) »

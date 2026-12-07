@@ -182,9 +182,10 @@ def test_api_remplit_avec_lettre_reponses_et_cv(client, tableau, cfg, sans_outlo
     assert vu["d"]["applicant_message"].startswith("Lettre pour Pixelo") and vu["d"]["reponses"] == {"motivations": "Parce que"}
 
 
-def test_api_formulaire_du_site_toujours_chrome_pilote(client, tableau, cfg, sans_outlook, monkeypatch):
-    """Formulaire du site : fenêtre Chrome pilotée même si le réglage dit « extension » (elle n'agit qu'au clic sur
-    son icône) ; lettre de reponses_lba.json, pas de « réponses » réclamées."""
+def test_api_formulaire_du_site(client, tableau, sans_outlook, monkeypatch):
+    """Formulaire du site : ouvert dans le Chrome habituel avec le jeton (l'extension remplit), comme La Bonne
+    Alternance ; lettre de reponses_lba.json, pas de « réponses » réclamées."""
+    import extension_lba
     import reponses
     from tableau import FORMULAIRE
     tableau.add(**{"Entreprise": "Brio", "Statut": FORMULAIRE, "Lien": "https://brio.example/contact"})
@@ -192,10 +193,12 @@ def test_api_formulaire_du_site_toujours_chrome_pilote(client, tableau, cfg, san
     n = next(r[0].row for r in tableau.rows() if tableau.get(r, "Entreprise") == "Brio")
     reponses.enregistrer("https://brio.example/contact", {"lettre": "Lettre pour Brio"})
     vu = {}
-    monkeypatch.setattr(fc, "ouvrir_et_remplir", lambda lien, d, navigateur=None, site=False: vu.update(lien=lien, d=d, site=site) or (True, "Prérempli."))
+    monkeypatch.setattr(extension_lba, "EN_ATTENTE", {})
+    monkeypatch.setattr(extension_lba, "ouvrir_dans_chrome", lambda lien, jeton, port: vu.update(lien=lien, jeton=jeton))
     r = client.post("/api/formulaire", json={"ligne": n, "entreprise": "Brio"})
-    assert r.status_code == 200 and vu["site"] and vu["lien"] == "https://brio.example/contact"
-    assert vu["d"]["applicant_message"].startswith("Lettre pour Brio") and "réponses" not in r.get_json()["message"]
+    m = r.get_json()["message"]
+    assert r.status_code == 200 and vu["lien"] == "https://brio.example/contact" and "Page ouverte" in m and "réponses" not in m
+    assert extension_lba.retirer(vu["jeton"], extension_lba.ORIGINE)["applicant_message"].startswith("Lettre pour Brio")
 
 
 def test_chrome_pilote_site(onglet):
@@ -294,14 +297,15 @@ def test_extension_hote_etranger_refuse(appli):
 
 
 def test_manifest_minimal_et_identifiant():
-    """Aucune permission sur les cookies, onglets ou autres sites (seulement l'onglet en cours, au clic sur l'icône) ;
-    l'identifiant vient bien de la clé du manifest."""
+    """Aucune permission sur les cookies ni les onglets ; script de page automatique sur La Bonne Alternance seulement
+    (ailleurs : injecté sur une page ouverte par LMAgent ou au clic) ; l'identifiant vient de la clé du manifest."""
     import base64
     import hashlib
     import json
     import extension_lba
     m = json.loads((extension_lba.SOURCE / "manifest.json").read_text(encoding="utf-8"))
-    assert m["permissions"] == ["activeTab", "scripting"] and m["host_permissions"] == ["http://127.0.0.1/*"]
+    assert m["permissions"] == ["scripting"]
+    assert m["host_permissions"] == ["http://127.0.0.1/*", "https://*/*", "http://*/*"]   # sites : formulaires des entreprises
     assert [c["matches"] for c in m["content_scripts"]] == [["https://labonnealternance.apprentissage.beta.gouv.fr/*"]]
     ident = "".join(chr(ord("a") + int(c, 16)) for c in hashlib.sha256(base64.b64decode(m["key"])).hexdigest()[:32])
     assert ident == extension_lba.ID_EXTENSION

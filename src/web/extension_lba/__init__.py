@@ -7,8 +7,9 @@ Sécurité :
   l'extension efface aussitôt ;
 - le point d'entrée /api/extension/<jeton> n'accepte que l'origine de l'extension LMAgent (identifiant fixe,
   tiré de la clé de son manifest) : une page web ne peut pas lire ces données ;
-- l'extension n'a aucune permission sur les cookies ni les autres sites (voir son manifest) ; sur le site d'une
-  entreprise, elle n'agit que si l'on clique son icône (activeTab : cet onglet seulement), via /api/extension_site.
+- l'extension n'a aucune permission sur les cookies (voir son manifest) ; elle a accès aux sites (formulaires des
+  entreprises) mais n'agit sur une page que si elle a été ouverte par LMAgent (même jeton) ou si l'on clique son icône
+  (via /api/extension_site).
 """
 import sys
 import threading

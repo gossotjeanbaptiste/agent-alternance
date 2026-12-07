@@ -1,13 +1,13 @@
 {
   "manifest_version": 3,
   "name": "LMAgent — formulaires de candidature",
-  "version": "1.3.0",
-  "description": "Remplit le formulaire « Candidature simplifiée » de La Bonne Alternance, et le formulaire d'un site d'entreprise quand tu cliques son icône, avec les données de LMAgent (sur ce PC). N'envoie jamais rien, ne lit aucun cookie.",
+  "version": "1.4.0",
+  "description": "Remplit le formulaire « Candidature simplifiée » de La Bonne Alternance, et le formulaire d'un site d'entreprise (page ouverte par LMAgent, ou clic sur son icône), avec les données de LMAgent (sur ce PC). N'envoie jamais rien, ne lit aucun cookie.",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAwHXTQvy3lbDkg/znratQRqc/Fm4PAG/iUEoLji92We5E30ofegD/RFy1xmOie6Iq2SiAZw4DGk1qzNEO9gn6DfFfya9KQ2JPR3nPnvpzOkgX9ju9Yg70zpo428VW4iPD/n9MSvFY4/Wm5nNFsijUBJhz2hFfhUmGypNnbnS9Th29bFhgYNlddNOVwh2g4FcDynwpeF6uenZJQ167O/7vjlcPjIEUX9SCDyH4VEaufO1ILQBlyTlhn2fl5pAXqOYsUnZH5BLLuPG3EZfHNYuIbNNG3HRE3IDhsDJy0TBvdVF3j8IAVmOu70tCVYysxiDQOG/62l/hHzukK2uzEvze7QIDAQAB",
   "minimum_chrome_version": "116",
-  "permissions": ["activeTab", "scripting"],
+  "permissions": ["scripting"],
   "action": { "default_title": "LMAgent : préremplir le formulaire de cette page" },
-  "host_permissions": ["http://127.0.0.1/*"],
+  "host_permissions": ["http://127.0.0.1/*", "https://*/*", "http://*/*"],
   "background": { "service_worker": "service.js" },
   "content_scripts": [
     {

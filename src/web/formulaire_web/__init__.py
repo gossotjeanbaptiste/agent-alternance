@@ -1,5 +1,5 @@
 """Bouton « 🧾 Ouvrir le formulaire prérempli » de la page À postuler (candidatures La Bonne Alternance, et formulaire
-du site d'une entreprise : toujours dans la fenêtre Chrome pilotée, l'extension n'y agit qu'au clic sur son icône) :
+du site d'une entreprise : l'extension remplit la page ouverte avec le jeton, comme pour La Bonne Alternance) :
 la lettre, les réponses et le CV de la candidature sont mis dans le formulaire du site, dans Chrome.
 Deux façons (réglage « la_bonne_alternance.ouverture ») : l'extension LMAgent dans le Chrome habituel
 (extension_lba.py), ou une fenêtre Chrome à part pilotée par LMAgent (formulaire_lba_chrome.py).

@@ -26,7 +26,7 @@
   </ol>
   {% if extension.dossier %}<p class="doux">Dossier : <code id="dossier-extension">{{ extension.dossier }}</code>
     <button class="petit" onclick="copier(document.getElementById('dossier-extension').textContent, 'Chemin copié')">📋 Copier</button></p>{% endif %}
-  <p class="doux">Elle agit sur La Bonne Alternance, et sur un autre site seulement quand tu cliques son icône (épingle-la : 🧩 puis 📌), sans accès à tes cookies ; elle n'envoie jamais rien : c'est toi qui cliques.
+  <p class="doux">Elle agit sur La Bonne Alternance, et sur le site d'une entreprise seulement sur la page ouverte par LMAgent ou quand tu cliques son icône (épingle-la : 🧩 puis 📌), sans accès à tes cookies ; elle n'envoie jamais rien : c'est toi qui cliques.
     Après une mise à jour de LMAgent : ↻ sous l'extension dans la page des extensions.</p>
   <div class="actions"><button class="principal" onclick="installerExtension()">🧩 Ouvrir la page des extensions</button></div>
 </details>
@@ -143,7 +143,7 @@
     <a href="{{ l['_recherche'] }}" target="_blank" rel="noopener"><button>🔎 Google</button></a>
     <button class="discret" onclick="abandonnerMail({{ l['_ligne'] }})" title="Abandonner (brouillon à la corbeille)">Abandonner</button>
     {% else %}
-    {% if l['Lien'] and l['Lien'].startswith('http') %}<button class="principal" onclick="ouvrirFormulaire(this, {{ l['_ligne'] }})" title="{{ 'Ouvre le formulaire de La Bonne Alternance dans Chrome (absent : le navigateur de ton choix) et le remplit (identité, lettre, réponses, CV). Rien n’est envoyé : tu relis et tu cliques toi-même « J’envoie ma candidature ».' if l['_lba'] else 'Ouvre le formulaire du site dans une fenêtre Chrome de LMAgent et remplit les champs vides reconnus (identité, lettre, CV). Rien n’est envoyé : tu relis, coches ce qu’il faut et envoies toi-même.' }}">🧾 Ouvrir le formulaire prérempli</button>{% endif %}
+    {% if l['Lien'] and l['Lien'].startswith('http') %}<button class="principal" onclick="ouvrirFormulaire(this, {{ l['_ligne'] }})" title="{{ 'Ouvre le formulaire de La Bonne Alternance dans Chrome (absent : le navigateur de ton choix) et le remplit (identité, lettre, réponses, CV). Rien n’est envoyé : tu relis et tu cliques toi-même « J’envoie ma candidature ».' if l['_lba'] else 'Ouvre le formulaire du site dans Chrome et remplit les champs vides reconnus (identité, lettre, CV). Rien n’est envoyé : tu relis, coches ce qu’il faut et envoies toi-même.' }}">🧾 Ouvrir le formulaire prérempli</button>{% endif %}
     <button class="principal" onclick="fait({{ l['_ligne'] }}, '{{ 'Candidaté (La Bonne Alternance)' if l['_lba'] else 'Candidaté (formulaire du site)' }}', true)">✅ Envoyée</button>
     {% if l['_manque'] %}<button onclick="ecrireManque(this, {{ l['_ligne'] }})" title="Le modèle rédige ce qui manque (la tour, sinon ce PC), puis il est déchargé">✍️ Écrire ce qui manque ({{ l['_manque']|join(' et ') }})</button>{% endif %}
     {% if l['_lettre'] %}<button onclick="copier(document.getElementById('l{{ l['_ligne'] }}').textContent)">📋 Copier la lettre</button>{% endif %}
