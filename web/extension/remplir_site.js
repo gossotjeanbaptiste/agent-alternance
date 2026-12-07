@@ -1,5 +1,6 @@
 // Formulaire de candidature ou de contact sur le site d'une entreprise : injecté par service.js SEULEMENT quand tu
-// cliques l'icône LMAgent, dans l'onglet en cours (activeTab). Ne remplit que les champs vides reconnus (nom, prénom,
+// cliques l'icône LMAgent, dans l'onglet en cours (activeTab), ou par le Chrome piloté de LMAgent (bouton « 🧾 Ouvrir
+// le formulaire prérempli » de la page À postuler). Renvoie {ok, faits}. Ne remplit que les champs vides reconnus (nom, prénom,
 // email, téléphone, objet, message, CV) ; ne touche ni aux cases à cocher (consentement), ni aux captchas.
 // Ce code ne clique JAMAIS sur l'envoi : tu relis et tu envoies toi-même.
 // shortcut: un formulaire dans un cadre d'un autre site (HubSpot, Typeform, Google Forms) n'est pas atteint par
@@ -45,7 +46,7 @@
   globalThis.lmagentRemplirSite = (d) => {
     if (!d) {
       annoncer("LMAgent ne répond pas : ouvre LMAgent sur ce PC, puis reclique l'icône.", true);
-      return;
+      return { ok: false, faits: [] };
     }
     const valeurs = { email: d.applicant_email, tel: d.applicant_phone, prenom: d.applicant_first_name,
       nom: d.applicant_last_name, complet: (d.applicant_first_name + " " + d.applicant_last_name).trim(),
@@ -74,11 +75,12 @@
     if (!faits.length) {
       annoncer("LMAgent n'a trouvé aucun champ vide à remplir sur cette page (formulaire ailleurs, dans un cadre, "
         + "ou déjà rempli).", true);
-      return;
+      return { ok: false, faits };
     }
     annoncer("LMAgent a rempli " + faits.length + " champ(s)" + (faits.includes("cv") ? ", CV joint" : "")
       + (d.connue ? ", avec ta lettre pour cette entreprise." : (zone ? " (pas de lettre LMAgent pour ce site : "
         + "écris ton message)." : "."))
       + " Relis tout, coche ce qu'il faut, puis envoie toi-même.", false);
+    return { ok: true, faits };
   };
 })();
