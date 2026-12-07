@@ -7,7 +7,7 @@
     <summary>ℹ️ Comment ça marche</summary>
     <ul>
       <li>🎓 <b>La Bonne Alternance</b> : « 🧾 Formulaire prérempli » remplit la page (identité, lettre, réponses, CV) ; relis, envoie, puis « ✅ Envoyée ».</li>
-      <li>📝 <b>Formulaire du site</b> : ouvre la page, copie la lettre, colle-la et envoie, puis « ✅ Envoyée ».</li>
+      <li>📝 <b>Formulaire du site</b> : ouvre la page, clique l'icône 🧩 LMAgent de Chrome (identité, lettre, CV ; sinon copie la lettre), relis et envoie, puis « ✅ Envoyée ».</li>
       <li>📧 <b>Mail</b> : le brouillon t'attend dans {{ messagerie }} ; l'envoi est repéré tout seul au prochain suivi.</li>
       <li>📭 <b>Adresse à trouver</b> : trouve l'adresse, mets-la dans le champ « À » du brouillon, envoie, puis « ✅ Envoyée ».</li>
       <li>🤖 <b>Exporter pour une IA</b> : un fichier avec les consignes, les entreprises sans adresse et leurs lettres, à donner
@@ -18,7 +18,7 @@
 <details class="carte pli-section extension" id="pli-extension"{% if not extension.vue_le %} open{% endif %}>
   <summary><b>🧩 Extension Chrome LMAgent</b>
     {% if extension.vue_le %}<span class="doux">— ✅ installée (vue le {{ extension.vue_le }})</span>
-    {% else %}<span class="doux">— pas encore installée : elle remplit le formulaire La Bonne Alternance pour toi</span>{% endif %}</summary>
+    {% else %}<span class="doux">— pas encore installée : elle remplit le formulaire La Bonne Alternance, et celui d'un site d'entreprise d'un clic sur son icône</span>{% endif %}</summary>
   <ol class="doux">
     <li>Clique « 🧩 Ouvrir la page des extensions » (le chemin du dossier est copié).</li>
     <li>Active <b>« Mode développeur »</b> en haut à droite.</li>
@@ -26,7 +26,7 @@
   </ol>
   {% if extension.dossier %}<p class="doux">Dossier : <code id="dossier-extension">{{ extension.dossier }}</code>
     <button class="petit" onclick="copier(document.getElementById('dossier-extension').textContent, 'Chemin copié')">📋 Copier</button></p>{% endif %}
-  <p class="doux">Elle n'agit que sur La Bonne Alternance, sans accès à tes cookies, et n'envoie jamais rien : c'est toi qui cliques.
+  <p class="doux">Elle agit sur La Bonne Alternance, et sur un autre site seulement quand tu cliques son icône (épingle-la : 🧩 puis 📌), sans accès à tes cookies ; elle n'envoie jamais rien : c'est toi qui cliques.
     Après une mise à jour de LMAgent : ↻ sous l'extension dans la page des extensions.</p>
   <div class="actions"><button class="principal" onclick="installerExtension()">🧩 Ouvrir la page des extensions</button></div>
 </details>

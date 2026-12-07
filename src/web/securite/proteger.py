@@ -9,7 +9,7 @@ import securite
 def proteger():
     if request.host.rsplit(":", 1)[0] not in securite.LOCAUX:
         abort(403)
-    if request.endpoint in ("api.extension", "api.extension_presente", "api.extension_fiche"):   # extension Chrome : ses propres contrôles
+    if request.endpoint in ("api.extension", "api.extension_presente", "api.extension_fiche", "api.extension_site"):   # extension Chrome : ses propres contrôles
         return None
     if request.method == "POST":
         if request.headers.get("X-Jeton") != securite.JETON:
