@@ -110,9 +110,9 @@ lancement.
 Elle remplit pour toi le formulaire « Candidature simplifiée » de La Bonne Alternance (identité, lettre, réponses
 aux questions, CV). Sur le site d'une entreprise, ouvre son formulaire de candidature ou de contact et clique
 l'icône LMAgent (épingle-la : 🧩 puis 📌) : nom, prénom, email, téléphone, message (ta lettre si LMAgent en a une
-pour ce site) et CV sont mis dans les champs vides. Elle n'agit sur un autre site que quand tu cliques son icône,
-n'a pas accès à tes cookies et n'envoie jamais rien. Depuis la page À postuler, « 🧾 Ouvrir le formulaire prérempli »
-d'une candidature « Formulaire du site » fait la même chose dans une fenêtre Chrome de LMAgent. Un formulaire affiché dans un cadre venu d'un autre site
+pour ce site) et CV sont mis dans les champs vides. Chrome indique qu'elle a accès aux sites : elle n'agit pourtant
+que sur une page ouverte par LMAgent ou quand tu cliques son icône, n'a pas accès à tes cookies et n'envoie jamais rien. Depuis la page À postuler, « 🧾 Ouvrir le formulaire prérempli »
+d'une candidature « Formulaire du site » ouvre la page dans ton Chrome et l'extension la remplit toute seule. Un formulaire affiché dans un cadre venu d'un autre site
 (HubSpot, Typeform…) n'est pas atteint : copie la lettre depuis la page À postuler.
 
 1. Page **À postuler** → bloc « 🧩 Extension Chrome LMAgent » → **Ouvrir la page des extensions**

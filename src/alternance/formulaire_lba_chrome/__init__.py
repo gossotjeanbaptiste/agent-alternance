@@ -1,5 +1,4 @@
-"""Mode « Chrome à part » du formulaire La Bonne Alternance prérempli (et du formulaire du site d'une entreprise,
-toujours par ce mode : l'extension n'agit sur un autre site qu'au clic sur son icône) : une fenêtre Chrome pilotée par LMAgent
+"""Mode « Chrome à part » du formulaire La Bonne Alternance prérempli (et du formulaire du site d'une entreprise) : une fenêtre Chrome pilotée par LMAgent
 (profil à part) ouvre la fiche, puis exécute web/extension/remplir.js, le même code de remplissage que l'extension.
 Ce code ne clique JAMAIS sur « J'envoie ma candidature » : l'utilisateur relit et envoie lui-même."""
 import sys

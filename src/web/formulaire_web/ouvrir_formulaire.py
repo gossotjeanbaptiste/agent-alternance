@@ -18,7 +18,7 @@ def ouvrir_formulaire(n_ligne, entreprise, hote="127.0.0.1:8765", navigateur=Non
     navigateur = navigateurs.reel(navigateur) if navigateur else None   # « par défaut » : Opera GX, Edge…
     donnees, remarque = formulaire_web._donnees(lien)
     port = int(hote.rsplit(":", 1)[1]) if ":" in hote else 80
-    extension = not site and reglages.valeur("la_bonne_alternance.ouverture") == formulaire_web.EXTENSION
+    extension = reglages.valeur("la_bonne_alternance.ouverture") == formulaire_web.EXTENSION
     try:
         if navigateur:
             ok, message, extra = formulaire_web._ouvrir_dans(navigateur, lien, donnees, port, extension, site)
