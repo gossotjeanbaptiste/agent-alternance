@@ -269,13 +269,14 @@ def test_extension_hote_etranger_refuse(appli):
 
 
 def test_manifest_minimal_et_identifiant():
-    """Aucune permission sur les cookies, onglets ou autres sites ; l'identifiant vient bien de la clé du manifest."""
+    """Aucune permission sur les cookies, onglets ou autres sites (seulement l'onglet en cours, au clic sur l'icône) ;
+    l'identifiant vient bien de la clé du manifest."""
     import base64
     import hashlib
     import json
     import extension_lba
     m = json.loads((extension_lba.SOURCE / "manifest.json").read_text(encoding="utf-8"))
-    assert m["permissions"] == [] and m["host_permissions"] == ["http://127.0.0.1/*"]
+    assert m["permissions"] == ["activeTab", "scripting"] and m["host_permissions"] == ["http://127.0.0.1/*"]
     assert [c["matches"] for c in m["content_scripts"]] == [["https://labonnealternance.apprentissage.beta.gouv.fr/*"]]
     ident = "".join(chr(ord("a") + int(c, 16)) for c in hashlib.sha256(base64.b64decode(m["key"])).hexdigest()[:32])
     assert ident == extension_lba.ID_EXTENSION
@@ -646,3 +647,39 @@ def test_fiche_reglage_coupe(appli, fiche):
 
 def test_pas_une_fiche(appli, fiche):
     assert demander(appli, "https://labonnealternance.apprentissage.beta.gouv.fr/recherche").status_code == 404
+
+
+# --- formulaire du site d'une entreprise (icône de l'extension cliquée) ------------------------------------
+def demander_site(appli, url, origine="extension"):
+    import extension_lba
+    entetes = {"Host": "127.0.0.1:8765", "Origin": extension_lba.ORIGINE if origine == "extension" else origine}
+    return appli.test_client().post("/api/extension_site", json={"url": url}, headers=entetes)
+
+
+def test_site_connu_lettre_signee(appli, fiche):
+    import reponses
+    reponses.enregistrer("https://www.pixelo.example/contact", {"lettre": "Lettre pour Pixelo"})
+    r = demander_site(appli, "https://pixelo.example/nous-rejoindre?ref=1")      # autre page du même site, sans www
+    assert r.status_code == 200 and r.headers["Cache-Control"] == "no-store"
+    d = r.get_json()["donnees"]
+    assert d["connue"] and d["applicant_message"].startswith("Lettre pour Pixelo") and "Camille Test" in d["applicant_message"]
+    assert d["applicant_first_name"] == "Camille" and d["cv"]["nom"] == "CV.pdf"
+
+
+def test_site_inconnu_ou_ambigu_identite_seulement(appli, fiche):
+    import reponses
+    reponses.enregistrer("https://groupe.example/a", {"lettre": "Lettre A"})
+    reponses.enregistrer("https://groupe.example/b", {"lettre": "Lettre B"})
+    for url in ("https://groupe.example/contact", "https://brio.example/"):
+        d = demander_site(appli, url).get_json()["donnees"]
+        assert not d["connue"] and d["applicant_message"] == "" and d["applicant_last_name"] == "Test"
+
+
+@pytest.mark.parametrize("origine", ["https://pirate.example", "chrome-extension://autreextensionautreextension", None])
+def test_site_refuse_a_une_autre_origine(appli, fiche, origine):
+    assert demander_site(appli, "https://pixelo.example/", origine).status_code == 404
+
+
+@pytest.mark.parametrize("url", ["", "pas une adresse", "https://labonnealternance.apprentissage.beta.gouv.fr/emploi/x/y"])
+def test_site_adresse_refusee(appli, fiche, url):
+    assert demander_site(appli, url).status_code == 404

@@ -25,6 +25,7 @@ from .formulaire import formulaire  # noqa: E402,F401
 from .extension_installer import extension_installer  # noqa: E402,F401
 from .extension_presente import extension_presente  # noqa: E402,F401
 from .extension_fiche import extension_fiche  # noqa: E402,F401
+from .extension_site import extension_site  # noqa: E402,F401
 from .extension import extension  # noqa: E402,F401
 from .ecartee import ecartee  # noqa: E402,F401
 from .signature import signature  # noqa: E402,F401

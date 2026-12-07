@@ -9,6 +9,7 @@ Les mentions « tour » ne concernent que la version avec la tour (branche `main
 
 ## 1.8 — un modèle par machine
 
+- **1.8.1** (07/12/2026) — Extension Chrome : sur le site d'une entreprise, un clic sur l'icône LMAgent remplit les champs vides de son formulaire (identité, lettre si LMAgent en a une pour ce site, CV) ; rien n'est envoyé. Après la mise à jour : ↻ sous l'extension dans la page des extensions de Chrome, puis épingle son icône.
 - **1.8.0** (06/12/2026) — Paramètres → Modèle et tour : champ « Modèle sur ce PC (quand la tour n'est pas là) »
   (tour) : un modèle plus léger sur ce PC que sur la tour, sans écrire de JSON dans « Avancé ».
 

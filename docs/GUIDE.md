@@ -105,10 +105,14 @@ lancement.
 
 ---
 
-## 6. L'extension Chrome (formulaires La Bonne Alternance)
+## 6. L'extension Chrome (formulaires de candidature)
 
 Elle remplit pour toi le formulaire « Candidature simplifiée » de La Bonne Alternance (identité, lettre, réponses
-aux questions, CV). Elle n'a accès ni à tes cookies ni à tes autres sites, et n'envoie jamais rien.
+aux questions, CV). Sur le site d'une entreprise, ouvre son formulaire de candidature ou de contact et clique
+l'icône LMAgent (épingle-la : 🧩 puis 📌) : nom, prénom, email, téléphone, message (ta lettre si LMAgent en a une
+pour ce site) et CV sont mis dans les champs vides. Elle n'agit sur un autre site que quand tu cliques son icône,
+n'a pas accès à tes cookies et n'envoie jamais rien. Un formulaire affiché dans un cadre venu d'un autre site
+(HubSpot, Typeform…) n'est pas atteint : copie la lettre depuis la page À postuler.
 
 1. Page **À postuler** → bloc « 🧩 Extension Chrome LMAgent » → **Ouvrir la page des extensions**
    (le chemin du dossier est copié tout seul).

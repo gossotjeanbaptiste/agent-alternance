@@ -7,7 +7,8 @@ Sécurité :
   l'extension efface aussitôt ;
 - le point d'entrée /api/extension/<jeton> n'accepte que l'origine de l'extension LMAgent (identifiant fixe,
   tiré de la clé de son manifest) : une page web ne peut pas lire ces données ;
-- l'extension n'a aucune permission sur les cookies, les onglets ou les autres sites (voir son manifest).
+- l'extension n'a aucune permission sur les cookies ni les autres sites (voir son manifest) ; sur le site d'une
+  entreprise, elle n'agit que si l'on clique son icône (activeTab : cet onglet seulement), via /api/extension_site.
 """
 import sys
 import threading
@@ -28,6 +29,7 @@ from ._purger import _purger  # noqa: E402,F401
 from .deposer import deposer  # noqa: E402,F401
 from .retirer import retirer  # noqa: E402,F401
 from .donnees_fiche import donnees_fiche  # noqa: E402,F401
+from .donnees_site import donnees_site  # noqa: E402,F401
 from .dossier_extension import dossier_extension  # noqa: E402,F401
 from ._fichier_presence import _fichier_presence  # noqa: E402,F401
 from .noter_presence import noter_presence  # noqa: E402,F401
