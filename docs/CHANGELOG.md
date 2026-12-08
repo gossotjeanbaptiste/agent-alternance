@@ -5,10 +5,11 @@ Les mentions « tour » ne concernent que la version avec la tour (branche `main
 
 ## À venir (pas encore publié)
 
-- Recherche des entreprises proches : nouveau réglage « Départements cherchés » (ex. tout le Grand Est) qui remplace la limite de distance ; les plus proches passent toujours en premier.
+(rien pour l'instant)
 
 ## 1.8 — un modèle par machine
 
+- **1.8.5** (08/12/2026) — Recherche des entreprises proches : réglage « Départements cherchés » (ex. toute une région) à la place de la limite de distance ; un avis « Non remis » dû au transfert automatique raté chez le destinataire ne fait plus passer la candidature en « Adresse invalide ».
 - **1.8.4** (08/12/2026) — Page À postuler beaucoup plus rapide avec Gmail (brouillons lus une seule fois, dès l'ouverture de LMAgent) ; quand une entreprise répond depuis une autre adresse (RH, recruteur), cette adresse est ajoutée à sa ligne du tableau (accusés de réception, « noreply » et filtres anti-spam comme Mailinblack ignorés).
 - **1.8.3** (07/12/2026) — « 🧾 Ouvrir le formulaire prérempli » d'un formulaire du site s'ouvre dans ton Chrome habituel et l'extension le remplit, comme pour La Bonne Alternance (elle a désormais accès aux sites, mais n'agit que sur une page ouverte par LMAgent ou au clic sur son icône). Après la mise à jour : ↻ sous l'extension dans Chrome.
 - **1.8.2** (07/12/2026) — Page À postuler : bouton « 🧾 Ouvrir le formulaire prérempli » aussi sur les candidatures « Formulaire du site » (fenêtre Chrome de LMAgent : identité, lettre, CV dans les champs vides) ; rien n'est envoyé.

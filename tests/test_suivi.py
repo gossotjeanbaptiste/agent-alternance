@@ -266,6 +266,14 @@ class TestReponses:
         l = ligne(tableau)
         assert l["Statut"] == "Adresse invalide" and "non-remise" in l["Notes"] and l["Relance prévue"] is None
 
+    def test_transfert_rate_chez_le_destinataire_pas_une_adresse_invalide(self, tableau, messagerie, faux_modele):
+        self.base(tableau)
+        ndr = recu("", sujet="Non remis : RE: Candidature", jours=1, classe="REPORT.IPM.Note.NDR",
+                   corps="Nous n'avons pas pu transférer votre courrier de jean@exemple-fr.onmicrosoft.com vers une "
+                         "autre adresse e-mail. 550 5.7.236 … To: jean@exemple.fr")
+        suivi.mettre_a_jour(tableau, messagerie(recus=[ndr]))
+        assert ligne(tableau)["Statut"] == MAIL and faux_modele.consignes == []
+
     @pytest.mark.parametrize("sujet", ["Undeliverable: x", "Delivery has failed", "Échec de la remise"])
     def test_non_remise_reconnue_au_sujet(self, tableau, messagerie, sujet):
         self.base(tableau)

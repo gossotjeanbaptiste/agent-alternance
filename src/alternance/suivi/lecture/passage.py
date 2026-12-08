@@ -13,7 +13,7 @@ class Passage:
         n = self._jours_depuis(self.jours)
         self.envois = ol.envois(n)
         moi = lecture.mes_adresses(ol)   # tes propres mails (relances…) ne sont pas des réponses
-        self.recus = [m for m in ol.recus(n) if (m["de"] or "").lower() not in moi]
+        self.recus = [m for m in ol.recus(n) if (m["de"] or "").lower() not in moi and not lecture.transfert_rate(m)]
         self._envois_complets = None if commun.DEPUIS else self.envois
         self.brouillons = ol.destinataires_brouillons()
         self.programmes = ol.programmes()
