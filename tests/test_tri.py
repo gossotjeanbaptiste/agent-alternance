@@ -264,6 +264,22 @@ def test_relire_en_fond_une_seule_fois(monkeypatch):
     assert lancees == [1] and lettres.CACHE["en_fond"] is False
 
 
+def test_relire_pas_deux_fois(monkeypatch):
+    """Lecture finie pendant l'attente du verrou (lecture lancée au démarrage de l'interface) : pas relue aussitôt."""
+    import postuler
+    import lettres
+    lues = []
+    monkeypatch.setattr(lettres, "_outlook_ferme", lambda: False)
+    monkeypatch.setattr(postuler, "lettres_des_brouillons", lambda **k: lues.append(1) or {"a": "lettre"})
+    monkeypatch.setattr(postuler, "signature", lambda: "")
+    monkeypatch.setattr(lettres, "CACHE", {"quand": 10 ** 12, "lettres": {}, "signature": "", "note": None})
+    lettres._relire()
+    assert lues == []
+    lettres.CACHE["quand"] = 0
+    lettres._relire()
+    assert lues == [1] and lettres.CACHE["lettres"] == {"a": "lettre"}
+
+
 # --- regroupement par ville / type (web/static/groupes.js) -------------------------------------------
 def test_ordre_des_groupes():
     node = shutil.which("node")

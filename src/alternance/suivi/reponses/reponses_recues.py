@@ -18,6 +18,7 @@ def reponses_recues(p, l):
         if typ != "automatique":
             s.set(l.row, "Statut", reponses.STATUT_DU_TYPE.get(typ, "Réponse à lire"))
             s.set(l.row, "Relance prévue", None)
+            reponses.noter_adresse(s, l, m["de"])
             repondu = True
         reponses.say(f"   📩 {l.ent} : réponse [{typ}] {resume}")
         p.bilan["accusé(s) de réception automatique(s)" if typ == "automatique" else "réponse(s) classée(s)"] += 1

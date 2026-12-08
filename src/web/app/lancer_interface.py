@@ -16,6 +16,8 @@ def lancer_interface():
     icone_tache.demarrer(url, emplacements.RESSOURCES / "web" / "static" / "logo.png")
     import routines
     routines.surveiller_file()      # file d'attente : la routine suivante démarre à la fin de la précédente
+    import lettres
+    lettres.relire_en_fond()        # lettres des brouillons lues tout de suite : la page À postuler s'ouvre sans attendre
     import os
     if not os.environ.pop("LMAGENT_SANS_NAVIGATEUR", None):   # relancée après une mise à jour par git : page déjà ouverte
         threading.Timer(1.2, lambda: webbrowser.open(url)).start()

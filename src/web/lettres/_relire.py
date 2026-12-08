@@ -4,8 +4,12 @@ import lettres
 
 def _relire():
     """Relit les lettres (brouillons de la messagerie, lettres enregistrées) et la signature dans lettres.CACHE.
-    Une seule lecture à la fois (page et relecture en arrière-plan) : l'autre attend puis repart du cache."""
+    Une seule lecture à la fois (page et relecture en arrière-plan) : l'autre attend puis repart du cache
+    (pas de seconde lecture si celle qu'elle attendait s'est finie entre-temps)."""
+    debut = time.time()
     with lettres.VERROU:
+        if lettres.CACHE["quand"] >= debut:
+            return
         import pythoncom
         import postuler
         ferme = lettres._outlook_ferme()

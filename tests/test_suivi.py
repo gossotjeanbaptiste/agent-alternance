@@ -156,6 +156,20 @@ class TestReponses:
         suivi.mettre_a_jour(tableau, messagerie(recus=[recu("rh@exemple.fr", jours=1)]))
         assert ligne(tableau)["Statut"] == "Refus"
 
+    def test_adresse_de_la_reponse_ajoutee(self, tableau, messagerie, faux_modele):
+        self.base(tableau)
+        faux_modele.reponses_json = [{"type": "disponibilites", "resume": "Créneau ?"}]
+        suivi.mettre_a_jour(tableau, messagerie(recus=[recu("rh@exemple.fr", jours=1)]))
+        assert ligne(tableau)["Email"] == "jean@exemple.fr; rh@exemple.fr"
+
+    @pytest.mark.parametrize("de, typ", [("rh@exemple.fr", "automatique"), ("noreply@exemple.fr", "refus"),
+                                         ("jean@exemple.fr", "refus")])
+    def test_adresse_pas_ajoutee(self, tableau, messagerie, faux_modele, de, typ):
+        self.base(tableau)
+        faux_modele.reponses_json = [{"type": typ, "resume": "R"}]
+        suivi.mettre_a_jour(tableau, messagerie(recus=[recu(de, jours=1)]))
+        assert ligne(tableau)["Email"] == "jean@exemple.fr"
+
     def test_domaine_de_l_ecole_ignore(self, tableau, messagerie, faux_modele):
         self.base(tableau, Email="prof@mon-ecole.fr")
         suivi.mettre_a_jour(tableau, messagerie(recus=[recu("secretariat@mon-ecole.fr", jours=1)]))
