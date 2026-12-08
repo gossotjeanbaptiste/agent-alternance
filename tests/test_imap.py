@@ -1,6 +1,8 @@
 """Messagerie Gmail / IMAP (src/alternance/imap/), avec un faux serveur IMAP en mémoire."""
 import email
+import email.policy
 import imaplib
+import re
 from datetime import datetime, timedelta
 from email.message import EmailMessage
 from email.utils import format_datetime
@@ -70,6 +72,31 @@ class TestTexte:
 
 
 # --- faux serveur IMAP -----------------------------------------------------------------------------
+def structure(brut):
+    """BODYSTRUCTURE d'un mail, comme le renvoie un serveur IMAP (assez pour les tests)."""
+    def bs(p):
+        if p.is_multipart():
+            return "(" + "".join(bs(s) for s in p.iter_parts()) + f' "{p.get_content_subtype().upper()}" NIL NIL NIL)'
+        jeu = p.get_content_charset()
+        params = f'("CHARSET" "{jeu}")' if jeu else "NIL"
+        enc = (p.get("Content-Transfer-Encoding") or "7BIT").upper()
+        disp = f'("ATTACHMENT" ("FILENAME" "{p.get_filename()}"))' if p.get_content_disposition() == "attachment" else "NIL"
+        lignes = " 1" if p.get_content_maintype() == "text" else ""
+        return (f'("{p.get_content_maintype().upper()}" "{p.get_content_subtype().upper()}" {params} NIL NIL "{enc}" '
+                f'{len(p.get_payload())}{lignes} NIL {disp} NIL)')
+    return bs(email.message_from_bytes(brut, policy=email.policy.default))
+
+
+def partie(brut, section):
+    """Contenu brut (encodé pour le transport) de la partie « 1 », « 1.2 »… d'un mail."""
+    p = email.message_from_bytes(brut, policy=email.policy.default)
+    for n in section.split("."):
+        if p.is_multipart():
+            p = list(p.iter_parts())[int(n) - 1]
+    return p.get_payload().encode()
+
+
+
 class FauxServeur:
     """Assez d'IMAP pour le module : LIST, SELECT, UID SEARCH/FETCH/MOVE/COPY/STORE, APPEND, EXPUNGE."""
     def __init__(self, dossiers, gmail=True, move=True):
@@ -79,6 +106,7 @@ class FauxServeur:
         self.coupures = 0
         self.capabilities = ("IMAP4REV1", "UIDPLUS") + (("X-GM-EXT-1",) if gmail else ())
         self.libelles, self.crees, self.appenduid = {}, [], True   # uid -> {libellés}
+        self.lectures = []                 # ce que chaque FETCH a demandé
 
     def create(self, nom):
         self.crees.append(nom)
@@ -114,9 +142,18 @@ class FauxServeur:
             return "OK", [" ".join(boite).encode()]
         if c == "FETCH":
             uids = list(boite) if args[0] == "1:*" else args[0].split(",")
+            self.lectures.append(args[1])
             rep = []
             for u in uids:
                 brut = boite[u]
+                if "BODYSTRUCTURE" in args[1]:
+                    rep.append(f"{u} (UID {u} BODYSTRUCTURE {structure(brut)})".encode())
+                    continue
+                section = re.search(r"BODY\.PEEK\[([\d.]+)\]", args[1])
+                if section:
+                    contenu = partie(brut, section.group(1))
+                    rep += [(f"{u} (UID {u} BODY[{section.group(1)}] {{{len(contenu)}}}".encode(), contenu), b")"]
+                    continue
                 if "HEADER.FIELDS" in args[1]:
                     brut = brut.split(b"\n\n")[0] + b"\n\n"
                 elif "<0." in args[1]:
@@ -181,6 +218,7 @@ def boite(monkeypatch, cfg):
         "[Gmail]/Corbeille": {},
     })
     monkeypatch.setattr(imap.imaplib, "IMAP4_SSL", lambda *a, **k: serveur)
+    monkeypatch.setattr(imap.lecture, "TEXTES", {})     # textes des brouillons déjà lus : rien d'un autre test
     b = imap.Imap()
     b.serveur = serveur
     return b
@@ -259,6 +297,62 @@ class TestImap:
         t = sorted(boite.textes_brouillons())
         assert t[0][0] == "Brouillon" and t[0][1].strip() == "Texte du brouillon" and t[0][2] == ["patron@boite.fr"]
         assert t[1][0] == "Réponse" and t[1][2] == ["autre@boite.fr"]     # sujet décodé, espaces retirés
+
+    def test_textes_brouillons_sans_les_pieces_jointes(self, boite):
+        # seule la partie texte est lue (la pièce jointe, 1,4 Mo par brouillon, rendait la page très lente)
+        pdf = b"%PDF-" + b"x" * 50000
+        boite.serveur.dossiers["[Gmail]/Brouillons"] = {
+            "3": brut(To="rh@pixelo.fr", Subject="Candidature", texte="Madame, Monsieur, é", piece=pdf)}
+        assert boite.textes_brouillons() == [("Candidature", "Madame, Monsieur, é\n", ["rh@pixelo.fr"])]
+        assert any("BODY.PEEK[1]" in l for l in boite.serveur.lectures)
+        assert not any("BODY.PEEK[]" in l or "BODY.PEEK[2]" in l for l in boite.serveur.lectures)
+
+    def test_textes_brouillons_deja_lus_pas_relus(self, boite):
+        premiers = boite.textes_brouillons()
+        boite.serveur.lectures.clear()
+        boite.serveur.dossiers["[Gmail]/Brouillons"]["9"] = brut(To="neuf@boite.fr", Subject="Neuf", texte="Nouveau")
+        t = boite.textes_brouillons()
+        assert sorted(t) == sorted(premiers + [("Neuf", "Nouveau\n", ["neuf@boite.fr"])])
+        assert [l for l in boite.serveur.lectures if "BODYSTRUCTURE" in l or "BODY.PEEK[1]" in l] == \
+            ["(UID BODYSTRUCTURE)", "(UID BODY.PEEK[1])"]                 # une seule fois, pour le nouveau
+        del boite.serveur.dossiers["[Gmail]/Brouillons"]["9"]              # envoyé : oublié
+        boite.textes_brouillons()
+        assert not any(c[1] == "9" for c in imap.lecture.TEXTES)
+
+    def test_textes_brouillons_structure_illisible(self, boite, monkeypatch):
+        # structure non comprise : le début du mail est lu comme avant
+        monkeypatch.setattr(imap.lecture, "_structure", lambda texte: None)
+        t = sorted(boite.textes_brouillons())
+        assert t[0][1].strip() == "Texte du brouillon"
+        assert any("BODY.PEEK[]<0." in l for l in boite.serveur.lectures)
+
+
+class TestStructure:
+    def test_structure_imbriquee(self):
+        s = imap.lecture._structure('(("TEXT" "PLAIN" ("CHARSET" "utf-8") NIL NIL "QUOTED-PRINTABLE" 17 1 NIL NIL NIL)'
+                                    '("APPLICATION" "PDF" NIL NIL NIL "BASE64" 9 NIL ("ATTACHMENT" ("FILENAME" "cv \\"1\\".pdf")) NIL)'
+                                    ' "MIXED" ("BOUNDARY" "=x=") NIL NIL)) reste')
+        assert s[0][:3] == ["TEXT", "PLAIN", ["CHARSET", "utf-8"]] and s[0][3] is None
+        assert s[1][8] == ["ATTACHMENT", ["FILENAME", 'cv "1".pdf']] and s[2] == "MIXED"
+        assert imap.lecture._structure("pas de parenthèse") is None
+
+    def test_parties_texte(self):
+        lire = lambda t: imap.lecture._parties_texte(imap.lecture._structure(t))
+        mail = ('((("TEXT" "PLAIN" ("CHARSET" "utf-8") NIL NIL "QUOTED-PRINTABLE" 1 1 NIL NIL NIL)'
+                '("TEXT" "HTML" ("CHARSET" "utf-8") NIL NIL "BASE64" 1 1 NIL NIL NIL) "ALTERNATIVE" ("BOUNDARY" "a") NIL NIL)'
+                '("TEXT" "PLAIN" NIL NIL NIL "7BIT" 1 1 NIL ("ATTACHMENT" ("FILENAME" "notes.txt")) NIL)'
+                ' "MIXED" ("BOUNDARY" "b") NIL NIL)')
+        assert lire(mail) == [("1.1", "plain", "QUOTED-PRINTABLE", "utf-8"), ("1.2", "html", "BASE64", "utf-8")]
+        assert lire('("TEXT" "HTML" ("CHARSET" "iso-8859-1") NIL NIL "8BIT" 5 1 NIL NIL NIL)') == \
+            [("1", "html", "8BIT", "iso-8859-1")]
+        assert lire('("APPLICATION" "PDF" NIL NIL NIL "BASE64" 9 NIL NIL NIL)') == []
+
+    def test_reponse_avec_litteral(self):
+        rep = [(b'1 (UID 4 BODYSTRUCTURE (("TEXT" "PLAIN" NIL NIL NIL "7BIT" 1 1 NIL NIL NIL)("APPLICATION" "PDF" NIL NIL '
+                b'NIL "BASE64" 9 NIL ("ATTACHMENT" ("FILENAME" {6}', 'cv é"'.encode()), b')) NIL) "MIXED" NIL NIL NIL))']
+        texte = imap.lecture._reponse_en_texte(rep)
+        s = imap.lecture._structure(texte.split("BODYSTRUCTURE ", 1)[1])
+        assert s[1][8][1][1] == 'cv é"' and s[2] == "MIXED"
 
     def test_supprimer_brouillons_vers_la_corbeille(self, boite):
         assert boite.supprimer_brouillons("Patron@Boite.fr") == 1

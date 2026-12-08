@@ -58,15 +58,57 @@ class Lecture:
 
     def textes_brouillons(self):
         """[(sujet, texte, [destinataires])] des brouillons (pour la page « À postuler »)."""
-        # Une seule requête pour tous les brouillons (un aller-retour par mail coûtait ~0,8 s chacun),
-        # et seulement le début de chaque mail : le texte, sans les pièces jointes.
-        d = self.dossiers["brouillons"]
-        self._choisir(d)
-        _, rep = self.cx.uid("fetch", "1:*", "(UID BODY.PEEK[]<0.200000>)")
-        res = []
-        for bloc in rep or []:
-            if not isinstance(bloc, tuple):
-                continue
-            msg = email.message_from_bytes(bloc[1], policy=email.policy.default)
-            res.append((lecture._decoder(msg.get("Subject")).strip(), lecture._texte(msg), lecture._adresses(msg.get("To"), msg.get("Cc"))))
+        return self._avec_reprise(self._textes_brouillons)
+
+    def _textes_brouillons(self):
+        # En-têtes de tous les brouillons, puis le texte des seuls brouillons pas encore lus (lecture.TEXTES : un
+        # brouillon IMAP ne change pas sous le même numéro, le modifier en crée un nouveau). Gmail met ~40 ms par
+        # brouillon à rendre son texte : ~10 s pour 230 brouillons, ~1 s quand ils sont déjà connus.
+        entetes = self._entetes_sans_reprise(self.dossiers["brouillons"], "ALL", ["SUBJECT", "TO", "CC"])
+        cles = {u: (self.adresse, u, h.get("Subject") or "", h.get("To") or "", h.get("Cc") or "") for u, h in entetes}
+        connus = lecture.TEXTES
+        a_lire = [u for u, _ in entetes if cles[u] not in connus]
+        for u, texte in (self._textes_de(a_lire) if a_lire else {}).items():
+            connus[cles[u]] = texte
+        for cle in [c for c in connus if c[0] == self.adresse and c not in cles.values()]:
+            del connus[cle]   # brouillons envoyés ou supprimés
+        return [(lecture._decoder(h.get("Subject")).strip(), connus.get(cles[u], ""), lecture._adresses(h.get("To"), h.get("Cc")))
+                for u, h in entetes]
+
+    def _textes_de(self, uids):
+        """{uid: texte} des brouillons donnés : structure, puis seulement leur partie texte, par lots (un
+        aller-retour par mail coûtait ~0,8 s chacun ; le début de chaque mail, 200 Ko, ramenait surtout les
+        pièces jointes — CV, calendrier — : ~45 s pour 230 brouillons)."""
+        parties, textes = self._parties_brouillons(uids), {}
+        for section in {p[0] for p in parties.values()}:
+            uids = [u for u, p in parties.items() if p[0] == section]
+            for u, contenu in self._lire_par_lots(uids, f"BODY.PEEK[{section}]").items():
+                _, sous_type, encodage, jeu = parties[u]
+                tete = f"Content-Type: text/{sous_type}; charset={jeu}\r\nContent-Transfer-Encoding: {encodage}\r\n\r\n"
+                textes[u] = lecture._texte(email.message_from_bytes(tete.encode() + contenu, policy=email.policy.default))
+        reste = [u for u in uids if u not in textes]   # structure illisible : début du mail, comme avant
+        for u, brut in self._lire_par_lots(reste, "BODY.PEEK[]<0.200000>").items():
+            textes[u] = lecture._texte(email.message_from_bytes(brut, policy=email.policy.default))
+        return textes
+
+    def _parties_brouillons(self, uids):
+        """{uid: (section, sous-type, encodage, jeu de caractères)} de la partie texte des brouillons donnés
+        (text/plain d'abord, sinon text/html), d'après leur structure (BODYSTRUCTURE, quelques octets par mail)."""
+        rep = []
+        for i in range(0, len(uids), 200):
+            rep += self.cx.uid("fetch", ",".join(uids[i:i + 200]), "(UID BODYSTRUCTURE)")[1] or []
+        texte, res = lecture._reponse_en_texte(rep), {}
+        for m in re.finditer(r"UID (\d+) BODYSTRUCTURE ", texte):
+            parties = lecture._parties_texte(lecture._structure(texte[m.end():]))
+            choix = next((p for p in parties if p[1] == "plain"), None) or next((p for p in parties if p[1] == "html"), None)
+            if choix:
+                res[m.group(1)] = choix
+        return res
+
+    def _lire_par_lots(self, uids, partie):
+        """{uid: contenu} de la partie demandée (« BODY.PEEK[1.1] »…) des mails donnés, 200 par requête."""
+        res = {}
+        for i in range(0, len(uids), 200):
+            _, rep = self.cx.uid("fetch", ",".join(uids[i:i + 200]), f"(UID {partie})")
+            res.update(lecture._par_uid(rep))
         return res
