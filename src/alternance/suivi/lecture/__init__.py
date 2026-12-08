@@ -25,6 +25,10 @@ from suivi.relance import preparer_relance  # noqa: F401  (lu par les fonctions 
 STATUTS_ACTIFS = {"Brouillon", MAIL, "Relance en brouillon", "Relance programmée", "Relancé", TRANSMISE}
 NON_REMIS = (r"non remis|undeliverable|delivery has failed|échec de la remise|"
              r"n'a pas pu être remis|could not be delivered")
+# avis d'un transfert automatique raté CHEZ le destinataire (sa boîte a reçu le mail, puis sa règle de transfert a
+# échoué, ex. limite d'envoi de leur Microsoft 365) : l'adresse marche, ce n'est ni une non-remise ni une réponse
+TRANSFERT_RATE = (r"5\.7\.236|pas pu transf[ée]rer votre courrier|couldn.t forward your message|"
+                  r"unable to forward|exceeded its daily limit for sending")
 
 # une fonction par fichier ; ré-exportées ici : appeler et remplacer (tests) par suivi.lecture.nom
 from .mes_adresses import mes_adresses  # noqa: E402,F401
@@ -32,6 +36,7 @@ from .passage import Passage  # noqa: E402,F401
 from .ligne import Ligne  # noqa: E402,F401
 from ._relance_due import _relance_due  # noqa: E402,F401
 from ._passer_en_revue import _passer_en_revue  # noqa: E402,F401
+from .transfert_rate import transfert_rate  # noqa: E402,F401
 from .mettre_a_jour import mettre_a_jour  # noqa: E402,F401
 from .etiqueter import etiqueter  # noqa: E402,F401
 from .readresser_brouillons import readresser_brouillons  # noqa: E402,F401
