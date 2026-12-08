@@ -2,14 +2,15 @@
 (recherche-entreprises.api.gouv.fr, gratuit, sans clé). Toutes les entreprises actives des activités choisies
 (réglage « annuaire.naf »), avec au moins « annuaire.effectif_min » salariés, dont un établissement est à moins de
 « annuaire.rayon_km » d'un point de départ (« annuaire.points »). Les départements à interroger sont trouvés tout
-seuls autour des points de départ (geo.api.gouv.fr). Les plus proches passent en premier."""
+seuls autour des points de départ (geo.api.gouv.fr), sauf si « annuaire.departements » les donne : alors tous ces
+départements, sans limite de distance. Les plus proches passent en premier."""
 import reglages  # noqa: F401  (lu par les fonctions du paquet)
 import sources  # noqa: F401  (distance entre deux points)
 from commun import say  # noqa: F401
 
 URL_RECHERCHE = "https://recherche-entreprises.api.gouv.fr/search"
 URL_COMMUNES = "https://geo.api.gouv.fr/communes"
-PAGES_MAX = 80       # 25 entreprises par page
+PAGES_MAX = 200      # 25 entreprises par page (Grand Est entier : ~75 pages)
 PAUSE_S = 0.2        # l'API accepte 7 requêtes par seconde
 # tranches d'effectif salarié de l'Insee : code -> nombre minimal de salariés de la tranche
 TRANCHES = {"01": 1, "02": 3, "03": 6, "11": 10, "12": 20, "21": 50, "22": 100, "31": 200, "32": 250, "41": 500,
