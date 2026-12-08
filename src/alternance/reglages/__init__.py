@@ -138,7 +138,11 @@ REGLAGES = [
     _r(P, A, "annuaire.points", "Points de départ (là où tu prends la voiture)", "json", [],
        "Liste de {\"nom\", \"lat\", \"lon\"}. Vide : la ville de référence de La Bonne Alternance."),
     _r(P, A, "annuaire.rayon_km", "Distance maximale (km à vol d'oiseau)", "entier", 60,
-       "Environ 60 km pour 1 h de route, autour de chaque point de départ."),
+       "Environ 60 km pour 1 h de route, autour de chaque point de départ. Ignorée si des départements sont choisis."),
+    _r(P, A, "annuaire.departements", "Départements cherchés (sans limite de distance)", "liste", [],
+       "Codes des départements (54, 57, 67…). Rempli : toutes les entreprises de ces départements, quelle que soit "
+       "la distance, les plus proches des points de départ d'abord. Grand Est : 08, 10, 51, 52, 54, 55, 57, 67, 68, 88. "
+       "Vide : autour des points de départ, dans la limite de la distance maximale."),
     _r(P, A, "annuaire.effectif_min", "Salariés au minimum", "entier", 1,
        "0 : aussi les indépendants sans salarié (qui prennent rarement un alternant)."),
     _r(P, A, "annuaire.naf", "Activités cherchées (codes NAF complets)", "liste", NAF_ANNUAIRE,

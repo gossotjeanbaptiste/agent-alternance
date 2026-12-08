@@ -5,7 +5,7 @@ Les mentions « tour » ne concernent que la version avec la tour (branche `main
 
 ## À venir (pas encore publié)
 
-(rien pour l'instant)
+- Recherche des entreprises proches : nouveau réglage « Départements cherchés » (ex. tout le Grand Est) qui remplace la limite de distance ; les plus proches passent toujours en premier.
 
 ## 1.8 — un modèle par machine
 

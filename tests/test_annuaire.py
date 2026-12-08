@@ -111,3 +111,21 @@ class TestDepuisAnnuaire:
         assert vus["tr"] == annuaire.tranches(1) and "62.01Z" in vus["naf"]
         sortie = capsys.readouterr().out
         assert "coupure" in sortie and "2 établissement(s) à moins de 60 km (départements 69)" in sortie
+
+    def test_departements_choisis_sans_limite(self, reglages_annuaire, monkeypatch, capsys):
+        reglages_annuaire["departements"] = ["69", " 38 ", ""]
+        monkeypatch.setattr(annuaire, "departements", lambda *a: pytest.fail("pas de recherche autour des points"))
+        vus = {}
+        def faux_resultats(depts, naf, tr):
+            vus["depts"] = depts
+            yield entreprise("Loin", etab("3", lat=GRENOBLE["lat"], lon=GRENOBLE["lon"]))
+            yield entreprise("Pres", etab("2"))
+        monkeypatch.setattr(annuaire, "resultats", faux_resultats)
+        assert [o["entreprise"] for o in annuaire.depuis_annuaire()] == ["Pres", "Loin"]   # plus de limite
+        assert vus["depts"] == ["38", "69"]
+        assert "2 établissement(s) dans les départements 38, 69" in capsys.readouterr().out
+
+    def test_proches_sans_limite_ni_point(self):
+        res = entreprise("Pixelo", etab("1", lat=GRENOBLE["lat"], lon=GRENOBLE["lon"]))
+        assert len(annuaire.proches(res, [LYON], None)) == 1
+        assert [(d, p) for _, d, p in annuaire.proches(res, [], None)] == [(0, "")]
