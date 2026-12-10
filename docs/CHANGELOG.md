@@ -5,6 +5,7 @@ Les mentions « tour » ne concernent que la version avec la tour (branche `main
 
 ## À venir (pas encore publié)
 
+- (tour) En quittant LMAgent, la question n'est posée que si la tour est allumée, avec trois choix : la mettre en veille, l'éteindre ou la laisser allumée (une mise à jour de Windows qui attend sur la tour est signalée) ; page Tour : bouton « ⏻ Éteindre la tour » (annulable pendant une minute) et voyant « Session Windows ouverte » ; sans session ouverte sur la tour, LMAgent le dit tout de suite au lieu d'attendre l'échec du lancement de LM Studio.
 ## 1.9 — une interface plus vivante
 
 - **1.9.0** (10/12/2026) — Interface plus vivante : fond lumineux (désactivable dans Paramètres), cartes en verre, pages qui entrent en cascade, onglet actif et catégories de Paramètres qui glissent, graphiques et disques du Rapport qui se dessinent, boutons et imports qui montrent qu'ils travaillent ;

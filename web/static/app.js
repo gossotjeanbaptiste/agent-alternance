@@ -23,8 +23,10 @@ async function changerStatut(ligne, entreprise, statut, postule, brouillon_a) {
 }
 
 // Fenêtres de l'appli (jamais confirm(), alert(), prompt() ni les notifications du navigateur).
-// fenetre(question, detail, {oui, non, champ}) : promesse ; true pour le bouton principal, false pour l'autre, Échap
-// ou un clic à côté ; avec champ (valeur de départ) : le texte saisi, ou null. non: null = un seul bouton.
+// fenetre(question, detail, {oui, non, champ, autre, avertissement}) : promesse ; true pour le bouton principal, false
+// pour l'autre, Échap ou un clic à côté ; avec champ (valeur de départ) : le texte saisi, ou null. non: null = un seul
+// bouton ; autre : troisième bouton (entre les deux), qui répond "autre" ; avertissement : promesse d'un texte ajouté
+// à la fenêtre déjà ouverte s'il arrive (vide : rien), pour ne pas la retarder.
 function fenetre(question, detail, o = {}) {
   return new Promise(repondre => {
     const d = document.createElement("dialog");
@@ -54,6 +56,12 @@ function fenetre(question, detail, o = {}) {
     actions.appendChild(oui);
     let reponse = false;
     oui.addEventListener("click", () => { reponse = true; d.close(); });
+    if (o.autre) {
+      const autre = document.createElement("button");
+      autre.textContent = o.autre;
+      autre.addEventListener("click", () => { reponse = "autre"; d.close(); });
+      actions.appendChild(autre);
+    }
     if (o.non !== null) {
       const non = document.createElement("button");
       non.textContent = o.non || "Non";
@@ -61,6 +69,13 @@ function fenetre(question, detail, o = {}) {
       actions.appendChild(non);
     }
     d.appendChild(actions);
+    if (o.avertissement) o.avertissement.then(t => {
+      if (!t || !d.open) return;
+      const p = document.createElement("p");
+      p.className = "doux";
+      p.textContent = "⚠️ " + t;
+      d.insertBefore(p, actions);
+    }, () => {});
     d.addEventListener("click", e => { if (e.target === d) d.close(); });     // clic à côté de la fenêtre
     // réponse tout de suite ; la fenêtre est retirée après sa sortie animée (style.css). Ses clics ne comptent plus pour
     // boutonDeLAction (fenêtre fermée) : c'est le bouton de la carte, cliqué avant la question, qui travaille.
@@ -79,13 +94,22 @@ async function quitter() {
   try { enCours = (await (await fetch("/api/routine")).json()).en_cours; } catch (e) {}
   if (!await demanderOuiNon("Arrêter l'interface ?", enCours
       ? "Une routine est en cours : elle continuera jusqu'au bout, mais tu ne verras plus son avancement ici." : "")) return;
-  let veille = false;           // la tour n'est mise en veille que si on répond oui (réglage coupé : pas de question)
+  // question seulement si la tour est allumée (vérifié en ~1,4 s au plus ; réglage coupé : pas de question) ; une mise
+  // à jour de Windows en attente sur la tour est ajoutée à la fenêtre déjà ouverte dès qu'elle est connue
+  let choix = "";
   if (!enCours) {
-    try { if ((await (await fetch("/api/veille_tour")).json()).proposer)
-      veille = await demanderOuiNon("Mettre aussi la tour en veille ?", "LM Studio y est fermé s'il a été ouvert " +
-                                    "par LMAgent ; rien n'est fait si quelqu'un se sert de sa carte graphique."); } catch (e) {}
+    try {
+      const v = await (await fetch("/api/veille_tour")).json();
+      if (v.proposer) {
+        const maj = fetch("/api/veille_tour/maj").then(r => r.json()).then(d => d.maj ? v.maj : "");
+        const r = await fenetre("La tour est allumée : que faire ?", v.aide + " LM Studio y est fermé avant ; rien " +
+          "n'est fait si quelqu'un se sert de sa carte graphique.",
+          { oui: "😴 Mettre en veille", autre: "⏻ Éteindre", non: "Laisser allumée", avertissement: maj });
+        choix = r === true ? "veille" : r === "autre" ? "eteindre" : "";
+      }
+    } catch (e) {}
   }
-  try { await poster("/api/quitter", { veille }); } catch (e) {}
+  try { await poster("/api/quitter", { choix }); } catch (e) {}
   // Page de fermeture construite une seule fois (sans cascade : rien ne se rejoue) ; ensuite seuls le titre, le texte
   // et les lignes du journal changent. Réécrire toute la page à chaque relevé rejouait l'entrée en cascade en boucle.
   document.body.innerHTML = '<main><div class="carte" style="margin-top:40px; text-align:center; animation:none">' +

@@ -54,8 +54,8 @@ def test_menu_ouvrir_et_quitter(faux_pystray, monkeypatch):
     monkeypatch.setattr(icone_tache.os, "_exit", fermes.append)
     import veille_tour
     veilles = []
-    monkeypatch.setattr(veille_tour, "en_quittant", lambda: veilles.append(1))
-    monkeypatch.setattr(veille_tour, "demander", lambda: True)         # « Oui » dans la fenêtre Windows
+    monkeypatch.setattr(veille_tour, "en_quittant", lambda choix: veilles.append(choix))
+    monkeypatch.setattr(veille_tour, "demander", lambda: "veille")     # « Oui » dans la fenêtre Windows
     monkeypatch.setattr(veille_tour, "ARRET", {"lignes": [], "fini": False})
     monkeypatch.setattr("time.sleep", lambda s: None)
     icone = icone_tache.demarrer("http://127.0.0.1:8765", LOGO)
@@ -67,7 +67,7 @@ def test_menu_ouvrir_et_quitter(faux_pystray, monkeypatch):
     assert ouverts == ["http://127.0.0.1:8765"]
     quitter.action()
     assert fermes == [0] and faux_pystray["stop"] == 1 and icone_tache.ICONE["objet"] is None
-    assert veilles == [1]                                       # « Quitter LMAgent », réponse oui : tour en veille
+    assert veilles == ["veille"]                                # « Quitter LMAgent », réponse oui : tour en veille
     assert faux_pystray["ordre"] == ["cachée", "arrêtée"]      # retirée AVANT la fermeture du processus
     assert icone.visible is False
 
@@ -92,6 +92,10 @@ def test_quitter_depuis_l_interface_retire_l_icone(client, faux_pystray, monkeyp
     monkeypatch.setattr("api.threading.Timer", lambda d, f, kwargs=None: types.SimpleNamespace(
         start=lambda: lances.append((f, kwargs))))
     assert client.post("/api/quitter", json={}).get_json()["ok"]
-    assert client.post("/api/quitter", json={"veille": True}).get_json()["ok"]
-    assert lances == [(icone_tache.quitter, {"par_l_utilisateur": True, "veille": False}),   # bouton ⏻, non
-                      (icone_tache.quitter, {"par_l_utilisateur": True, "veille": True})]    # oui : tour en veille
+    assert client.post("/api/quitter", json={"choix": "veille"}).get_json()["ok"]
+    assert client.post("/api/quitter", json={"choix": "eteindre"}).get_json()["ok"]
+    assert client.post("/api/quitter", json={"choix": "formater"}).get_json()["ok"]        # inconnu : rien
+    assert lances == [(icone_tache.quitter, {"par_l_utilisateur": True, "choix": ""}),         # laissée allumée
+                      (icone_tache.quitter, {"par_l_utilisateur": True, "choix": "veille"}),
+                      (icone_tache.quitter, {"par_l_utilisateur": True, "choix": "eteindre"}),
+                      (icone_tache.quitter, {"par_l_utilisateur": True, "choix": ""})]

@@ -26,7 +26,8 @@ def lancer_interface():
     except KeyboardInterrupt:            # Ctrl+C dans le terminal : quitté par l'utilisateur
         icone_tache.arreter()
         import veille_tour
-        if veille_tour.demander():
-            veille_tour.en_quittant()
+        choix = veille_tour.demander()
+        if choix:
+            veille_tour.en_quittant(choix)
     finally:
         icone_tache.arreter()
