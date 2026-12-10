@@ -104,8 +104,14 @@ button.discret:hover { color: var(--erreur); border-color: var(--erreur); }
 #av-corps { margin-top: 12px; }
 .jauge-ligne { display: grid; grid-template-columns: minmax(120px, 34%) 1fr 5em; gap: 12px; align-items: center; margin: 8px 0; }
 .jauge-nom { font-weight: 500; }
-.jauge { height: 10px; background: var(--code); border-radius: 5px; overflow: hidden; }
-.jauge > span { display: block; height: 100%; background: var(--accent); border-radius: 5px; transition: width .4s; }
+.jauge { height: 10px; background: var(--code); border-radius: 5px; overflow: hidden; position: relative; }
+.jauge > span { display: block; width: 100%; height: 100%; background: var(--accent); transform: scaleX(0); transform-origin: left;
+  transition: transform .5s var(--ease-out); }
+/* routine en cours : un reflet balaie les jauges (la barre bouge même quand le compte n'avance pas) */
+.avancement.actif .jauge::after { content: ""; position: absolute; inset: 0; pointer-events: none; transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--carte) 45%, transparent), transparent);
+  animation: balaie 1.8s ease-in-out infinite; }
+@keyframes balaie { 70%, to { transform: translateX(100%); } }
 .jauge-ligne b { text-align: right; font-variant-numeric: tabular-nums; }
 #av-detail { margin: 4px 0 0; font-size: 15px; color: var(--texte); }
 #av-duree { font-variant-numeric: tabular-nums; }
@@ -143,7 +149,14 @@ button.discret:hover { color: var(--erreur); border-color: var(--erreur); }
 .groupe-param .champ select { display: block; min-width: 160px; }
 textarea.zone.auto { overflow: hidden; resize: vertical; min-height: 2.6em; }
 .aide-champ { font-size: 12px; margin-top: 2px; }
-@media (max-width: 900px) { .parametres { grid-template-columns: 1fr; } .menu-param { position: static; } }
+@media (max-width: 900px) { .parametres { grid-template-columns: 1fr; } .menu-param { position: relative; } }   /* relative : repère de l'encadré */
+/* encadré de la catégorie active (parametres.js, placerEncadre) : sous le texte des liens, glisse d'une catégorie à
+   l'autre ; le lien actif n'a plus de fond à lui */
+.menu-param a { position: relative; z-index: 1; }
+.encadre-param { position: absolute; z-index: 0; border-radius: 8px; background: var(--accent-fond); transform-origin: top;
+  opacity: 0; pointer-events: none; transition: opacity .2s ease; }
+.encadre-param.montre { opacity: 1; }
+.menu-param.avec-encadre a.actif { background: none; }
 /* Rapport : graphiques en disque (une teinte par part, « Autres » en gris), légende chiffrée à côté */
 .disque { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
 .disque svg { width: 150px; height: 150px; flex: none; transform: none; }
@@ -151,8 +164,14 @@ textarea.zone.auto { overflow: hidden; resize: vertical; min-height: 2.6em; }
 .fond-disque { stroke: var(--code); }
 .trait-1 { stroke: var(--serie-1); } .trait-2 { stroke: var(--serie-2); } .trait-3 { stroke: var(--serie-3); }
 .trait-4 { stroke: var(--serie-4); } .trait-5 { stroke: var(--serie-5); } .trait-6 { stroke: var(--doux); }
-.disque circle[class^=trait]:hover { stroke-width: 7.5; }
-.total-disque { font-size: 7px; font-weight: 600; fill: var(--texte); }
+.disque circle[data-k] { transition: opacity .15s ease, stroke-width .15s ease; }
+.legende-disque li { transition: background-color .15s ease; }
+/* survol d'une part ou de sa ligne de légende (effets.js : .survol sur le disque, .actif sur les deux) : les autres
+   parts s'effacent un peu, la ligne est surlignée */
+.disque circle[data-k].actif { stroke-width: 7.5; }
+.disque.survol circle[data-k]:not(.actif) { opacity: .35; }
+.legende-disque li.actif { background: var(--accent-fond); }
+.total-disque { font-size: 7px; font-weight: 600; fill: var(--texte); font-variant-numeric: tabular-nums; pointer-events: none; }
 .legende-disque { list-style: none; margin: 0; padding: 0; flex: 1; min-width: 170px; font-size: 14px; }
 .legende-disque li { display: grid; grid-template-columns: 12px 1fr auto 3.2em; gap: 8px; align-items: center; padding: 4px 0;
   border-bottom: 1px solid var(--bord); }
@@ -161,3 +180,63 @@ textarea.zone.auto { overflow: hidden; resize: vertical; min-height: 2.6em; }
 .trois.etire { align-items: stretch; }   /* cartes à la même hauteur : pas de vide sous les plus petites */
 .trois.etire > .carte { display: flex; flex-direction: column; }
 .trois.etire > .carte > .disque { flex: 1; align-content: center; }
+
+/* Tableau de bord : graphiques qui se dessinent à leur apparition (effets.js ajoute
+   .visible ; tant que html.effets n'a pas vu le graphique, son animation attend). transform / opacity seulement ;
+   fill « backwards » : rien ne reste appliqué après l'animation. Coupé par « mouvement réduit » (style.css). */
+@keyframes monte { from { transform: scaleY(0); } }
+@keyframes etire { from { transform: scaleX(0); } }
+.chiffre { font-variant-numeric: tabular-nums; }
+@media (hover: hover) and (pointer: fine) {
+  .indicateurs .carte { transition: transform .2s var(--ease-out); }
+  .indicateurs .carte:hover { transform: translateY(-2px); }
+}
+/* histogramme : chaque colonne monte depuis la ligne de base, l'une après l'autre ; valeurs en fondu ensuite */
+.hebdo .colonne { transform-origin: bottom; animation: monte .7s var(--ease-out) backwards; animation-delay: calc(150ms + var(--i, 0) * 35ms); }
+.hebdo .valeur { animation: apparait .3s ease-out backwards; animation-delay: 650ms; }
+/* barre empilée : les segments se remplissent de gauche à droite ; pistes par canal : idem, ligne après ligne */
+.empile > div { transform-origin: left; animation: etire .6s var(--ease-out) backwards; }
+.empile > div:nth-child(2) { animation-delay: 80ms; } .empile > div:nth-child(3) { animation-delay: 160ms; }
+.empile > div:nth-child(4) { animation-delay: 240ms; } .empile > div:nth-child(5) { animation-delay: 320ms; }
+.empile > div:nth-child(n+6) { animation-delay: 400ms; }
+.ligne-canal .piste span { transform-origin: left; animation: etire .7s var(--ease-out) backwards; animation-delay: 100ms; }
+.effets .hebdo:not(.visible) .colonne, .effets .hebdo:not(.visible) .valeur, .effets .empile:not(.visible) > div,
+.effets .ligne-canal:not(.visible) .piste span { animation-play-state: paused; }
+/* Rapport : le disque se trace d'un seul balayage qui ralentit à la fin du tour, les parts l'une après l'autre
+   (effets.js, tracerDisque : stroke-dashoffset animé par part), le total défile pendant ce temps, la légende entre
+   ligne après ligne. Seulement avec JS (html.effets) : sinon le disque est affiché complet. Avant son apparition, les
+   parts sont cachées (trait décalé de toute sa longueur, en px : 1px = 1 unité du viewBox ; + .5 : aucun filet). */
+@keyframes entree-legende { from { opacity: 0; transform: translateX(-6px); } }
+.effets .disque:not(.visible) circle[data-k] { stroke-dashoffset: calc((var(--l) + .5) * 1px); }
+/* --attente (effets.js) : moment où la carte est déjà bien visible (30 % de son entrée) */
+.effets .legende-disque li { animation: entree-legende .3s var(--ease-out) backwards; animation-delay: calc(var(--attente, 0ms) + var(--k) * 40ms); }
+.effets .disque:not(.visible) li { animation-play-state: paused; }
+@media print { .disque circle, .legende-disque li { animation: none !important; stroke-dashoffset: 0 !important; } }
+/* encart « Routine en cours » : point qui pulse et reflet qui passe lentement */
+.routine-en-cours { overflow: hidden; display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.routine-en-cours .pulsation { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); margin-right: 8px; position: relative; flex: none; }
+.routine-en-cours .pulsation::after { content: ""; position: absolute; inset: -4px; border-radius: 50%; background: var(--accent);
+  animation: pulsation 1.8s ease-out infinite; }
+@keyframes pulsation { from { opacity: .45; transform: scale(.6); } to { opacity: 0; transform: scale(1.8); } }
+.routine-en-cours::before { content: ""; position: absolute; inset: 0; pointer-events: none; transform: translateX(-100%);
+  background: linear-gradient(100deg, transparent 30%, color-mix(in srgb, var(--accent) 10%, transparent) 50%, transparent 70%);
+  animation: reflet 3.2s ease-in-out infinite; }
+@keyframes reflet { 60%, to { transform: translateX(100%); } }
+@media (max-width: 600px) {   /* téléphone : un nom de semaine sur quatre (plus la semaine en cours), sinon ils se chevauchent */
+  .semaine:not(:nth-child(4n+1)):not(.courante) .nom, .semaine:not(:nth-child(4n+1)):not(.courante) .annee { visibility: hidden; }
+  .semaine:nth-child(4n+1):not(.courante) .nom, .semaine:nth-child(4n+1):not(.courante) .annee { visibility: visible; }
+}
+
+/* Squelettes (contenu chargé après coup : cartes À postuler, avancement et journal des Routines, rapport rédigé) :
+   barres « .os » qui pulsent doucement (mouvement réduit : immobiles, par la règle générale de style.css) */
+.carte.squelette { display: flex; flex-direction: column; gap: 10px; min-height: 150px; }
+.os { display: block; height: 12px; width: 70%; border-radius: 6px; background: color-mix(in srgb, var(--doux) 24%, transparent);
+  animation: pulse-squelette 1.4s ease-in-out infinite alternate; }
+.os.titre { height: 18px; width: 45%; }
+.os.court { width: 35%; }
+.squelette .os.boutons { height: 30px; width: 85%; margin-top: auto; border-radius: 8px; }
+@keyframes pulse-squelette { from { opacity: .9; } to { opacity: .35; } }
+.squelette-texte .os + .os { margin-top: 10px; }
+.os.long { width: 92%; }
+.squelette-texte { padding: 4px 0 8px; }
+h2 > .os.titre { margin: 3px 0; width: 220px; max-width: 60vw; }   /* même hauteur que la ligne de texte qui la remplace */

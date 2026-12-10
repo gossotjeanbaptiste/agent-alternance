@@ -5,7 +5,10 @@ Les mentions « tour » ne concernent que la version avec la tour (branche `main
 
 ## À venir (pas encore publié)
 
-(rien pour l'instant)
+## 1.9 — une interface plus vivante
+
+- **1.9.0** (10/12/2026) — Interface plus vivante : fond lumineux (désactivable dans Paramètres), cartes en verre, pages qui entrent en cascade, onglet actif et catégories de Paramètres qui glissent, graphiques et disques du Rapport qui se dessinent, boutons et imports qui montrent qu'ils travaillent ;
+  page À postuler plus rapide (cartes « squelettes », brouillons de l'Outlook classique relus en ~0,2 s) ; la page « Arrêt en cours… » ne se relance plus en boucle.
 
 ## 1.8 — un modèle par machine
 

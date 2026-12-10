@@ -30,7 +30,8 @@ def creer_app():
                 pass
 
     serveur_flask.context_processor(lambda: {"jeton": securite.JETON, "avec_tour": tour_web.disponible(), "statuts": app.STATUTS, "statuts_tries": app.alphabetique(app.STATUTS),
-                                   "connecte": session.get("connecte"), "theme": theme.attribut()})
+                                   "connecte": session.get("connecte"), "theme": theme.attribut(),
+                                   "sans_lumieres": theme.sans_lumieres()})
     serveur_flask.register_blueprint(app.pages)
     serveur_flask.register_blueprint(app.api)
     serveur_flask.register_blueprint(app.api_rapport)

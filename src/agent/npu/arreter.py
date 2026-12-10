@@ -1,5 +1,6 @@
 import agent
 from agent import npu
+import processus
 
 
 def arreter():
@@ -10,8 +11,7 @@ def arreter():
     except (OSError, ValueError):
         return False
     f.unlink(missing_ok=True)
-    r = npu.subprocess.run(["tasklist", "/FI", f"PID eq {pid}", "/NH"], capture_output=True, text=True, errors="replace")
-    if "ovms.exe" not in r.stdout.lower():      # déjà arrêté (ou numéro repris par un autre programme)
+    if (processus.nom_du_pid(pid) or "").lower() != "ovms.exe":      # déjà arrêté (ou numéro repris par un autre programme)
         return False
     npu.subprocess.run(["taskkill", "/PID", str(pid), "/F"], capture_output=True)
     agent.log("🧹 OpenVINO arrêté (NPU libéré)")

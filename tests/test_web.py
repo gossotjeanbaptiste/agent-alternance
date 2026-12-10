@@ -111,7 +111,7 @@ class TestPages:
 
 # --- page À postuler ---------------------------------------------------------------------------------
 class TestPostuler:
-    def test_cartes_par_type(self, client, tableau):
+    def test_cartes_par_type(self, client, tableau, page_postuler):
         ajouter(tableau, **{"Entreprise": "Lba Co", "Statut": LBA, "Lien": "https://lba/1", "Poste": "Développeur web",
                             "Notes": "Formulaire : https://lbaco.fr/contact"})
         ajouter(tableau, **{"Entreprise": "Form Co", "Statut": FORMULAIRE, "Lien": "https://formco.fr/contact"})
@@ -119,7 +119,7 @@ class TestPostuler:
         ajouter(tableau, **{"Entreprise": "Hors Liste", "Statut": "Refus"})
         reponses.enregistrer("https://lba/1", {"lettre": "Lettre LBA", "motivations": "Parce que"})
         reponses.enregistrer_lettre("https://formco.fr/contact", "Lettre formulaire")
-        h = client.get("/postuler").get_data(as_text=True)
+        h = page_postuler()
         assert "Hors Liste" not in h
         assert h.index("Lba Co") < h.index("Mail Co") and h.index("Form Co") < h.index("Mail Co")   # mails à la fin
         assert "🎓 Formulaire La Bonne Alternance" in h and "📝 Formulaire de contact" in h and "📧" in h
@@ -132,21 +132,21 @@ class TestPostuler:
         assert f"'{C_LBA}'" in h and f"'{C_FORMULAIRE}'" in h and f"'{MAIL}'" in h
         assert "Accepter" not in h
 
-    def test_reponses_manquantes_signalees(self, client, tableau):
+    def test_reponses_manquantes_signalees(self, client, tableau, page_postuler):
         ajouter(tableau, **{"Entreprise": "Lba Co", "Statut": LBA, "Lien": "https://lba/1", "Poste": "Développeur web"})
         reponses.enregistrer_lettre("https://lba/1", "Lettre")
-        assert "pas encore écrites" in client.get("/postuler").get_data(as_text=True)
+        assert "pas encore écrites" in page_postuler()
 
-    def test_candidature_spontanee_avec_reponses(self, client, tableau):
+    def test_candidature_spontanee_avec_reponses(self, client, tableau, page_postuler):
         """Candidature spontanée La Bonne Alternance : les réponses aux questions s'affichent aussi."""
         ajouter(tableau, **{"Entreprise": "Spontanée Co", "Statut": LBA, "Lien": "https://lba/2",
                             "Poste": "Candidature spontanée"})
         reponses.enregistrer("https://lba/2", {"lettre": "Lettre spontanée", "motivations": "Ancienne réponse"})
-        h = client.get("/postuler").get_data(as_text=True)
+        h = page_postuler()
         assert "Lettre spontanée" in h
         assert "Ancienne réponse" in h and "Copier la réponse" in h and "pas encore écrites" not in h
 
-    def test_adresse_a_trouver_affichee(self, client, tableau, monkeypatch):
+    def test_adresse_a_trouver_affichee(self, client, tableau, monkeypatch, page_postuler):
         import postuler
         ajouter(tableau, **{"Entreprise": "Mail Co", "Statut": "Brouillon", "Email": "rh@mailco.fr"})
         ajouter(tableau, **{"Entreprise": "Sans Adresse", "Statut": "Brouillon (adresse à trouver)",
@@ -158,7 +158,7 @@ class TestPostuler:
             postuler.SANS_DESTINATAIRE: [("Candidature spontanée chez Sans Adresse", "Madame, Monsieur, lettre sans adresse")],
         }, "Camille Test"))
         lettres.CACHE["note"] = None
-        h = client.get("/postuler").get_data(as_text=True)
+        h = page_postuler()
         assert h.count('class="type-carte t3"') == 2
         assert h.index("Mail Co") < h.index("Sans Adresse")                     # après les mails
         assert "lettre sans adresse" in h and "Chercher l'adresse de contact" in h
@@ -166,7 +166,7 @@ class TestPostuler:
         assert "envoyeeSansAdresse(" in h and 'data-type="3"' in h
         assert "aucun brouillon sans destinataire ne parle de Introuvable" in h
 
-    def test_adresse_a_trouver_lettre_par_l_adresse_de_remplacement(self, client, tableau, monkeypatch):
+    def test_adresse_a_trouver_lettre_par_l_adresse_de_remplacement(self, client, tableau, monkeypatch, page_postuler):
         """Nouveau brouillon adressé à « Entreprise (adresse à trouver) » : lettre retrouvée par cette adresse,
         Abandonner met le brouillon à la corbeille."""
         ajouter(tableau, **{"Entreprise": "Sans Adresse", "Statut": "Brouillon (adresse à trouver)"})
@@ -174,7 +174,7 @@ class TestPostuler:
         monkeypatch.setattr(lettres, "lettres_et_signature",
                             lambda: ({"a-trouver@sans-adresse.invalid": "Lettre par l'adresse de remplacement"}, ""))
         lettres.CACHE["note"] = None
-        h = client.get("/postuler").get_data(as_text=True)
+        h = page_postuler()
         assert "Lettre par l&#39;adresse de remplacement" in h or "Lettre par l'adresse de remplacement" in h
         assert 'data-email="a-trouver@sans-adresse.invalid"' in h
         assert "Abandonner (brouillon à la corbeille)" in h
@@ -500,7 +500,7 @@ class TestDonnees:
         assert f"Semaine {semaine}" in h and str(annee) in h and "Prochaines relances" not in h
         assert "Où en sont tes candidatures" in h and "Envois par canal" in h
 
-    def test_a_postuler_compte_comme_la_page(self, client, tableau):
+    def test_a_postuler_compte_comme_la_page(self, client, tableau, page_postuler):
         """Le chiffre du tableau de bord = le nombre de cartes de la page « À postuler »."""
         for nom, statut in (("Lba", LBA), ("Form", FORMULAIRE), ("Mail", "Brouillon"),
                             ("Sans", "Brouillon (adresse à trouver)"), ("Fini", MAIL), ("Non", "Refus")):
@@ -509,7 +509,7 @@ class TestDonnees:
         assert statistiques.calculer(suivi_donnees.lire())["a_postuler"] == 4
         h = client.get("/").get_data(as_text=True)
         assert '<a href="/postuler">4</a>' in h and "mails à envoyer, adresses à trouver" in h
-        page = client.get("/postuler").get_data(as_text=True)
+        page = page_postuler()
         assert page.count('class="carte" id="c') == 4
 
     def test_statistiques_tableau_vide(self):

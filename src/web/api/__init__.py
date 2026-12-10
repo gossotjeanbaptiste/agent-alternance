@@ -19,6 +19,7 @@ from .fiche_entreprise import fiche_entreprise  # noqa: E402,F401
 from .ecrire import ecrire  # noqa: E402,F401
 from .regenerer import regenerer  # noqa: E402,F401
 from .vers_lba import vers_lba  # noqa: E402,F401
+from .cartes_postuler import cartes_postuler  # noqa: E402,F401
 from .exporter_a_trouver import exporter_a_trouver  # noqa: E402,F401
 from .importer_adresses import importer_adresses  # noqa: E402,F401
 from .formulaire import formulaire  # noqa: E402,F401

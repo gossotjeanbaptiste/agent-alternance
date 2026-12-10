@@ -68,7 +68,7 @@
   <button onclick="effacerChamps(['recherche', 'f-statut', 'f-source'])" title="Vide la recherche et les filtres">✖ Effacer les filtres</button>
   <button onclick="recharger()" title="Relit le tableau ; la recherche et les filtres restent">🔄 Recharger</button>
 </div>
-<div class="carte" style="padding:0; overflow:auto">
+<div class="carte" style="padding:0"><div class="defile">
 <table id="tableau">
   <tr><th>Entreprise</th><th>Poste</th><th>Lieu</th><th>Statut</th><th>Envoi</th><th>Relance prévue</th><th>Contact</th><th>Dernière réponse</th></tr>
   {% for l in lignes %}
@@ -91,7 +91,7 @@
   </tr>
   {% endfor %}
 </table>
-</div>
+</div></div>
 {% endblock %}
 {% block script %}
 <script src="{{ url_for('static', filename='filtres.js') }}"></script>
@@ -136,8 +136,7 @@ async function importerSuivi() {
   if (!f) { annoncer("Choisis le fichier de ton tableau de suivi.", true); return; }
   const fd = new FormData();
   fd.append("fichier", f);
-  const r = await fetch("/api/suivi/importer", {method: "POST", headers: {"X-Jeton": JETON}, body: fd});
-  const j = await r.json().catch(() => ({ok: false, message: "Erreur " + r.status}));
+  const j = await poster("/api/suivi/importer", fd);
   if (!j.ok) { annoncer(j.message, true); return; }
   await informer(j.message);
   recharger();
@@ -149,7 +148,7 @@ function filtrer() {
   let n = 0;
   document.querySelectorAll("#tableau tr[data-statut]").forEach(tr => {
     const ok = (!q || tr.textContent.toLowerCase().includes(q)) && (!st || tr.dataset.statut === st) && (!so || tr.dataset.source.startsWith(so));
-    tr.style.display = ok ? "" : "none"; if (ok) n++;
+    basculer(tr, ok); if (ok) n++;   // en douceur (filtres.js)
   });
   document.getElementById("compte").textContent = "(" + n + ")";
 }

@@ -1,20 +1,18 @@
 from flask import render_template
 from flask import request
-import lettres
-import suivi_donnees
 import pages
 
 
 @pages.pages.route("/postuler")
 def postuler():
-    # formulaires d'abord, puis les candidatures par mail (brouillons à envoyer), puis les adresses à trouver
-    ordre = {"Brouillon": 1, pages.ADRESSE_A_TROUVER: 2}
-    a_faire = [l for l in suivi_donnees.lire() if l.get("Statut") in pages.PAGE_A_POSTULER]
-    a_faire.sort(key=lambda l: ordre.get(l.get("Statut"), 0))
-    if request.args.get("frais"):       # bouton « 🔄 Recharger » : lettres relues dans la messagerie
-        lettres.CACHE["quand"] = 0
-    erreur = lettres.ajouter_lettres(a_faire)
+    # la page sort tout de suite (tableau seulement) ; les cartes, qui demandent de lire les brouillons, arrivent
+    # ensuite par /api/postuler/cartes (squelettes en attendant)
+    a_faire = pages.lignes_a_postuler()
     from messagerie import nom_messagerie
     import extension_lba
-    return render_template("postuler.html", page="postuler", lignes=a_faire, erreur=erreur,
-                           messagerie=nom_messagerie(), extension=extension_lba.etat())
+    import lettres
+    return render_template("postuler.html", page="postuler", n=len(a_faire),
+                           nb_a_trouver=sum(l.get("Statut") == pages.ADRESSE_A_TROUVER for l in a_faire),
+                           frais=bool(request.args.get("frais")), erreur=lettres.CACHE["note"],   # dernière lecture : la place est prise d'avance
+                           messagerie=nom_messagerie(),
+                           extension=extension_lba.etat())

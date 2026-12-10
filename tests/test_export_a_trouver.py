@@ -62,11 +62,11 @@ def test_aucune(tableau):
     assert "(0, export du" in md and "###" not in md
 
 
-def test_telechargement(client, deux_a_trouver):
+def test_telechargement(client, deux_a_trouver, page_postuler):
     r = client.get("/api/a_trouver/export?format=csv")
     assert r.status_code == 200 and "attachment" in r.headers["Content-Disposition"]
     assert "Pixelo" in r.get_data(as_text=True)
-    h = client.get("/postuler").get_data(as_text=True)
+    h = page_postuler()
     assert "2 candidature(s) sans adresse" in h and "/api/a_trouver/export?format=md" in h
 
 

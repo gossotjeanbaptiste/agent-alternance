@@ -3,12 +3,12 @@ serveur à l'autre (post_chat). OVMS, le réseau et les processus sont simulés.
 import json
 import os
 import urllib.error
-from types import SimpleNamespace
 
 import pytest
 
 import agent
 import emplacements
+import processus
 from agent import npu, npu_installation as inst
 
 GRAPHE = """input_stream: "HTTP_REQUEST_PAYLOAD:input"
@@ -123,8 +123,8 @@ def test_premiere_utilisation_installation(lancement, monkeypatch, installe):
 
 def test_arret_seulement_du_processus_lance(monkeypatch, modele):
     tues = []
-    monkeypatch.setattr(npu.subprocess, "run", lambda args, **k: tues.append(args) if args[0] == "taskkill"
-                        else SimpleNamespace(stdout="ovms.exe   4321 Console", returncode=0))
+    monkeypatch.setattr(npu.subprocess, "run", lambda args, **k: tues.append(args))
+    monkeypatch.setattr(processus, "programmes", lambda: [(4321, "ovms.exe")])
     assert npu.arreter() is False and tues == []           # rien de lancé par le script
     npu._fichier_pid().write_text("4321", encoding="ascii")
     assert npu.arreter() is True and tues == [["taskkill", "/PID", "4321", "/F"]]
@@ -132,8 +132,8 @@ def test_arret_seulement_du_processus_lance(monkeypatch, modele):
 
 
 def test_numero_repris_par_un_autre_programme(monkeypatch, modele):
-    monkeypatch.setattr(npu.subprocess, "run", lambda args, **k: pytest.fail("rien à tuer") if args[0] == "taskkill"
-                        else SimpleNamespace(stdout="Info : aucune tâche", returncode=0))
+    monkeypatch.setattr(npu.subprocess, "run", lambda args, **k: pytest.fail("rien à tuer"))
+    monkeypatch.setattr(processus, "programmes", lambda: [(4321, "notepad.exe")])
     npu._fichier_pid().write_text("4321", encoding="ascii")
     assert npu.arreter() is False
 

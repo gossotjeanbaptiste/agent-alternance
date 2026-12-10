@@ -31,7 +31,7 @@
   </div>
 </div>
 {% if total is not none %}
-<div class="carte" style="padding:0; overflow:auto">
+<div class="carte" style="padding:0"><div class="defile">
   <div class="barre-outils" style="border:0; border-bottom:1px solid var(--bord); border-radius:12px 12px 0 0; margin:0">
     <input type="search" id="recherche-relations" placeholder="🔎 Rechercher (entreprise, personne, poste…)">
     <span class="doux">Une recommandation interne augmente beaucoup les chances de réponse.</span>
@@ -49,7 +49,7 @@
     <tr><td colspan="5" class="doux">Aucune de tes relations ne travaille dans une entreprise de ton tableau pour l'instant.</td></tr>
     {% endfor %}
   </table>
-</div>
+</div></div>
 {% endif %}
 {% endblock %}
 {% block script %}
@@ -59,7 +59,7 @@ async function importer(f) {
   const fd = new FormData();
   fd.append("fichier", f);
   let r = {};
-  try { r = await (await fetch("/api/linkedin/importer", {method: "POST", headers: {"X-Jeton": JETON}, body: fd})).json(); }
+  try { r = await poster("/api/linkedin/importer", fd, document.getElementById("depot")); }   // pas de bouton : la zone de dépôt travaille
   catch (e) { r = {ok: false, message: "Envoi impossible."}; }
   annoncer(r.message || "Erreur", !r.ok);
   if (r.ok) setTimeout(() => location.reload(), 1200);

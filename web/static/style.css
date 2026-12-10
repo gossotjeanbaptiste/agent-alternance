@@ -18,7 +18,8 @@ nav .marque img { height: 40px; width: auto; display: block; }
 nav a { color: var(--doux); text-decoration: none; padding: 6px 10px; border-radius: 8px; white-space: nowrap; }
 @media (min-width: 1100px) { nav { flex-wrap: nowrap; align-items: center; } }
 nav button { white-space: nowrap; flex: none; }
-nav a.actif, nav a:hover { background: var(--accent-fond); color: var(--accent); }
+nav a.actif { background: var(--accent-fond); color: var(--accent); }
+nav a:hover { color: var(--accent); }   /* fond du survol : voile en opacité, plus bas (Effets) */
 nav .quitter { margin-left: auto; color: var(--erreur); border-color: var(--erreur); background: transparent; }
 nav .quitter:hover { background: var(--erreur); color: var(--carte); }
 main { margin: 0 auto; padding: 20px 28px; }   /* toutes les pages : toute la largeur de la fenêtre */
@@ -53,8 +54,12 @@ button:disabled { opacity: .5; cursor: default; }
 .filtres { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
 pre { background: var(--code); border-radius: 8px; padding: 12px; overflow: auto; max-height: 480px; font-size: 13px; white-space: pre-wrap; }
 .ok { color: var(--ok); } .erreur { color: var(--erreur); } .doux { color: var(--doux); }
-.message { position: fixed; bottom: 20px; right: 20px; background: var(--texte); color: var(--fond); padding: 10px 16px; border-radius: 8px; opacity: 0; transition: opacity .3s; }
-.message.visible { opacity: 1; }
+/* message en bas de page : monte et apparaît (260 ms), repart plus vite (160 ms) ; transitions : un nouveau message
+   pendant la sortie repart de là où il en est. Caché : ne prend plus les clics. */
+.message { position: fixed; bottom: 20px; right: 20px; background: var(--texte); color: var(--fond); padding: 10px 16px; border-radius: 8px;
+  opacity: 0; transform: translateY(12px) scale(.98); pointer-events: none; box-shadow: 0 12px 30px -12px rgba(0, 0, 0, .45);
+  transition: opacity .16s ease, transform .16s ease; }
+.message.visible { opacity: 1; transform: none; pointer-events: auto; transition-duration: .26s; transition-timing-function: var(--ease-out); }
 a { color: var(--accent); }
 .lettre { white-space: pre-wrap; font-size: 14px; line-height: 1.5; background: var(--code); border-radius: 8px; padding: 12px 14px; margin: 8px 0 4px; }
 .pli { margin: 10px 0; }
@@ -91,7 +96,6 @@ nav .deconnexion + .quitter { margin-left: 6px; }
 .etapes { text-align: center; margin-top: 0; }
 dialog.fiche { width: min(860px, calc(100vw - 32px)); max-height: calc(100vh - 32px); overflow: auto; color: var(--texte);
   margin: auto; }   /* centrée (la marge du bas des .carte la décalait vers le bas) */
-dialog.fiche::backdrop { background: rgba(0, 0, 0, .45); }
 button.petit { padding: 1px 6px; font-size: .85em; }
 .rapport-ia { line-height: 1.55; font-size: 15px; }
 .rapport-ia h2 { font-size: 19px; margin: 8px 0 10px; } .rapport-ia h3 { font-size: 16px; margin: 18px 0 6px; }
@@ -121,9 +125,161 @@ button.petit { padding: 1px 6px; font-size: .85em; }
 /* question Oui / Non de l'appli (demanderOuiNon dans app.js) */
 dialog.oui-non { width: min(460px, calc(100vw - 32px)); margin: auto; color: var(--texte); background: var(--carte);
   border: 1px solid var(--bord); border-radius: 12px; padding: 20px 24px; }
-dialog.oui-non::backdrop { background: rgba(0, 0, 0, .45); }
 dialog.oui-non .question { font-size: 1.1em; font-weight: 600; margin: 0 0 8px; }
 dialog.oui-non .actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
 dialog.oui-non button { min-width: 80px; }
 dialog.oui-non p { white-space: pre-line; }
 dialog.oui-non input { width: 100%; box-sizing: border-box; padding: 8px 10px; }
+
+/* ---------------------------------------------------------------------------------------------------------
+   Effets (présentation seulement) : verre, halos, survols. Aucune couleur de la palette n'est changée : tout est
+   dérivé de --fond, --carte, --accent… On n'anime que transform et opacity (aucun décalage de mise en page) ;
+   « mouvement réduit » coupe tout, l'impression aussi. Flou réservé aux pages à peu de cartes (classe page-… de body). */
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  /* lumière : formes de couleur derrière le contenu, tirées de l'accent et des couleurs des séries (--fond inchangé) */
+  --lumiere-1: color-mix(in srgb, var(--accent) 55%, transparent);
+  --lumiere-2: color-mix(in srgb, var(--serie-1, var(--accent)) 42%, transparent);
+  --lumiere-3: color-mix(in srgb, var(--serie-5, var(--accent)) 36%, transparent);
+  --lumiere-4: color-mix(in srgb, var(--serie-3, var(--accent)) 30%, transparent);
+  --verre: color-mix(in srgb, var(--carte) 60%, transparent);
+  --verre-bord: color-mix(in srgb, var(--texte) 11%, transparent);
+  --reflet: rgba(255, 255, 255, .85);
+  --lueur: color-mix(in srgb, var(--accent) 28%, transparent);
+  --ombre: 0 1px 2px rgba(40, 30, 90, .06), 0 18px 40px -24px color-mix(in srgb, var(--accent) 40%, transparent);
+  --flou: 18px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="clair"]) { --lumiere-1: color-mix(in srgb, var(--accent) 55%, transparent);
+      --lumiere-2: color-mix(in srgb, var(--serie-1, var(--accent)) 40%, transparent);
+      --lumiere-3: color-mix(in srgb, var(--serie-5, var(--accent)) 36%, transparent);
+      --lumiere-4: color-mix(in srgb, var(--serie-3, var(--accent)) 30%, transparent);
+      --verre: color-mix(in srgb, var(--carte) 46%, transparent); --verre-bord: rgba(255, 255, 255, .09);
+      --reflet: rgba(255, 255, 255, .08); --lueur: color-mix(in srgb, var(--accent) 34%, transparent);
+      --ombre: 0 1px 2px rgba(0, 0, 0, .3), 0 18px 40px -22px rgba(0, 0, 0, .65); }
+}
+:root[data-theme="sombre"] { --lumiere-1: color-mix(in srgb, var(--accent) 55%, transparent);
+  --lumiere-2: color-mix(in srgb, var(--serie-1, var(--accent)) 40%, transparent);
+  --lumiere-3: color-mix(in srgb, var(--serie-5, var(--accent)) 36%, transparent);
+  --lumiere-4: color-mix(in srgb, var(--serie-3, var(--accent)) 30%, transparent);
+  --verre: color-mix(in srgb, var(--carte) 46%, transparent); --verre-bord: rgba(255, 255, 255, .09);
+  --reflet: rgba(255, 255, 255, .08); --lueur: color-mix(in srgb, var(--accent) 34%, transparent);
+  --ombre: 0 1px 2px rgba(0, 0, 0, .3), 0 18px 40px -22px rgba(0, 0, 0, .65); }
+/* pages au contenu lourd (grand tableau, centaines de cartes) : flou plus léger, pour rester fluide */
+.page-suivi, .page-postuler, .page-ecartees { --flou: 10px; }
+
+/* fond : deux couches fixes de formes lumineuses qui dérivent lentement, à des rythmes différents (derrière tout, sans clic) */
+body::before, body::after { content: ""; position: fixed; inset: -20vmax; z-index: -1; pointer-events: none; }
+/* réglage « Formes de lumière en arrière-plan » coupé (data-lumieres posé par le serveur, src/web/theme/) : fond uni
+   --fond, plus aucune animation derrière la page */
+:root[data-lumieres="non"] body::before, :root[data-lumieres="non"] body::after { display: none; }
+body::before { background: radial-gradient(36vmax 30vmax at 22% 20%, var(--lumiere-1), transparent 68%),
+                           radial-gradient(34vmax 28vmax at 80% 64%, var(--lumiere-2), transparent 68%);
+  animation: derive-lumiere-1 40s ease-in-out var(--t, 0s) infinite alternate; }
+body::after { background: radial-gradient(30vmax 26vmax at 72% 16%, var(--lumiere-3), transparent 68%),
+                          radial-gradient(32vmax 26vmax at 26% 84%, var(--lumiere-4), transparent 68%),
+                          radial-gradient(34vmax 24vmax at 52% 50%, var(--lumiere-1), transparent 70%);
+  animation: derive-lumiere-2 55s ease-in-out var(--t, 0s) infinite alternate; }
+@keyframes derive-lumiere-1 { to { transform: translate3d(7vmax, 5vmax, 0) scale(1.12); } }
+@keyframes derive-lumiere-2 { to { transform: translate3d(-6vmax, -4vmax, 0) scale(1.08) rotate(10deg); } }
+
+/* cartes en verre : fond translucide, bordure fine, reflet en haut, ombre longue ; lueur au survol (opacité) */
+.carte { background: var(--verre); border-color: var(--verre-bord); box-shadow: inset 0 1px 0 var(--reflet), var(--ombre); }
+.carte:not(dialog) { position: relative; }   /* pas les fenêtres : elles restent centrées dans l'écran (position fixe du navigateur) */
+/* inset 0 (pas -1px) : le trait de 1px est dessiné par l'ombre, posée sur la bordure ; une ombre ne déborde jamais, alors
+   qu'un reflet décalé de 1px comptait comme du contenu qui dépasse (barres de défilement dans les cartes qui défilent) */
+.carte::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0;
+  box-shadow: 0 0 0 1px var(--lueur), 0 14px 36px -14px var(--lueur); transition: opacity .2s ease; }
+dialog.carte { background: var(--carte); }   /* fenêtres : fond plein, lisibles par-dessus la page */
+dialog.carte::after { display: none; }
+/* tableau plus large que l'écran : il défile dans ce conteneur intérieur, pas dans la carte (sinon le reflet de la carte
+   défilait avec le tableau et sa lueur était coupée) ; coins arrondis gardés */
+.defile { overflow-x: auto; border-radius: inherit; }
+.carte { -webkit-backdrop-filter: blur(var(--flou)) saturate(1.5); backdrop-filter: blur(var(--flou)) saturate(1.5); }
+nav { background: var(--verre); border-bottom-color: var(--verre-bord); -webkit-backdrop-filter: blur(18px) saturate(1.5); backdrop-filter: blur(18px) saturate(1.5); }
+nav a { position: relative; }
+nav a::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--accent-fond);
+  opacity: 0; transition: opacity .16s ease; }
+nav .marque::before { display: none; }
+button { transition: transform .16s var(--ease-out); }
+button.principal { box-shadow: 0 6px 18px -10px var(--accent); }
+button:not(:disabled):active { transform: scale(.97); }
+tbody tr:hover > td { background: color-mix(in srgb, var(--accent) 6%, transparent); }
+@media (hover: hover) and (pointer: fine) {   /* un écran tactile déclenche de faux survols */
+  .carte:hover::after { opacity: 1; }
+  nav a:not(.actif):hover::before { opacity: .7; }
+  button:not(:disabled):hover { transform: translateY(-1px); }
+  button:not(:disabled):active { transform: scale(.97); }
+}
+@media (max-width: 700px) {   /* menu sur une ligne qui défile, au lieu de quatre lignes collées en haut de l'écran */
+  nav { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding: 10px 12px; }
+  nav::-webkit-scrollbar { display: none; }
+  nav .marque img { height: 32px; }
+}
+::selection { background: color-mix(in srgb, var(--accent) 30%, transparent); }
+
+/* entrée des pages : les blocs arrivent en cascade (--i = rang dans la page, posé par effets.js : liste ANIMES, à garder
+   identique — vérifié par tests/test_effets.py) ; les conteneurs en grille ne bougent pas eux-mêmes, leurs cartes si.
+   Fill « backwards » : rien ne reste appliqué après l'animation. */
+@keyframes entree-carte { from { opacity: 0; transform: translateY(10px) scale(.985); } }
+@keyframes apparait { from { opacity: 0; } }
+main > :not(dialog):not(script):not(.grille):not(.deux):not(.trois):not(.routines-grille):not(.parametres):not(.liste-cartes),
+.grille > .carte, .deux > .carte, .trois > .carte, .routines-grille > *, .parametres > *,
+.liste-cartes > .carte:nth-child(-n+12), .contenu-groupe > .carte:nth-child(-n+6), tbody > tr:nth-child(-n+20) {
+  animation: entree-carte .45s var(--ease-out) backwards; animation-delay: calc(var(--i, 0) * 40ms); }
+
+/* passage d'une page à l'autre : pas de View Transitions (elles retardaient chaque affichage de 15 à 40 ms) ; le navigateur
+   garde l'ancienne page jusqu'au premier affichage de la nouvelle, dont le contenu entre en cascade (règle ci-dessus).
+   Onglet actif : son encadré est son ::before (sous le texte), que _onglet.js (en ligne dans la page) fait glisser depuis
+   la place de l'ancien onglet ; le texte ne bouge pas. */
+nav a.actif { background: none; }
+nav a.actif::before { opacity: 1; }
+/* barre de progression : avance en ralentissant pendant qu'une page se charge (lien du menu, Recharger) */
+#progression { position: fixed; top: 0; left: 0; right: 0; height: 2px; z-index: 10; pointer-events: none;
+  background: var(--accent); transform: scaleX(0); transform-origin: left; opacity: 0; }
+#progression.charge { opacity: 1; transform: scaleX(.85); transition: transform 8s cubic-bezier(.08, .7, .2, 1), opacity .15s ease; }
+
+/* action en cours (poster(), app.js) : le bouton cliqué reste lisible, un reflet le balaie ; secousse brève en cas
+   d'erreur ; la carte d'une action qui dure (rédaction par le modèle…) pulse doucement */
+button.en-cours, .depot.en-cours { position: relative; overflow: hidden; cursor: progress; }
+button.en-cours:disabled { opacity: .85; }
+button.en-cours::after, .depot.en-cours::after { content: ""; position: absolute; inset: 0; pointer-events: none; transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, currentColor 34%, transparent), transparent);
+  animation: balaie-bouton 1s ease-in-out infinite; }
+@keyframes balaie-bouton { to { transform: translateX(100%); } }
+button.refuse { animation: refuse .32s var(--ease-out); }
+@keyframes refuse { 25% { transform: translateX(-4px); } 50% { transform: translateX(4px); } 75% { transform: translateX(-2px); } }
+.carte.travaille::after { opacity: 1; animation: pulse-lueur 1.4s ease-in-out infinite alternate; }
+@keyframes pulse-lueur { from { opacity: .35; } }
+
+/* fenêtres de l'appli (fenetre() dans app.js, fiche du Suivi, choix du navigateur) : la fenêtre grandit légèrement en
+   apparaissant pendant que le fond s'assombrit, et repart plus vite en sens inverse (@starting-style + overlay /
+   display « allow-discrete » : la fenêtre reste affichée le temps de sa sortie). Rien ne bloque : les clics sont
+   rendus tout de suite. Mouvement réduit : apparition directe (règle générale plus bas). */
+dialog { opacity: 0; transform: scale(.96);
+  transition: opacity .15s ease-in-out, transform .15s ease-in-out, overlay .15s allow-discrete, display .15s allow-discrete; }
+dialog[open] { opacity: 1; transform: none; transition-duration: .22s; transition-timing-function: var(--ease-out); }
+@starting-style { dialog[open] { opacity: 0; transform: scale(.96); } }
+dialog::backdrop { background: rgba(0, 0, 0, 0); transition: background-color .15s ease, overlay .15s allow-discrete, display .15s allow-discrete; }
+dialog[open]::backdrop { background: rgba(0, 0, 0, .45); transition-duration: .22s; }
+@starting-style { dialog[open]::backdrop { background: rgba(0, 0, 0, 0); } }
+
+/* groupes repliables (À postuler, Écartées) : le contenu apparaît en fondu ; quand les groupes sont côte à côte
+   (.en-colonnes : un type de candidature par colonne), il s'ouvre et se ferme aussi en hauteur. Pas en hauteur dans
+   les colonnes « journal » (regroupement par ville…) : chaque image redistribuait les groupes d'une colonne à l'autre. */
+details.groupe::details-content { opacity: 0; transition: opacity .2s ease, content-visibility .2s allow-discrete; }
+details.groupe[open]::details-content { opacity: 1; }
+.en-colonnes details.groupe { interpolate-size: allow-keywords; }
+.en-colonnes details.groupe::details-content { height: 0; overflow: clip; padding: 0 8px 8px; margin: 0 -8px -8px;   /* place pour l'ombre des cartes */
+  transition: height .25s var(--ease-out), opacity .2s ease, content-visibility .25s allow-discrete; }
+.en-colonnes details.groupe[open]::details-content { height: auto; }
+
+@media (prefers-reduced-motion: reduce) {   /* tout est coupé : la page s'affiche directement dans son état final */
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  button.en-cours::after, .depot.en-cours::after { transform: none; }   /* reflet immobile : l'action en cours reste visible */
+}
+@media print {
+  body::before, body::after, .carte::after { display: none; }
+  .carte, nav { -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; background: var(--carte); }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

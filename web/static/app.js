@@ -1,18 +1,6 @@
 const JETON = document.querySelector('meta[name="jeton"]').content;
 
-async function poster(url, donnees) {
-  const r = await fetch(url, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "X-Jeton": JETON },
-    body: JSON.stringify(donnees || {}),
-  });
-  let json = {};
-  try { json = await r.json(); } catch (e) { json = { ok: false, message: "Erreur " + r.status }; }
-  if (r.status === 401 && json.connexion) {  // session expirée : retour à la page de connexion
-    location.href = "/connexion?suite=" + encodeURIComponent(location.pathname);
-  }
-  return json;
-}
+// poster(), l'état « en cours » des boutons : web/static/actions.js (chargé avant ce fichier, et par l'assistant)
 
 async function deconnecter() {
   await poster("/api/deconnexion");
@@ -74,7 +62,9 @@ function fenetre(question, detail, o = {}) {
     }
     d.appendChild(actions);
     d.addEventListener("click", e => { if (e.target === d) d.close(); });     // clic à côté de la fenêtre
-    d.addEventListener("close", () => { d.remove(); repondre(champ ? (reponse ? champ.value : null) : reponse); });
+    // réponse tout de suite ; la fenêtre est retirée après sa sortie animée (style.css). Ses clics ne comptent plus pour
+    // boutonDeLAction (fenêtre fermée) : c'est le bouton de la carte, cliqué avant la question, qui travaille.
+    d.addEventListener("close", () => { repondre(champ ? (reponse ? champ.value : null) : reponse); setTimeout(() => d.remove(), 200); });
     document.body.appendChild(d);
     d.showModal();
     (champ || oui).focus();
@@ -96,31 +86,34 @@ async function quitter() {
                                     "par LMAgent ; rien n'est fait si quelqu'un se sert de sa carte graphique."); } catch (e) {}
   }
   try { await poster("/api/quitter", { veille }); } catch (e) {}
-  const afficher = (titre, texte) => {
-    document.body.innerHTML = '<main><div class="carte" style="margin-top:40px; text-align:center">' +
-      "<h1>" + titre + '</h1><p class="doux">' + texte + "</p></div></main>";
-  };
+  // Page de fermeture construite une seule fois (sans cascade : rien ne se rejoue) ; ensuite seuls le titre, le texte
+  // et les lignes du journal changent. Réécrire toute la page à chaque relevé rejouait l'entrée en cascade en boucle.
+  document.body.innerHTML = '<main><div class="carte" style="margin-top:40px; text-align:center; animation:none">' +
+    '<h1></h1><p class="doux"></p><div class="journal-arret" style="text-align:left"></div></div></main>';
+  const [titre, texte, journal] = ["h1", "p", ".journal-arret"].map(s => document.querySelector("main .carte " + s));
+  const afficher = (t, x = "") => { titre.textContent = t; texte.textContent = x; };
   // Journal de la fermeture affiché en direct (LM Studio fermé sur la tour, mise en veille…), jusqu'à ce que
   // l'interface ne réponde plus. Une copie qui répond sans jamais finir : une autre interface tourne en parallèle.
-  const echapper = s => String(s).replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
   let lignes = [], repondEncore = true;
-  const montrer = (titre, texte) => afficher(titre, (texte ? texte + "<br><br>" : "") +
-    lignes.map(l => '<span style="display:block; text-align:left">' + echapper(l) + "</span>").join(""));
-  afficher("Arrêt en cours…", "");
+  afficher("Arrêt en cours…");
   for (let i = 0; i < 120; i++) {           // 90 s au plus
     await new Promise(r => setTimeout(r, 750));
     let etat;
     try { etat = await (await fetch("/api/arret", { cache: "no-store" })).json(); }
     catch (e) { repondEncore = false; break; }
     lignes = etat.lignes || [];
-    montrer("Arrêt en cours…", "");
+    for (let k = journal.children.length; k < lignes.length; k++) {   // seulement les lignes nouvelles
+      const l = document.createElement("span");
+      l.style.display = "block"; l.textContent = lignes[k];
+      journal.appendChild(l);
+    }
   }
   if (repondEncore) {
     afficher("L'interface répond encore",
       "Une autre copie de l'interface tourne sans doute en parallèle : quitte-la par son icône près de " +
       "l'horloge (ou Ctrl+C dans le terminal), puis relance LMAgent une seule fois.");
   } else {
-    montrer("Interface arrêtée",
+    afficher("Interface arrêtée",
       "Tu peux fermer cet onglet. Pour la relancer : raccourci LMAgent (menu Démarrer ou bureau).");
     if (!lignes.length) window.close();  // journal à lire : la page reste ouverte (sinon seulement si autorisé)
   }
@@ -134,6 +127,8 @@ async function copier(texte, quoi = "Lettre copiée") {
 // bouton « 🔄 Recharger » (Suivi, À postuler, Écartées) : données relues tout de suite (À postuler : lettres relues
 // dans la messagerie, sans attendre la fin du cache) ; recherche et filtres restent (retenus par filtres.js)
 function recharger() {
+  if (typeof rechargerPage === "function") { rechargerPage(); return; }   // À postuler : sans recharger la page
+  if (typeof progression === "function") progression(true);
   location.href = location.pathname + "?frais=1";
 }
 if (new URLSearchParams(location.search).has("frais")) {

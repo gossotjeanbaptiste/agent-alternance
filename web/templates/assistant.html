@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr"{% if theme %} data-theme="{{ theme }}"{% endif %}>
+<html lang="fr"{% if theme %} data-theme="{{ theme }}"{% endif %}{% if sans_lumieres %} data-lumieres="non"{% endif %}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -125,6 +125,7 @@
     <button id="suivant" class="principal" onclick="suivant()">Suivant →</button>
   </div>
 </div>
+<script src="{{ url_for('static', filename='actions.js') }}"></script>   {# poster() et l'état « en cours » des boutons #}
 <script>
 const JETON = document.querySelector('meta[name="jeton"]').content;
 const etapes = [...document.querySelectorAll(".etape")];
@@ -132,11 +133,6 @@ let i = 0;
 const v = id => (document.getElementById(id) || {}).value || "";
 const choix = nom => (document.querySelector(`input[name="${nom}"]:checked`) || {}).value;
 
-async function poster(url, donnees) {
-  const r = await fetch(url, {method: "POST", headers: {"Content-Type": "application/json", "X-Jeton": JETON},
-                              body: JSON.stringify(donnees || {})});
-  try { return await r.json(); } catch (e) { return {ok: false, message: "Erreur " + r.status}; }
-}
 function montrer() {
   etapes.forEach((e, k) => e.hidden = k !== i);
   document.getElementById("progression").textContent = `Étape ${i + 1} sur ${etapes.length}`;
@@ -180,8 +176,7 @@ async function importerSuivi() {
   if (!f) { erreur("Choisis le fichier de ton tableau de suivi."); return; }
   const fd = new FormData();
   fd.append("fichier", f);
-  const r = await fetch("/api/suivi/importer", {method: "POST", headers: {"X-Jeton": JETON}, body: fd});
-  const j = await r.json().catch(() => ({ok: false, message: "Erreur " + r.status}));
+  const j = await poster("/api/suivi/importer", fd);
   if (!j.ok) { erreur(j.message); return; }
   document.getElementById("resultat_suivi").textContent = j.message;
   document.getElementById("erreur").textContent = "";
@@ -191,8 +186,7 @@ async function envoyerCv() {
   if (!f) { erreur("Choisis un fichier."); return; }
   const fd = new FormData();
   fd.append("fichier", f);
-  const r = await fetch("/api/assistant_cv", {method: "POST", headers: {"X-Jeton": JETON}, body: fd});
-  const j = await r.json().catch(() => ({ok: false, message: "Erreur " + r.status}));
+  const j = await poster("/api/assistant_cv", fd);
   if (!j.ok) { erreur(j.message); return; }
   document.getElementById("liste_cv").textContent = j.message;
   document.getElementById("erreur").textContent = "";
