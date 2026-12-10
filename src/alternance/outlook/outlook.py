@@ -141,7 +141,10 @@ class Outlook:
 
     def destinataires_brouillons(self):
         """Adresses des destinataires des brouillons (dossier Brouillons)."""
-        return set(self._destinataires(16))
+        lus = self._brouillons_lus()
+        if lus is None:     # liste rapide illisible : chaque brouillon ouvert, comme avant
+            return set(self._destinataires(16))
+        return {a for _, _, dest in lus for a in dest}
 
     def programmes(self):
         """{adresse: date d'envoi prévue} des mails que tu as planifiés, en attente de leur heure :
@@ -151,8 +154,47 @@ class Outlook:
         res.update(self._destinataires(4))
         return res
 
+    def _table_brouillons(self):
+        """[(identifiant, date de modification)] des brouillons, dans l'ordre du dossier, lus d'un coup (GetTable :
+        ~0,2 s pour 80 brouillons au lieu de ~1 s en les ouvrant). Identifiant court, valable tant qu'Outlook tourne."""
+        t = self.ns.GetDefaultFolder(16).GetTable()
+        cols = t.Columns
+        cols.RemoveAll()
+        cols.Add("EntryID")
+        cols.Add("LastModificationTime")
+        lignes = []
+        while not t.EndOfTable:
+            lignes.append(tuple(t.GetNextRow().GetValues()))
+        return lignes
+
+    def _brouillons_lus(self):
+        """[(sujet, texte, [destinataires])] des brouillons, ou None si la liste rapide est illisible. Seuls les
+        brouillons nouveaux ou modifiés depuis la dernière lecture sont ouverts ; les autres viennent de
+        outlook.BROUILLONS (identifiant -> (date de modification, textes)), d'où un brouillon supprimé sort."""
+        try:
+            lignes = self._table_brouillons()
+        except Exception:
+            return None
+        cache, res = outlook.BROUILLONS, []
+        for eid, quand in lignes:
+            if eid not in cache or cache[eid][0] != quand:
+                try:
+                    it = self.ns.GetItemFromID(eid)
+                    cache[eid] = (quand, (it.Subject or "", it.Body or "", [self._addr(r) for r in it.Recipients]))
+                except Exception:   # illisible : sauté, comme avant
+                    cache.pop(eid, None)
+                    continue
+            sujet, texte, dest = cache[eid][1]
+            res.append((sujet, texte, list(dest)))
+        for eid in set(cache) - {e for e, _ in lignes}:
+            del cache[eid]
+        return res
+
     def textes_brouillons(self):
         """[(sujet, texte, [destinataires])] des brouillons (pour la page « À postuler »)."""
+        lus = self._brouillons_lus()
+        if lus is not None:
+            return lus
         res = []
         for it in self.ns.GetDefaultFolder(16).Items:
             try:

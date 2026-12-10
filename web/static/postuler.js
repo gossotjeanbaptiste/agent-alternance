@@ -1,5 +1,57 @@
 // Boutons de la page À postuler (Envoyée, Abandonner, Écrire ce qui manque, Postuler par La Bonne Alternance,
 // formulaire prérempli, extension Chrome). refiltrer est défini par la page (filtres.js).
+
+// Les cartes arrivent après la page (lecture des brouillons dans la messagerie) : squelettes en attendant, puis
+// toutes les cartes d'un coup, rendues par le serveur (/api/postuler/cartes, même morceau de template).
+const SQUELETTE = (document.querySelector("#cartes .squelette") || {}).outerHTML || "";
+let cartesActives = false;
+async function chargerCartes(frais) {
+  const boite = document.getElementById("cartes"), err = document.getElementById("erreur-cartes");
+  let d;
+  try {
+    const r = await fetch("/api/postuler/cartes" + (frais ? "?frais=1" : ""), { cache: "no-store" });
+    d = await r.json().catch(() => ({}));
+    if (!r.ok || !d.ok) throw new Error(d.message || "le serveur a répondu " + r.status);
+  } catch (e) {          // jamais de squelettes sans fin : le message d'erreur prend leur place
+    boite.innerHTML = "";
+    boite.removeAttribute("aria-busy");
+    err.textContent = "Lecture des cartes impossible : " + e.message;
+    err.style.display = "";
+    return;
+  }
+  if ((d.n > 1) !== (+boite.dataset.n > 1) || d.nb_a_trouver !== +boite.dataset.aTrouver) {
+    location.replace(location.pathname);    // tableau changé entre-temps : barre d'outils et encadrés à refaire
+    return;
+  }
+  err.textContent = d.erreur || "";
+  err.style.display = d.erreur ? "" : "none";
+  boite.innerHTML = d.cartes;
+  boite.removeAttribute("aria-busy");
+  if (!cartesActives) { cartesActives = true; activerCartes(); }
+  else { remplirMenus(); regrouperCartes(); refiltrer(); }
+  [...boite.querySelectorAll(".carte")].forEach((c, i) => c.style.setProperty("--i", Math.min(i, 14)));   // cascade
+  if (typeof ajusterListes === "function") ajusterListes();
+}
+function remplirMenus() {
+  // menus Source et Ville refaits avec les cartes arrivées ; le choix en cours est gardé s'il existe encore
+  const cartes = [...document.querySelectorAll("#cartes .carte[data-entreprise]")];
+  for (const [id, champ] of [["f-source", "source"], ["f-ville", "villenom"]]) {
+    const menu = document.getElementById(id);
+    if (!menu) continue;
+    const garde = menu.value;
+    menu.length = 1;
+    valeursDistinctes(cartes, champ).forEach(v => menu.add(new Option(v, v)));
+    menu.value = [...menu.options].some(o => o.value === garde) ? garde : "";
+  }
+}
+function rechargerPage() {
+  // bouton « 🔄 Recharger » : squelettes, puis cartes relues (lettres relues dans la messagerie), sans recharger la page
+  const boite = document.getElementById("cartes");
+  const n = Math.min(boite.querySelectorAll(".carte[data-entreprise]").length || 1, 6);
+  boite.innerHTML = SQUELETTE.repeat(n);
+  boite.setAttribute("aria-busy", "true");
+  chargerCartes(true);
+}
 function retirer(carte) { carte.remove(); refiltrer(); }   // le groupe vide disparaît aussi (majGroupes)
 async function fait(ligne, statut, postule) {
   const carte = document.getElementById("c" + ligne);
@@ -20,10 +72,7 @@ async function importerAdresses(bouton) {   // « 📥 Importer les adresses tro
   if (!f) { annoncer("Choisis le fichier des adresses trouvées.", true); return; }
   const fd = new FormData();
   fd.append("fichier", f);
-  bouton.disabled = true;
-  const r = await fetch("/api/a_trouver/importer", {method: "POST", headers: {"X-Jeton": JETON}, body: fd});
-  const j = await r.json().catch(() => ({ok: false, message: "Erreur " + r.status}));
-  bouton.disabled = false;
+  const j = await poster("/api/a_trouver/importer", fd, bouton);
   if (!j.ok) { annoncer(j.message, true); return; }
   await informer(j.message);
   recharger();

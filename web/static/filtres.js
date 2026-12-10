@@ -14,6 +14,31 @@ function carteCorrespond(carte, recherche, filtres) {
   return filtres.every(f => !f.valeur || (carte.dataset[f.champ] || "") === f.valeur);
 }
 
+function basculer(el, montrer) {
+  // carte ou ligne montrée / cachée par un filtre, en douceur : elle réapparaît en fondu (sans rejouer l'entrée en
+  // cascade de la page), ou s'efface puis sort de la mise en page. Classe « sortante » pendant l'effacement : déjà
+  // comptée comme cachée (groupes, compteurs). Mouvement réduit ou sans animate : tout de suite.
+  const cache = el.style.display === "none" || el.classList.contains("sortante");
+  if (montrer !== cache) return;
+  const doux = el.animate && !(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+  (el.getAnimations ? el.getAnimations() : []).forEach(a => { if (a.id === "filtre") a.cancel(); });
+  el.classList.toggle("sortante", !montrer && doux);
+  if (montrer) {
+    el.style.display = "";
+    el.style.animation = "none";
+    if (doux) el.animate([{ opacity: 0, transform: "translateY(4px)" }, { opacity: 1, transform: "none" }],
+                         { duration: 180, easing: "cubic-bezier(0.23, 1, 0.32, 1)", id: "filtre" });
+  } else if (!doux) el.style.display = "none";
+  else {
+    const a = el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 120, easing: "ease-out", fill: "forwards", id: "filtre" });
+    a.onfinish = () => { el.style.display = "none"; el.classList.remove("sortante"); a.cancel(); };
+  }
+}
+
+function estCachee(el) {
+  return el.style.display === "none" || el.classList.contains("sortante");
+}
+
 function valeursDistinctes(cartes, champ) {
   const vals = [...new Set(cartes.map(c => (c.dataset[champ] || "").trim()).filter(Boolean))];
   return vals.sort((a, b) => a.localeCompare(b, "fr", { sensitivity: "base" }));
@@ -65,7 +90,7 @@ function activerFiltres(o) {
     let n = 0;
     for (const c of cartes()) {
       const ok = carteCorrespond(c, champ ? champ.value : "", filtres);
-      c.style.display = ok ? "" : "none";
+      basculer(c, ok);
       if (ok && boites[0].contains(c)) n++;          // compteur : cartes de la liste principale
     }
     const compte = document.getElementById(o.compte), total = cartes().filter(c => boites[0].contains(c)).length;
@@ -82,4 +107,4 @@ function activerFiltres(o) {
   return appliquer;      // à rappeler quand une carte est retirée de la page
 }
 
-if (typeof module !== "undefined") module.exports = { normaliser, carteCorrespond, valeursDistinctes, valeurGardee, retenirChamps };
+if (typeof module !== "undefined") module.exports = { normaliser, carteCorrespond, valeursDistinctes, valeurGardee, retenirChamps, basculer, estCachee };

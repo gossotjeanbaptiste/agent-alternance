@@ -15,6 +15,7 @@ from .suivi import suivi  # noqa: E402,F401
 from .page_rapport import page_rapport  # noqa: E402,F401
 from .imprimer_rapport import imprimer_rapport  # noqa: E402,F401
 from .page_parametres import page_parametres  # noqa: E402,F401
+from .lignes_a_postuler import lignes_a_postuler  # noqa: E402,F401
 from .postuler import postuler  # noqa: E402,F401
 from .ecartees import ecartees  # noqa: E402,F401
 from .page_routines import page_routines  # noqa: E402,F401

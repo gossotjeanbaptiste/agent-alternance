@@ -12,7 +12,7 @@ function jauge(idBarre, idTexte, k, n) {
   const barre = document.getElementById(idBarre), texte = document.getElementById(idTexte);
   const ok = Number.isFinite(k) && Number.isFinite(n) && n > 0;
   barre.parentElement.style.visibility = ok ? "" : "hidden";
-  barre.style.width = ok ? Math.min(100, Math.round(100 * k / n)) + "%" : "0";
+  barre.style.transform = "scaleX(" + (ok ? Math.min(1, k / n) : 0) + ")";   // transform : glisse sans recalculer la mise en page
   texte.textContent = ok ? k + " / " + n : "";
 }
 
@@ -75,8 +75,11 @@ async function retirerDeLaFile(position) {
 
 async function actualiser() {
   clearTimeout(suivi);
-  let r = {};
-  try { r = await (await fetch("/api/routine", { cache: "no-store" })).json(); } catch (e) {}
+  let r = {}, erreur = "";
+  try { r = await (await fetch("/api/routine", { cache: "no-store" })).json(); } catch (e) { erreur = "État des routines illisible (nouvel essai dans 5 s)"; }
+  const titre = document.getElementById("titre-sortie"), pre = document.getElementById("sortie");
+  if (titre.querySelector(".os")) titre.textContent = erreur || "Aucune routine en cours";   // squelettes : première réponse
+  if (pre.querySelector(".os")) { pre.textContent = ""; pre.classList.remove("squelette-texte"); pre.removeAttribute("aria-busy"); }
   afficherAvancement(r);
   afficherFile(r.file);
   if (!journalChoisi) {

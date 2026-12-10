@@ -157,12 +157,12 @@ def ligne_lba(tableau, **v):
     return next(r[0].row for r in tableau.rows() if tableau.get(r, "Entreprise") == "Pixelo")
 
 
-def test_bouton_pour_les_deux_formulaires(client, tableau, sans_outlook):
+def test_bouton_pour_les_deux_formulaires(client, tableau, sans_outlook, page_postuler):
     from tableau import FORMULAIRE
     ligne_lba(tableau)
     tableau.add(**{"Entreprise": "Brio", "Statut": FORMULAIRE, "Lien": "https://brio.example/contact"})
     tableau.save()
-    h = client.get("/postuler").get_data(as_text=True)
+    h = page_postuler()
     assert h.count("ouvrirFormulaire(this") == 2 and "Ouvre le formulaire du site" in h   # La Bonne Alternance et site
 
 
@@ -327,11 +327,11 @@ def test_presence_signalee_par_l_extension_seulement(appli, presence):
     assert presence.etat()["vue_le"] != ""
 
 
-def test_page_affiche_l_etat_de_l_extension(client, tableau, sans_outlook, presence):
-    h = client.get("/postuler").get_data(as_text=True)
+def test_page_affiche_l_etat_de_l_extension(client, tableau, sans_outlook, presence, page_postuler):
+    h = page_postuler()
     assert "pas encore installée" in h and 'id="pli-extension" open' in h and "dossier-extension" in h
     presence.noter_presence(presence.ORIGINE)
-    h = client.get("/postuler").get_data(as_text=True)
+    h = page_postuler()
     assert "✅ installée" in h and 'id="pli-extension" open' not in h
 
 
@@ -354,7 +354,7 @@ def ligne_a_trouver(tableau, lien="https://labonnealternance.apprentissage.beta.
     return next(r[0].row for r in tableau.rows() if tableau.get(r, "Entreprise") == "Pixelo")
 
 
-def test_bouton_vers_lba_fiche_siret_ou_adresse(client, tableau, sans_outlook):
+def test_bouton_vers_lba_fiche_siret_ou_adresse(client, tableau, sans_outlook, page_postuler):
     """Bouton sur une fiche La Bonne Alternance, ou sur une autre source avec SIRET ou adresse ; pas sans rien."""
     ligne_a_trouver(tableau)
     from tableau import ADRESSE_A_TROUVER
@@ -363,7 +363,7 @@ def test_bouton_vers_lba_fiche_siret_ou_adresse(client, tableau, sans_outlook):
                    "Notes": "SIRET 12345678900011 | Site : https://comptanova.example"})
     tableau.add(**{"Entreprise": "Vortalis", "Statut": ADRESSE_A_TROUVER, "Lieu": "3 rue Exemple 38000 Grenoble"})
     tableau.save()
-    h = client.get("/postuler").get_data(as_text=True)
+    h = page_postuler()
     assert h.count("versLba(this") == 3
     assert h.count(", false)\" title=\"Candidater") == 1      # fiche connue : pas de recherche
     assert "d’abord cherchée" in h

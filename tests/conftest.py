@@ -251,6 +251,17 @@ def client(appli):
     return c
 
 
+@pytest.fixture
+def page_postuler(client):
+    """Page À postuler telle qu'affichée : la page, puis ses cartes et le message d'erreur arrivés par
+    /api/postuler/cartes (insérés par postuler.js à la place des squelettes)."""
+    def lire():
+        page = client.get("/postuler").get_data(as_text=True)
+        d = client.get("/api/postuler/cartes").get_json()
+        return page + d["cartes"] + (d["erreur"] or "")
+    return lire
+
+
 def _client(appli):
     import securite
 

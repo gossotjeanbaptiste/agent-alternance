@@ -103,6 +103,9 @@ def test_page_rapport(client, tableau, tmp_path, monkeypatch):
     assert "Pixelmont" not in html and "Activité des routines" not in html and "Détail des candidatures" not in html
     assert html.index("Bilan chiffré") < html.index("Rapport rédigé par ton modèle")
     assert "Rédiger pour moi" in html and "Rédiger pour l'école" in html
+    # disque : part placée par rotation depuis midi, trait « longueur 101 » (état final ; effets.js le trace) et
+    # reliée à sa ligne de légende par data-k (survol)
+    assert 'data-k="0" transform="rotate(-90' in html and 'stroke-dasharray="100.0 101"' in html and '<li data-k="0"' in html
     assert client.get("/rapport?du=2026-01-01&au=2026-01-31").status_code == 200
 
 

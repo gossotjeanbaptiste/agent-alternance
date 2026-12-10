@@ -193,6 +193,8 @@ REGLAGES = [
     # --- interface
     _r("Interface", A, "interface.theme", "Thème de l'interface", "choix", "système",
        "Système : suit le thème clair ou sombre de Windows.", choix=["système", "clair", "sombre"]),
+    _r("Interface", A, "interface.formes_lumiere", "Formes de lumière en arrière-plan", "oui_non", True,
+       "Halos de couleur qui bougent lentement derrière les pages. Désactive-les pour un fond uni, ou si l'interface rame."),
     _r("Interface", A, "interface.cache_lettres_minutes", "Relecture des lettres de la page À postuler (minutes)", "entier", 5),
     _r("Interface", A, "interface.passages_max", "Passages max d'une routine", "entier", 50),
     _r("Interface", A, "interface.notifier_fin_routine", "Notification Windows à la fin d'une routine", "oui_non",

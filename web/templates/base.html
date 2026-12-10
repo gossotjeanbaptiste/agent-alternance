@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr"{% if theme %} data-theme="{{ theme }}"{% endif %}>
+<html lang="fr"{% if theme %} data-theme="{{ theme }}"{% endif %}{% if sans_lumieres %} data-lumieres="non"{% endif %}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,8 +8,12 @@
 <link rel="icon" href="{{ url_for('static', filename='favicon.ico') }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='pages.css') }}">
+<!-- effets (effets.js) : graphiques en attente de leur apparition ; sans JS, ils s'animent dès le chargement -->
+<!-- --t : même phase des formes de lumière sur chaque page (880 s = un cycle complet des deux couches) -->
+<script>document.documentElement.classList.add("effets"); document.documentElement.style.setProperty("--t", -(Date.now() / 1000 % 880) + "s");</script>
 </head>
-<body>
+<body class="page-{{ page }}">
+<div id="progression" aria-hidden="true"></div>
 <nav>
   <!-- Logo horizontal (static/logo-wide.png, généré par outils/generer_logo.py) ; le texte alt reste pour les lecteurs d'écran -->
   <a href="/" class="marque" title="Tableau de bord"><img src="{{ url_for('static', filename='logo-wide.png') }}" alt="LMAgent" height="40"></a>
@@ -26,9 +30,12 @@
   {% if connecte %}<span class="utilisateur" title="Compte connecté">👤 {{ connecte }}</span><button class="deconnexion" onclick="deconnecter()" title="Se déconnecter ({{ connecte }})">Se déconnecter</button>{% endif %}
   <button class="quitter" onclick="quitter()" title="Arrêter l'interface">⏻ Quitter</button>
 </nav>
+<script>{% include "_onglet.js" %}</script>   {# en ligne : avant le premier affichage, sans téléchargement ni blocage #}
 <main class="{% block largeur %}{% endblock %}">{% block contenu %}{% endblock %}</main>
 <div id="message" class="message"></div>
+<script src="{{ url_for('static', filename='actions.js') }}"></script>
 <script src="{{ url_for('static', filename='app.js') }}"></script>
+<script src="{{ url_for('static', filename='effets.js') }}"></script>
 {% block script %}{% endblock %}
 </body>
 </html>

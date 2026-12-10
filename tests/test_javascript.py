@@ -57,6 +57,11 @@ def test_scripts_des_pages(node, client, tableau, url, tmp_path):
     assert scripts or url in ("/", "/suivi", "/linkedin", "/routines"), "aucun script trouvé"
     for i, code in enumerate(scripts):
         verifier(node, code, f"{url} script {i + 1}", tmp_path)
+    # tous les scripts de la page ensemble, dans l'ordre : un même nom déclaré deux fois (« let regrouper » d'une
+    # page contre la fonction regrouper de groupes.js) arrête le script de la page
+    ordre = re.findall(r'<script(?:[^>]*\bsrc="/static/([^"?]+)[^"]*")?[^>]*>(.*?)</script>', h, re.S)
+    verifier(node, "\n;\n".join((STATIQUES / f).read_text(encoding="utf-8") if f else code for f, code in ordre),
+             f"{url} tous les scripts", tmp_path)
 
 
 def test_champs_reconnus_sur_un_site(node, tmp_path):

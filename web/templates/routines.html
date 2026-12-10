@@ -33,7 +33,7 @@
   <div class="routines-principal">
     <div class="carte avancement" id="avancement">
       <div class="entete-avancement">
-        <h2 id="titre-sortie">Aucune routine en cours</h2>
+        <h2 id="titre-sortie"><span class="os titre" aria-label="Chargement…"></span></h2>   {# squelette jusqu'à la première réponse (routines.js) #}
         <span class="doux" id="av-duree"></span>
         <button id="annuler" style="display:none" onclick="annulerRoutine()"
                 title="Arrête la routine et ses passages suivants ; ce qui est déjà fait reste fait">⛔ Annuler la routine</button>
@@ -50,7 +50,7 @@
         <h2 id="titre-journal" style="margin:0">Journal</h2>
         <label class="doux" style="font-size:13px"><input type="checkbox" id="suivre" checked> suivre la fin</label>
       </div>
-      <pre id="sortie" class="journal-plein"></pre>
+      <pre id="sortie" class="journal-plein squelette-texte" aria-busy="true"><span class="os long"></span><span class="os"></span><span class="os long"></span><span class="os court"></span></pre>
     </div>
   </div>
   <div class="routines-cote">

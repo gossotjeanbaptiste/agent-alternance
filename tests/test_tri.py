@@ -61,21 +61,21 @@ def test_tri_inconnu_ne_casse_rien():
 
 
 # --- page À postuler ---------------------------------------------------------------------------------
-def test_page_a_postuler(client, tableau):
+def test_page_a_postuler(client, tableau, page_postuler):
     ajouter(tableau, **{"Entreprise": "Lba Co", "Statut": LBA, "Lien": "https://lba/1", "Lieu": "12 rue X 69003 Lyon",
                         "Date ajout": date(2026, 11, 12)})
     ajouter(tableau, **{"Entreprise": "Form Co", "Statut": FORMULAIRE, "Lien": "https://f/1", "Lieu": "Bron"})
     ajouter(tableau, **{"Entreprise": "Mail Co", "Statut": "Brouillon", "Email": "rh@mailco.fr"})
-    h = client.get("/postuler").get_data(as_text=True)
+    h = page_postuler()
     assert '<select id="tri"' in h and 'activerTri("tri", "cartes", "tri-postuler")' in h and "tri.js" in h
     assert 'data-type="0" data-date="2026-11-12"' in h and 'data-ville="lyon"' in h
     assert 'data-type="1" data-date=""' in h and 'data-ville="bron"' in h
     assert 'data-type="2"' in h
 
 
-def test_page_a_postuler_une_seule_carte_sans_menu(client, tableau):
+def test_page_a_postuler_une_seule_carte_sans_menu(client, tableau, page_postuler):
     ajouter(tableau, **{"Entreprise": "Seule", "Statut": FORMULAIRE, "Lien": "https://f/1"})
-    assert '<select id="tri"' not in client.get("/postuler").get_data(as_text=True)
+    assert '<select id="tri"' not in page_postuler()
 
 
 # --- page Écartées -----------------------------------------------------------------------------------
@@ -147,11 +147,11 @@ def test_valeurs_des_menus():
     assert filtrer(CARTES_F, "", [])[1] == ["Bron", "Lyon"]            # distinctes et triées
 
 
-def test_barre_de_filtres_sur_les_pages(client, tableau):
+def test_barre_de_filtres_sur_les_pages(client, tableau, page_postuler):
     ajouter(tableau, **{"Entreprise": "Lba Co", "Statut": LBA, "Lien": "https://lba/1", "Lieu": "12 RUE X 69003 LYON",
                         "Source": "La Bonne Alternance (Lyon)", "Poste": "Candidature spontanée"})
     ajouter(tableau, **{"Entreprise": "Mail Co", "Statut": "Brouillon", "Email": "rh@mailco.fr", "Source": "LinkedIn"})
-    h = client.get("/postuler").get_data(as_text=True)
+    h = page_postuler()
     for id_ in ('id="recherche"', 'id="f-type"', 'id="f-source"', 'id="f-ville"', 'id="compte"', 'id="aucun"', "filtres.js"):
         assert id_ in h, id_
     assert 'data-villenom="Lyon" data-source="La Bonne Alternance"' in h          # source sans la ville de recherche
@@ -229,10 +229,42 @@ def test_boutons_recharger_et_memoire_sur_les_trois_pages(client, tableau, sans_
 def test_recharger_relit_les_lettres(client, tableau, sans_outlook):
     import lettres
     lettres.CACHE["quand"] = 10 ** 12          # cache « tout frais » : pas relu sans le bouton
-    client.get("/postuler")
+    client.get("/api/postuler/cartes")
     assert lettres.CACHE["quand"] == 10 ** 12
-    client.get("/postuler?frais=1")
+    client.get("/api/postuler/cartes?frais=1")
     assert lettres.CACHE["quand"] != 10 ** 12
+    assert "chargerCartes(true)" in client.get("/postuler?frais=1").get_data(as_text=True)   # passé aux cartes
+
+
+def test_page_a_postuler_sort_sans_lire_les_brouillons(client, tableau, monkeypatch):
+    """La page sort tout de suite avec des squelettes (au plus 6) : les lettres ne sont lues que par la route des cartes."""
+    import lettres
+    for i in range(8):
+        ajouter(tableau, **{"Entreprise": f"Co {i}", "Statut": FORMULAIRE, "Lien": f"https://f/{i}"})
+    monkeypatch.setattr(lettres, "ajouter_lettres", lambda l: pytest.fail("brouillons lus par la page"))
+    h = client.get("/postuler").get_data(as_text=True)
+    assert h.count('class="carte squelette"') == 6 and 'data-n="8" data-a-trouver="0"' in h and "(8)" in h
+    assert 'class="carte" id="c' not in h and 'id="tri"' in h and 'id="erreur-cartes"' in h
+
+
+def test_route_des_cartes(client, tableau, monkeypatch):
+    import lettres
+    ajouter(tableau, **{"Entreprise": "Form Co", "Statut": FORMULAIRE, "Lien": "https://f/1"})
+    ajouter(tableau, **{"Entreprise": "Mail Co", "Statut": "Brouillon", "Email": "rh@mailco.fr"})
+    monkeypatch.setattr(lettres, "lettres_et_signature", lambda: ({}, ""))
+    lettres.CACHE["note"] = None
+    d = client.get("/api/postuler/cartes").get_json()
+    assert d["ok"] and d["n"] == 2 and d["nb_a_trouver"] == 0 and d["erreur"] is None
+    assert d["cartes"].index("Form Co") < d["cartes"].index("Mail Co")     # même ordre que la page
+    assert d["cartes"].count('class="carte" id="c') == 2 and "<html" not in d["cartes"]
+    lettres.CACHE["note"] = "L'Outlook classique est fermé."
+    assert client.get("/api/postuler/cartes").get_json()["erreur"] == "L'Outlook classique est fermé."
+    lettres.CACHE["note"] = None
+
+
+def test_route_des_cartes_connexion_exigee(anonyme):
+    r = anonyme.get("/api/postuler/cartes")
+    assert r.status_code == 401 and r.get_json()["connexion"]
 
 
 
@@ -297,10 +329,10 @@ def test_ordre_des_groupes():
                                     ["LBA", "Mail", "Formulaire du site", "Autre"]]           # ordre imposé d'abord
 
 
-def test_regroupement_sur_les_deux_pages(client, tableau):
+def test_regroupement_sur_les_deux_pages(client, tableau, page_postuler):
     ajouter(tableau, **{"Entreprise": "Lba Co", "Statut": LBA, "Lieu": "69003 Lyon"})
     ajouter(tableau, **{"Entreprise": "Form Co", "Statut": FORMULAIRE, "Lieu": "Bron"})
-    h = client.get("/postuler").get_data(as_text=True)
+    h = page_postuler()
     assert 'id="groupes"' in h and "groupes.js" in h and 'activerGroupes("groupes", ["cartes"]' in h
     assert 'colonnes: ["typenom"]' in h
     assert 'data-typenom="Candidature La Bonne Alternance"' in h and 'data-typenom="Candidature formulaire entreprise"' in h

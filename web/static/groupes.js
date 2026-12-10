@@ -72,7 +72,7 @@ function majGroupes(boite) {
   boite.querySelectorAll(":scope > .groupe").forEach(g => {
     const cartes = cartesDe(g);
     if (!cartes.length) { g.remove(); return; }
-    const visibles = cartes.filter(c => c.style.display !== "none").length;
+    const visibles = cartes.filter(c => !(typeof estCachee === "function" ? estCachee(c) : c.style.display === "none")).length;
     g.style.display = visibles ? "" : "none";
     g.querySelector(".compte-groupe").textContent = visibles === cartes.length ? cartes.length : visibles + " sur " + cartes.length;
   });

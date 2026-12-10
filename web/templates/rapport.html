@@ -5,16 +5,19 @@
 <div class="disque">
   <svg viewBox="0 0 42 42" role="img" aria-label="{{ total }} {{ unite }}(s)">
     <circle cx="21" cy="21" r="15.9155" class="fond-disque"></circle>
-    {% for p in parts %}
+    {# chaque part part de midi + son début (rotation) ; trait « longueur, 101 » : un seul trait visible sur le tour (101 : rien ne dépasse au début du tracé).
+       effets.js / pages.css : tracé de 0 à sa longueur (stroke-dashoffset de --l à 0), l'une après l'autre ;
+       sans JS, en mouvement réduit et à l'impression, c'est cet état final qui s'affiche. #}
     {% set ecart = 0.8 if parts|length > 1 else 0 %}
-    <circle cx="21" cy="21" r="15.9155" class="trait-{{ p.couleur }}"{% if p.hex %} style="stroke:#{{ p.hex }}"{% endif %}
-            stroke-dasharray="{{ [p.longueur - ecart, 0.3]|max }} {{ 100 - [p.longueur - ecart, 0.3]|max }}"
-            stroke-dashoffset="{{ 25 - p.debut }}"><title>{{ p.nom }} : {{ p.n }} ({{ p.part }} %)</title></circle>
+    {% for p in parts %}{% set l = [p.longueur - ecart, 0.3]|max %}
+    <circle cx="21" cy="21" r="15.9155" class="trait-{{ p.couleur }}" data-k="{{ loop.index0 }}" transform="rotate({{ -90 + p.debut * 3.6 }} 21 21)"
+            style="--l:{{ l }}; --d:{{ p.debut }};{% if p.hex %} stroke:#{{ p.hex }}{% endif %}"
+            stroke-dasharray="{{ l }} 101"><title>{{ p.nom }} : {{ p.n }} ({{ p.part }} %)</title></circle>
     {% endfor %}
     <text x="21" y="22.6" text-anchor="middle" class="total-disque">{{ total }}</text>
   </svg>
   <ul class="legende-disque">
-    {% for p in parts %}<li><span class="pastille serie-{{ p.couleur }}"{% if p.hex %} style="background:#{{ p.hex }}"{% endif %}></span><span class="nom-part">{{ p.nom }}</span><b>{{ p.n }}</b><span class="doux">{{ p.part }} %</span></li>{% endfor %}
+    {% for p in parts %}<li data-k="{{ loop.index0 }}" style="--k:{{ loop.index0 }}"><span class="pastille serie-{{ p.couleur }}"{% if p.hex %} style="background:#{{ p.hex }}"{% endif %}></span><span class="nom-part">{{ p.nom }}</span><b>{{ p.n }}</b><span class="doux">{{ p.part }} %</span></li>{% endfor %}
   </ul>
 </div>
 {% else %}<p class="doux">Aucune sur la période.</p>{% endif %}
@@ -88,6 +91,7 @@
   <p class="doux" style="font-size:13px">Sur la période choisie ci-dessus. Le modèle local (la tour, sinon ce PC) écrit à partir de ces chiffres,
     du contenu des réponses et de ton profil ; tout reste chez toi, le modèle est déchargé ensuite.</p>
   <p id="etat-ia" class="doux"></p>
+  <div id="squelette-ia" class="squelette-texte" hidden><span class="os titre"></span><span class="os long"></span><span class="os"></span><span class="os long"></span><span class="os court"></span></div>
   {% if ia %}
   <div class="rapport-ia">{% if ia_infos %}<p class="doux">{{ ia_infos.libelle }}</p>{% endif %}{{ ia_html }}</div>
   <textarea id="texte-ia" hidden>{{ ia_texte }}</textarea>
@@ -112,13 +116,18 @@ async function redigerIA(type) {
 async function suivreIA() {   // la page se recharge sur le nouveau rapport quand le modèle a fini
   const boutons = [document.getElementById("bouton-ia"), document.getElementById("bouton-ecole")];
   const etat = document.getElementById("etat-ia");
+  const squelette = document.getElementById("squelette-ia"), carte = etat.closest(".carte");
+  const travaille = oui => { squelette.hidden = !oui; carte.classList.toggle("travaille", oui); };   // la rédaction se voit
   boutons.forEach(b => b.disabled = true);
+  let echecs = 0;
   while (true) {
     let e;
-    try { e = await (await fetch("/api/rapport/etat", {cache: "no-store"})).json(); } catch (x) { e = {etat: "en cours", message: "…"}; }
+    try { e = await (await fetch("/api/rapport/etat", {cache: "no-store"})).json(); echecs = 0; }
+    catch (x) { e = ++echecs < 3 ? {etat: "en cours", message: "…"} : {etat: "erreur", message: "L'interface ne répond plus : recharge la page pour voir où en est la rédaction."}; }
     etat.textContent = e.etat === "en cours" ? "⏳ " + e.message : "";
+    travaille(e.etat === "en cours");
     if (e.etat === "fini") { choisirIA(e.fichier); return; }
-    if (e.etat !== "en cours") {
+    if (e.etat !== "en cours") {      // jamais d'indicateur sans fin : le message d'erreur à la place
       if (e.etat === "erreur") annoncer(e.message, true);
       boutons.forEach(b => b.disabled = false);
       return;

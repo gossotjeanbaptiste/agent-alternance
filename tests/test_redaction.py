@@ -100,12 +100,12 @@ def test_modele_injoignable(client, tableau, modele, monkeypatch):
     assert modele["decharge"] == 1 and not redaction.VERROU.locked()       # tout est relâché
 
 
-def test_bouton_sur_la_page(client, tableau, monkeypatch):
+def test_bouton_sur_la_page(client, tableau, monkeypatch, page_postuler):
     monkeypatch.setattr(lettres, "lettres_et_signature", lambda: (reponses.lettres(), ""))
     ajouter(tableau, **{"Entreprise": "Spont", "Statut": LBA, "Poste": "Candidature spontanée", "Lien": "https://lba/s"})
     ajouter(tableau, **{"Entreprise": "Complet", "Statut": LBA, "Lien": "https://lba/c"})
     reponses.enregistrer("https://lba/c", {"lettre": "L", "motivations": "M"})
-    h = client.get("/postuler").get_data(as_text=True)
+    h = page_postuler()
     assert h.count("✍️ Écrire ce qui manque (") == 1
     assert "✍️ Écrire ce qui manque (la lettre et les réponses)" in h
     assert "python alternance" not in h                                        # plus de ligne de commande
@@ -148,10 +148,10 @@ def test_regenerer_refuse_si_le_brouillon_existe_ou_mauvais_statut(client, table
     assert r.status_code == 400 and not boite.deposes and not faux_modele.consignes
 
 
-def test_bouton_regenerer_seulement_sans_brouillon(client, tableau, monkeypatch):
+def test_bouton_regenerer_seulement_sans_brouillon(client, tableau, monkeypatch, page_postuler):
     ajouter(tableau, **{"Entreprise": "Pixelo", "Statut": "Brouillon", "Email": "rh@pixelo.fr"})
     monkeypatch.setattr(lettres, "lettres_et_signature", lambda: ({}, ""))
     monkeypatch.setitem(lettres.CACHE, "note", None)   # « Outlook fermé » laissé par un autre test : bouton caché
-    assert "regenererBrouillon(this" in client.get("/postuler").get_data(as_text=True)
+    assert "regenererBrouillon(this" in page_postuler()
     monkeypatch.setitem(lettres.CACHE, "note", "L'Outlook classique est fermé.")
-    assert "regenererBrouillon(this" not in client.get("/postuler").get_data(as_text=True)   # Outlook fermé : caché
+    assert "regenererBrouillon(this" not in page_postuler()   # Outlook fermé : caché
