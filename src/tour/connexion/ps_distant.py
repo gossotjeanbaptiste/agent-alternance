@@ -8,7 +8,7 @@ def ps_distant(script, timeout=90):
     cible = tour._cible_ssh()
     if not cible:
         return None
-    code = base64.b64encode(script.encode("utf-16-le")).decode()
+    code = base64.b64encode((tour.connexion.UTF8 + "\n" + script).encode("utf-16-le")).decode()
     try:
         return tour._ssh_brut(cible, f"powershell -NoProfile -EncodedCommand {code}", timeout=timeout)
     except subprocess.TimeoutExpired:

@@ -120,3 +120,31 @@ class TestSessionAvantLmstudio:
     def test_avec_session_ou_inconnue_on_essaie(self, tour_fermee, windows):
         tour_fermee["windows"] = windows
         assert tour.demarrer_serveur(log=lambda m: None) is True and tour_fermee["ouvert"] == [1]
+
+
+@pytest.mark.parametrize("octets, attendu", [
+    ("Un arrêt du système a déjà été programmé.(1190)".encode("utf-8"), "Un arrêt du système a déjà été programmé.(1190)"),
+    # cas réel : shutdown.exe écrit dans la page de code de la console (cp850), lu en UTF-8 il donnait « arr�t »
+    ("Un arrêt du système a déjà été programmé.(1190)".encode("cp850"), "Un arrêt du système a déjà été programmé.(1190)"),
+    (b"", ""), (None, ""), ("déjà du texte", "déjà du texte")])
+def test_sortie_de_la_tour_lisible(octets, attendu):
+    assert tour.connexion._decoder(octets) == attendu
+
+
+def test_commandes_powershell_en_utf8(monkeypatch):
+    vu = []
+    sortie = "Un arrêt du système a déjà été programmé.(1190)".encode("cp850")
+    monkeypatch.setattr(tour, "_cible_ssh", lambda: "utilisateur@nom-de-la-tour")
+    monkeypatch.setattr(subprocess, "run", lambda args, **k: vu.append((args, k)) or subprocess.CompletedProcess(
+        args, 1, stdout=b"", stderr=sortie))
+    r = tour.ssh("shutdown /s /t 10")
+    assert r.stderr == "Un arrêt du système a déjà été programmé.(1190)"
+    assert tour.connexion.UTF8 in vu[0][0][-1] and "text" not in vu[0][1]
+
+
+def test_arret_deja_programme_n_est_pas_un_echec(monkeypatch):
+    """Arrêt demandé alors qu'un autre est déjà programmé (bouton Éteindre puis Quitter) : pas un échec."""
+    dit = []
+    monkeypatch.setattr(tour, "ssh", lambda c, timeout=20: resultat(stderr="Un arrêt du système a déjà été programmé.(1190)", code=1))
+    assert tour.eteindre(delai=10, log=dit.append) is True
+    assert dit == ["   ✅ Un arrêt de la tour est déjà programmé"]

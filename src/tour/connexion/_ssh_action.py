@@ -13,6 +13,9 @@ def _ssh_action(commande_ps, quoi, log=connexion._print):
     if r.returncode == 0:
         log(f"   ✅ {quoi}")
         return True
+    if "(1190)" in err or "(1190)" in (r.stdout or ""):     # shutdown : un arrêt est déjà programmé
+        log("   ✅ Un arrêt de la tour est déjà programmé")
+        return True
     if r.returncode == 255 and ("closed" in err or "reset" in err):  # la tour s'endort / s'éteint
         log(f"   ✅ {quoi} (la connexion s'est coupée, c'est normal)")
         return True
