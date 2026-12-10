@@ -80,3 +80,43 @@ class TestOuvrirLmstudio:
         messages = []
         assert not tour.ouvrir_lmstudio_tour(log=messages.append)
         assert "pas de réponse SSH" in messages[-1]
+
+
+@pytest.mark.parametrize("sortie, attendu", [
+    (None, None), ("", None),
+    ("SESSION=TOUR\\moi\nMAJ=False", {"session": True, "maj": False}),
+    ("SESSION=TOUR\\moi\r\nMAJ=True\r\n", {"session": True, "maj": True}),       # mise à jour qui attend l'arrêt
+    ("SESSION=\nMAJ=False", {"session": False, "maj": False}),                    # personne de connecté
+])
+def test_lire_etat_windows(sortie, attendu):
+    assert tour.lire_etat_windows(sortie) == attendu
+
+
+def test_etat_windows_lecture_seule(monkeypatch):
+    vu = []
+    monkeypatch.setattr(tour, "ps_distant", lambda script, timeout=90: vu.append(script) or resultat("SESSION=\nMAJ=True"))
+    assert tour.etat_windows() == {"session": False, "maj": True}
+    assert "RebootRequired" in vu[0] and "RebootPending" in vu[0] and "Win32_ComputerSystem" in vu[0]
+    assert not any(m in vu[0] for m in ("Set-", "Remove-", "New-", "Restart", "shutdown"))
+
+
+class TestSessionAvantLmstudio:
+    """LM Studio ne s'ouvre que dans une session Windows : sans elle, le dire tout de suite au lieu d'attendre l'échec."""
+    @pytest.fixture
+    def tour_fermee(self, monkeypatch):
+        vu = {"ouvert": [], "windows": {"session": False, "maj": False}}
+        monkeypatch.setattr(tour, "_cible_ssh", lambda: "utilisateur@nom-de-la-tour")
+        monkeypatch.setattr(tour, "lmstudio_ouvert_tour", lambda: False)
+        monkeypatch.setattr(tour, "etat_windows", lambda timeout=20: vu["windows"])
+        monkeypatch.setattr(tour, "ouvrir_lmstudio_tour", lambda log: vu["ouvert"].append(1) or True)
+        return vu
+
+    def test_sans_session_rien_n_est_lance(self, tour_fermee):
+        messages = []
+        assert tour.demarrer_serveur(log=messages.append) is False and tour_fermee["ouvert"] == []
+        assert "aucune session Windows n'est ouverte" in messages[-1] and "mise à jour de Windows" in messages[-1]
+
+    @pytest.mark.parametrize("windows", [{"session": True, "maj": False}, None])     # ouverte, ou pas de réponse
+    def test_avec_session_ou_inconnue_on_essaie(self, tour_fermee, windows):
+        tour_fermee["windows"] = windows
+        assert tour.demarrer_serveur(log=lambda m: None) is True and tour_fermee["ouvert"] == [1]

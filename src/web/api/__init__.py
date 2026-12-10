@@ -38,6 +38,7 @@ from .etat_mise_a_jour import etat_mise_a_jour  # noqa: E402,F401
 from .quitter import quitter  # noqa: E402,F401
 from .arret import arret  # noqa: E402,F401
 from .veille_proposee import veille_proposee  # noqa: E402,F401
+from .maj_tour_en_attente import maj_tour_en_attente  # noqa: E402,F401
 from .annuler_routine import annuler_routine  # noqa: E402,F401
 from .lancer_routine import lancer_routine  # noqa: E402,F401
 from .retirer_de_la_file import retirer_de_la_file  # noqa: E402,F401

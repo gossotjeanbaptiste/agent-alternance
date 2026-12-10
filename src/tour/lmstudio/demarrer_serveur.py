@@ -10,6 +10,10 @@ def demarrer_serveur(log=lmstudio._print):
         log("   ❌ Impossible de joindre la tour en SSH pour démarrer LM Studio")
         return False
     if not tour.lmstudio_ouvert_tour():  # appli fermée : on l'ouvre dans ta session
+        w = tour.etat_windows()
+        if w and not w["session"]:       # dit tout de suite au lieu d'attendre l'échec (~90 s)
+            log(f"   ❌ Impossible d'ouvrir LM Studio sur la tour : {tour.SANS_SESSION}")
+            return False
         ok = tour.ouvrir_lmstudio_tour(log)
         tour.LMSTUDIO_OUVERT_PAR_SCRIPT = ok
         return ok

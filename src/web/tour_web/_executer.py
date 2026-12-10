@@ -13,6 +13,10 @@ def _executer(nom):
             tour_web.tour.demarrer_serveur(log=log)
         elif nom == "veille":
             tour_web.tour.veille(log=log)
+        elif nom == "eteindre":
+            tour_web._eteindre(log)
+        elif nom == "annuler_arret" and tour_web.tour.annuler(log=log):
+            tour_web.ETAT["arret"] = None
         elif nom == "fermer_lmstudio":
             tour_web.tour.LMSTUDIO_OUVERT_PAR_SCRIPT = True
             tour_web.tour.fermer_lmstudio_si_ouvert(log=log)

@@ -9,6 +9,9 @@
     <div class="etat"><span class="point" id="p-ssh"></span> Accès à distance (Tailscale)</div>
     <div class="etat"><span class="point" id="p-ssh_lan"></span> Accès par le réseau local</div>
     <div class="etat"><span class="point" id="p-tailscale"></span> Tailscale sur ce PC</div>
+    <div class="etat"><span class="point" id="p-session"></span> Session Windows ouverte sur la tour</div>
+    <p class="doux" id="sans-session" hidden>Ouvre ta session sur la tour (elle peut rester verrouillée) : sans elle,
+      LM Studio ne peut pas s'y lancer. Ça arrive souvent après une mise à jour de Windows.</p>
   </div>
   <div class="carte">
     <h2>Actions</h2>
@@ -17,22 +20,40 @@
       <button onclick="agir('serveur')">▶️ Démarrer LM Studio</button>
       <button onclick="agir('fermer_lmstudio', 'Fermer LM Studio sur la tour ?')">🛑 Fermer LM Studio</button>
       <button onclick="agir('veille', 'Mettre la tour en veille ? (tu l\'utilises peut-être en ce moment)')">😴 Mettre en veille</button>
+      <button onclick="eteindre()">⏻ Éteindre la tour</button>
+      <button id="annuler-arret" onclick="agir('annuler_arret')" hidden>✋ Annuler l'arrêt</button>
     </div>
+    <p class="doux" id="aide-arret"></p>
+    <p class="doux" id="maj-attente" hidden></p>
   </div>
 </div>
 <div class="carte"><h2>Dernière action</h2><pre id="messages">—</pre></div>
 {% endblock %}
 {% block script %}
 <script>
-let t = null;
+let t = null, dernier = {};
 async function actualiser() {
-  const r = await (await fetch("/api/tour")).json();
+  const r = dernier = await (await fetch("/api/tour")).json();
   for (const [k, v] of Object.entries(r.etat || {})) {
-    const p = document.getElementById("p-" + k); if (p) p.classList.toggle("vert", v);
+    const p = document.getElementById("p-" + k); if (p) p.classList.toggle("vert", v === true);
   }
+  document.getElementById("sans-session").hidden = r.etat.session !== false;      // inconnue (tour éteinte) : rien
+  document.getElementById("aide-arret").textContent = r.aide || "";
+  const maj = document.getElementById("maj-attente");
+  maj.hidden = !r.etat.maj; maj.textContent = "⚠️ " + (r.maj || "");
+  const annuler = document.getElementById("annuler-arret");
+  annuler.hidden = !r.arret_dans;
+  annuler.textContent = "✋ Annuler l'arrêt (dans " + r.arret_dans + " s)";
   if (r.messages.length) document.getElementById("messages").textContent = r.messages.join("\n");
   clearTimeout(t);
-  t = setTimeout(actualiser, r.action ? 2000 : 15000);
+  t = setTimeout(actualiser, r.action || r.arret_dans ? 2000 : 15000);
+}
+// mêmes protections qu'en quittant (routine en cours, carte graphique occupée) : vérifiées par le serveur
+async function eteindre() {
+  const detail = [dernier.aide, dernier.etat && dernier.etat.maj ? "⚠️ " + dernier.maj : "",
+                  "LM Studio y est fermé avant ; l'arrêt reste annulable pendant une minute."].filter(Boolean).join(" ");
+  if (!await fenetre("Éteindre la tour ?", detail, { oui: "⏻ Éteindre", non: "Annuler" })) return;
+  agir("eteindre");
 }
 async function agir(nom, question) {
   if (question && !await demanderOuiNon(question)) return;

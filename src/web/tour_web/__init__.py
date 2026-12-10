@@ -9,11 +9,13 @@ try:
 except Exception:
     tour = None
 
-ACTIONS = ("reveiller", "serveur", "veille", "fermer_lmstudio")
-ETAT = {"action": None, "messages": []}
+ACTIONS = ("reveiller", "serveur", "veille", "fermer_lmstudio", "eteindre", "annuler_arret")
+ETAT = {"action": None, "messages": [], "arret": None}   # arret : heure prévue de l'arrêt (bouton Éteindre), annulable
+DELAI_ARRET = 60           # s entre « Éteindre » et l'arrêt de la tour
 
 # une fonction par fichier ; ré-exportées ici : appeler et remplacer (tests) par tour_web.nom
 from .disponible import disponible  # noqa: E402,F401
 from .etat import etat  # noqa: E402,F401
 from .lancer_action import lancer_action  # noqa: E402,F401
 from ._executer import _executer  # noqa: E402,F401
+from ._eteindre import _eteindre  # noqa: E402,F401

@@ -23,7 +23,8 @@ fonction se remplace, dans les tests, à un seul endroit) :
     config.py        réglages de la tour (config.json, avec des valeurs par défaut)
     connexion/       connexion SSH (Tailscale, sinon réseau local), scripts PowerShell à distance
     lmstudio/        LM Studio sur la tour : ouvert ?, ouverture dans la session, serveur, fermeture
-    diagnostic/      pourquoi LM Studio ne démarre pas (lecture seule) et erreurs PowerShell lisibles
+    diagnostic/      pourquoi LM Studio ne démarre pas, session Windows ouverte ?, mise à jour en attente ? (lecture
+                     seule) et erreurs PowerShell lisibles
     reseau/          Tailscale, Wake-on-LAN, réveil complet
     gpu/             carte graphique déjà occupée (jeu…) ?
     alimentation/    veille, arrêt, redémarrage
@@ -40,10 +41,12 @@ from ._print import _print  # noqa: E402,F401
 
 LMSTUDIO_OUVERT_PAR_SCRIPT = False  # True si LM Studio était fermé sur la tour et que le script l'a ouvert
 TACHE_LMSTUDIO = "lm_agent_lmstudio"
+SANS_SESSION = ("aucune session Windows n'est ouverte sur la tour : LM Studio ne peut pas s'y lancer. Ouvre ta "
+                "session sur la tour (elle peut rester verrouillée) ; souvent après une mise à jour de Windows.")
 TAILSCALE_LOCAL = T.get("tailscale_local") or r"C:\Program Files\Tailscale\tailscale.exe"
 
 from .connexion import _cible_ssh, _port_ouvert, _ssh_action, _ssh_brut, ps_distant, ssh, ssh_lan_ok, ssh_ok  # noqa: E402
-from .diagnostic import diagnostic_lmstudio, erreur_powershell, lire_diagnostic  # noqa: E402
+from .diagnostic import diagnostic_lmstudio, erreur_powershell, etat_windows, lire_diagnostic, lire_etat_windows  # noqa: E402
 from .lmstudio import (demarrer_serveur, fermer_lmstudio_si_ouvert, lmstudio_ok, lmstudio_ouvert_tour,  # noqa: E402
                        modele_charge, ouvrir_lmstudio_tour)
 from .reseau import relancer_tailscale_tour, reveiller, tailscale_local, wake_on_lan  # noqa: E402
