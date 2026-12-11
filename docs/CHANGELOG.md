@@ -5,6 +5,8 @@ Les mentions « tour » ne concernent que la version avec la tour (branche `main
 
 ## À venir (pas encore publié)
 
+- Licence : noms des auteurs (Jean-Baptiste GOSSOT, à l'origine du projet, et Ethan WISS).
+
 ## 1.9 — une interface plus vivante
 
 - **1.9.3** (11/12/2026) — LMAgent passe sous licence PolyForm Noncommercial 1.0.0 : libre pour un usage non commercial

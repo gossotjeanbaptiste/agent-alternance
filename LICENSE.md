@@ -72,4 +72,5 @@ The **licensor** is the individual or entity offering these terms, and the **sof
 
 **Use** means anything you do with the software requiring one of your licenses.
 
-Required Notice: Copyright (c) 2026 gossotjeanbaptiste (https://github.com/gossotjeanbaptiste/agent-alternance)
+Required Notice: Copyright (c) 2026 Jean-Baptiste GOSSOT and Ethan WISS (https://github.com/gossotjeanbaptiste/agent-alternance)
+Required Notice: LMAgent was originally conceived and started by Jean-Baptiste GOSSOT.

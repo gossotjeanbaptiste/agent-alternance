@@ -73,8 +73,9 @@ où en est le projet.
 - **Remplacements de texte** : passer par l'outil Edit ou un script Python écrit dans un fichier (un heredoc bash mange
   les antislashs et casse le code Python ou les chemins Windows).
 
-- **Licence** : PolyForm Noncommercial 1.0.0 (`LICENSE.md` à la racine : texte officiel tel quel, puis la ligne
-  « Required Notice » ; copiée dans l'installeur par `LMAgent.spec`, section « 10. Licence » du README). Ne pas modifier
+- **Licence** : PolyForm Noncommercial 1.0.0 (`LICENSE.md` à la racine : texte officiel tel quel, puis les
+  lignes « Required Notice » : auteurs Jean-Baptiste GOSSOT et Ethan WISS, projet imaginé par Jean-Baptiste GOSSOT —
+  vrais noms voulus par les auteurs le 11/12/2026, à ne pas anonymiser ni signaler ; copiée dans l'installeur par `LMAgent.spec`, section « 10. Licence » du README). Ne pas modifier
   le texte de la licence ; une dépendance ajoutée doit avoir une licence compatible avec une distribution non commerciale.
 
 ## Où est quoi
