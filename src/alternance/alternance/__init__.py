@@ -25,7 +25,7 @@ import commun  # noqa: E402
 import reglages  # noqa: E402
 from candidatures import nouvelles_candidatures  # noqa: E402
 from commun import CFG, P, agent, say  # noqa: E402
-from messagerie import nom_messagerie, ouvrir  # noqa: E402
+from messagerie import MessagerieSurveillee, nom_messagerie, ouvrir  # noqa: E402
 from suivi import mettre_a_jour  # noqa: E402
 from tableau import Suivi  # noqa: E402
 

@@ -197,6 +197,9 @@ REGLAGES = [
        "Halos de couleur qui bougent lentement derrière les pages. Désactive-les pour un fond uni, ou si l'interface rame."),
     _r("Interface", A, "interface.cache_lettres_minutes", "Relecture des lettres de la page À postuler (minutes)", "entier", 5),
     _r("Interface", A, "interface.passages_max", "Passages max d'une routine", "entier", 50),
+    _r("Interface", A, "interface.empecher_veille", "Empêcher la mise en veille du PC pendant une routine", "oui_non",
+       True, "Windows ne met pas le PC en veille pour inactivité tant qu'une routine tourne (sur batterie, il peut "
+       "s'endormir dès qu'on débranche le chargeur). Fermer le capot l'endort quand même."),
     _r("Interface", A, "interface.notifier_fin_routine", "Notification Windows à la fin d'une routine", "oui_non",
        True, "Envoyée par l'icône de LMAgent près de l'horloge, gardée dans le centre de notifications ; aucun "
        "onglet ni autorisation du navigateur nécessaire. En mode « Ne pas déranger », seule la bannière est cachée."),

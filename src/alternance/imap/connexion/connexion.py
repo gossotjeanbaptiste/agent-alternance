@@ -33,7 +33,7 @@ class Connexion:
                 break
             except OSError as e:   # pas d'Internet (serveur introuvable), coupure, délai dépassé
                 if essai == connexion.ESSAIS_RESEAU:
-                    raise SystemExit(f"❌ Pas d'accès à {c['serveur']} ({e}) : vérifie ta connexion Internet "
+                    raise connexion.Injoignable(f"❌ Pas d'accès à {c['serveur']} ({e}) : vérifie ta connexion Internet "
                                      "puis relance la routine.")
                 connexion.say(f"   🔌 {c['serveur']} injoignable ({e}) : nouvel essai dans {connexion.PAUSE_RESEAU} s "
                     f"({essai}/{connexion.ESSAIS_RESEAU - 1})...")
@@ -44,6 +44,13 @@ class Connexion:
             raise SystemExit(f"❌ Connexion refusée par {c['serveur']} ({e}). Pour Gmail : utilise un "
                              "« mot de passe d'application » (pas ton mot de passe normal), et active IMAP.")
         self._selectionne = None
+
+    def en_vie(self):
+        """Le serveur répond (sinon une routine se met en pause : messagerie.MessagerieSurveillee)."""
+        try:
+            return self.cx.noop()[0] == "OK"
+        except Exception:
+            return False
 
     def _avec_reprise(self, action):
         """Exécute action() ; si le serveur a coupé la connexion (Gmail ferme celles qui restent

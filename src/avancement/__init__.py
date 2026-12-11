@@ -13,6 +13,7 @@ Toute erreur est ignorée : l'avancement ne doit jamais gêner la routine.
 
 VERROU = None   # verrou « une seule routine à la fois », gardé par la routine en cours (attendre_son_tour)
 ATTENTE_VERROU_S = 30
+CODE_MESSAGERIE = 3    # code de sortie d'une routine arrêtée faute de messagerie (messagerie.MessagerieSurveillee)
 import time  # noqa: E402,F401  (avancement.time.sleep remplacé dans les tests)
 PROCESSUS = ("lmagent.exe", "python.exe", "pythonw.exe", "py.exe")   # ce qui peut faire tourner une routine
 

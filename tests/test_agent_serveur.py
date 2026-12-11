@@ -94,7 +94,8 @@ def test_modele_propre_a_chaque_serveur(monkeypatch):
             raise ConnectionResetError("tour coupée")
         import io
         return io.BytesIO(b'{"choices": [{"message": {"content": "ok"}}]}')
-    monkeypatch.setattr(serveur.urllib.request, "urlopen", urlopen)
+    monkeypatch.setattr(serveur, "ouvrir_surveille", urlopen)
+    monkeypatch.setattr(agent, "_reachable", lambda url: False)     # tour partie : pas de redemande
     assert agent.post_chat({"model": "google/gemma-4-12b-qat", "messages": []})["content"] == "ok"
     assert envoyes == ["google/gemma-4-12b-qat", "qwen/qwen3.5-9b"] and charges == ["qwen/qwen3.5-9b"]
 

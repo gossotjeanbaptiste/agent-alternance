@@ -31,6 +31,7 @@ from .preparer_sortie import preparer_sortie  # noqa: E402,F401
 from .commande_soi import commande_soi  # noqa: E402,F401
 from ._valeur import _valeur  # noqa: E402,F401
 from ._fichier_de_sortie import _fichier_de_sortie  # noqa: E402,F401
+from ._garder_eveille import _garder_eveille  # noqa: E402,F401
 from .routine import routine  # noqa: E402,F401
 from ._routine import _routine  # noqa: E402,F401
 from .script import script  # noqa: E402,F401

@@ -168,7 +168,8 @@ def requetes(monkeypatch):
         if len(vu["corps"]) == 1:
             raise urllib.error.URLError("connexion coupée")
         return Reponse(json.dumps({"choices": [{"message": {"content": "ok"}}]}).encode())
-    monkeypatch.setattr(agent.serveur.urllib.request, "urlopen", urlopen)
+    monkeypatch.setattr(agent.serveur, "ouvrir_surveille", urlopen)
+    monkeypatch.setattr(agent, "_reachable", lambda url: False)     # serveur parti : pas de redemande
     monkeypatch.setattr(agent, "ECARTES", ["tour"] if hasattr(agent, "_charger_distant") else [])
     monkeypatch.setattr(agent, "SERVEUR", "ce PC (NPU Intel)")
     monkeypatch.setattr(agent, "BASE_URL", "http://127.0.0.1:8771/v3")

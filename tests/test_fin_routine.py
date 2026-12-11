@@ -171,6 +171,10 @@ class TestNotificationWindows:
         a, b = {**EN_COURS, "lancement": "09:00"}, {**EN_COURS, "nom": "Relances", "lancement": "09:20"}
         assert suite(a, b)[0][1] == "Routine terminée : Recherche (« Relances » démarre)"
 
+    def test_probleme_de_messagerie_annonce(self, suite):
+        texte = suite(EN_COURS, {**FINIE, "code": 3})[0][1]
+        assert texte.startswith("Routine arrêtée : problème de messagerie détecté")
+
     def test_reglage_coupe_rien_envoye(self, suite):
         textes, envoyees = suite(EN_COURS, {**FINIE, "notifier": False})
         assert textes[1] == "Routine terminée : Recherche" and envoyees == []

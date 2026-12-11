@@ -7,6 +7,9 @@ Les mentions « tour » ne concernent que la version avec la tour (branche `main
 
 ## 1.9 — une interface plus vivante
 
+- **1.9.2** (11/12/2026) — Routines plus solides : si Outlook plante ou que la connexion à Gmail / IMAP coupe, la routine
+  attend que la messagerie revienne, sinon s'arrête avec « Problème de messagerie détecté » et quoi faire ; le PC ne se met
+  plus en veille pendant une routine ; (tour) réponse perdue pendant une veille du PC redemandée à la tour.
 - **1.9.1** (10/12/2026) — (tour) En quittant, la question n'est posée que si la tour est allumée, avec trois choix : veille, extinction ou la laisser allumée (mise à jour de Windows en attente signalée) ; page Tour :
   bouton « Éteindre la tour » annulable et voyant « Session Windows ouverte » ; messages de la tour lisibles (accents corrigés).
 - **1.9.0** (10/12/2026) — Interface plus vivante : fond lumineux (désactivable dans Paramètres), cartes en verre, pages qui entrent en cascade, onglet actif et catégories de Paramètres qui glissent, graphiques et disques du Rapport qui se dessinent, boutons et imports qui montrent qu'ils travaillent ;

@@ -1,3 +1,4 @@
+import avancement
 import routines
 
 
@@ -17,6 +18,8 @@ def annoncer_fin():
         texte = f"Routine terminée : {nom}"                  # code de sortie inconnu ici
     elif r["annulee"]:
         texte = f"Routine annulée : {nom}"
+    elif r["code"] == avancement.CODE_MESSAGERIE:
+        texte = f"Routine arrêtée : problème de messagerie détecté ({nom}). Le journal dit quoi faire."
     elif r["code"] not in (None, 0):
         texte = f"Routine terminée avec une erreur : {nom}"
     else:
