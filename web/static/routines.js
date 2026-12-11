@@ -23,7 +23,8 @@ function afficherAvancement(r) {
   document.getElementById("avancement").classList.toggle("actif", enCours);
   if (!r.nom) return;
   const etat = r.en_cours ? "⏳ en cours" : r.annulee ? "⛔ annulée"
-    : (r.code === 0 ? "✅ terminée" : "❌ terminée avec une erreur (code " + r.code + ")");
+    : r.code === 0 ? "✅ terminée" : r.code === 3 ? "❌ arrêtée : problème de messagerie (le journal dit quoi faire)"
+    : "❌ terminée avec une erreur (code " + r.code + ")";
   document.getElementById("titre-sortie").textContent = r.nom + " — " + etat;
   debutRoutine = r.en_cours && a && a.debut ? new Date(a.debut).getTime() : null;
   if (!debutRoutine) document.getElementById("av-duree").textContent = r.debut ? "lancée à " + r.debut : "";

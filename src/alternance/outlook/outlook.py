@@ -47,6 +47,13 @@ class Outlook:
         except Exception:
             return ""
 
+    def en_vie(self):
+        """Outlook tourne et répond (sinon une routine se met en pause : messagerie.MessagerieSurveillee)."""
+        try:
+            return outlook._outlook_lance() and self.ns.GetDefaultFolder(6) is not None
+        except Exception:
+            return False
+
     def mes_adresses(self):
         """Adresses de tes comptes Outlook : un mail reçu qui vient de l'une d'elles n'est pas une réponse."""
         res = set()

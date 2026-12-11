@@ -71,6 +71,25 @@ class TestRoutine:
         monkeypatch.setattr(lmagent.subprocess, "call", lambda cmd, **k: next(codes))
         assert lmagent.routine(["--routine", "tout", "--fois", "3"]) == 2
 
+    def test_probleme_de_messagerie_arrete_les_passages(self, monkeypatch):
+        import avancement
+        lances = []
+        monkeypatch.setattr(lmagent.subprocess, "call", lambda cmd, **k: lances.append(cmd) or avancement.CODE_MESSAGERIE)
+        assert lmagent.routine(["--routine", "recherche", "--fois", "3"]) == avancement.CODE_MESSAGERIE
+        assert len(lances) == 1
+
+    def test_arret_messagerie_dans_ce_processus_code_note(self, monkeypatch):
+        import avancement
+        notes = []
+        mod = types.ModuleType("alternance")
+        mod.main = lambda mode: (_ for _ in ()).throw(SystemExit(avancement.CODE_MESSAGERIE))
+        monkeypatch.setitem(sys.modules, "alternance", mod)
+        monkeypatch.setattr(sys, "argv", list(sys.argv))
+        monkeypatch.setattr(avancement, "finir", lambda code: notes.append(code))
+        with pytest.raises(SystemExit):
+            lmagent.routine(["--routine", "recherche"])
+        assert notes == [avancement.CODE_MESSAGERIE]
+
     def test_essai_transmis_a_chaque_passage(self, monkeypatch):
         lances = []
         monkeypatch.setattr(lmagent.subprocess, "call", lambda cmd, **k: lances.append(cmd) or 0)

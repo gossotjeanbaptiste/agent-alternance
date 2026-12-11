@@ -4,23 +4,22 @@ import lmagent
 
 def _routine(nom, fois, essai):
     if fois > 1:  # chaque passage dans un processus neuf (comme un lancement manuel)
-        import os
-        import boucle
-        code = 0
-        sortie = lmagent._fichier_de_sortie()
-        ident = os.getpid()
+        import os, boucle, avancement
+        code, sortie, ident = 0, lmagent._fichier_de_sortie(), os.getpid()
         try:
-            import avancement
             for i in range(fois):
                 print(f"\n===== Passage {i + 1}/{fois} =====\n", flush=True)
                 avancement.passage(i + 1, fois)
                 # le passage écrit dans le MÊME fichier ouvert que la boucle (sinon chacun écrit à sa propre position
                 # et les repères « Passage N » écrasent le début du journal) ; modèle et LM Studio restent ouverts
                 # jusqu'au dernier passage (src/boucle/)
-                code = lmagent.subprocess.call(lmagent.commande_soi() + ["--routine", nom] + essai, stdout=sortie,
+                r = lmagent.subprocess.call(lmagent.commande_soi() + ["--routine", nom] + essai, stdout=sortie,
                                        stderr=lmagent.subprocess.STDOUT if sortie else None,
-                                       env=boucle.environnement(ident, i + 1, fois)) or code
+                                       env=boucle.environnement(ident, i + 1, fois))
+                code = r or code
                 sys.stdout.flush()
+                if r == avancement.CODE_MESSAGERIE:   # messagerie hors service : les passages suivants n'y feraient rien
+                    break
         finally:
             boucle.nettoyer(ident)
         return code

@@ -16,7 +16,7 @@ def main(mode=None):
     suivi = alternance.Suivi(commun.chemin_tableau())
     alternance._armer_garde()
     commun.etape(f"Ouverture de {alternance.nom_messagerie()}")
-    ol = alternance.ouvrir()
+    ol = alternance.MessagerieSurveillee(alternance.ouvrir)   # Outlook planté, connexion coupée : pause, puis reprise
     # le modèle n'est chargé qu'une fois la messagerie ouverte : sans Internet, on s'arrête avant de l'attendre
     commun.etape("Préparation du modèle", "la tour si elle est disponible, sinon ce PC")
     alternance.agent.ensure_server()

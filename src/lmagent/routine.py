@@ -18,9 +18,14 @@ def routine(args):
     if not os.environ.get("LMAGENT_BOUCLE"):   # passage d'une boucle : la boucle tient déjà le verrou
         avancement.attendre_son_tour(nom)
     avancement.commencer(nom, fois, essai="--essai" in args)
+    lmagent._garder_eveille(True)
     code = 1
     try:
         code = lmagent._routine(nom, fois, essai)
+    except SystemExit as e:     # arrêt voulu (problème de messagerie…) : son code est noté dans l'avancement
+        code = e.code if isinstance(e.code, int) else 1
+        raise
     finally:
+        lmagent._garder_eveille(False)
         avancement.finir(code)
     return code
