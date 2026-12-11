@@ -21,7 +21,7 @@ où en est le projet.
 - **Petits fichiers** : un module par sujet ; à la racine seulement `lmagent.py` (lanceur de 3 lignes gardé pour les
   tâches planifiées et raccourcis : fait comme `python src`), le point d'entrée dans `src/lmagent/` ; **tout le code Python est dans `src/`** : `src/alternance/` (scripts des routines et
   leurs modules), `src/web/` (`app/` et les modules de l'interface) ; hors de `src/` restent les données
-  (`alternance/donnees/`), les pages (`web/templates/`, `web/static/`, `web/extension/`), `installeur/`, `outils/`, la documentation (`docs/` : `GUIDE.md`, `CHANGELOG.md`, `GUIDE_TOUR.md` ; à la racine seulement `README.md`, `AGENTS.md`, `CLAUDE.md`). Viser **moins de ~150 lignes**
+  (`alternance/donnees/`), les pages (`web/templates/`, `web/static/`, `web/extension/`), `installeur/`, `outils/`, la documentation (`docs/` : `GUIDE.md`, `CHANGELOG.md`, `GUIDE_TOUR.md` ; à la racine seulement `README.md`, `AGENTS.md`, `CLAUDE.md`, `LICENSE.md`). Viser **moins de ~150 lignes**
   par fichier : un sujet qui grossit devient un **dossier** (paquet Python) de petits modules, sous le même nom
   (`src/agent/`, `src/tour/`, `src/alternance/imap/`, `sites/`, `suivi/`, `tableau/`). Son `__init__.py` ré-exporte
   tout ce que le reste du code utilise : `import tableau`, `agent.CONFIG`, `suivi.mettre_a_jour` marchent comme avant.
@@ -72,6 +72,10 @@ où en est le projet.
   modification du code, l'interface en cours doit être redémarrée (Quitter par l'icône ou ⏻, puis relance).
 - **Remplacements de texte** : passer par l'outil Edit ou un script Python écrit dans un fichier (un heredoc bash mange
   les antislashs et casse le code Python ou les chemins Windows).
+
+- **Licence** : PolyForm Noncommercial 1.0.0 (`LICENSE.md` à la racine : texte officiel tel quel, puis la ligne
+  « Required Notice » ; copiée dans l'installeur par `LMAgent.spec`, section « 10. Licence » du README). Ne pas modifier
+  le texte de la licence ; une dépendance ajoutée doit avoir une licence compatible avec une distribution non commerciale.
 
 ## Où est quoi
 
@@ -164,7 +168,7 @@ où en est le projet.
 
 ## Où on en est (11/12/2026)
 
-Dernière version publiée : **1.9.2** (historique dans `docs/CHANGELOG.md`). Depuis la 1.2 : interface refaite (tableau de bord, Paramètres par catégories, thème clair / sombre), rapport rédigé par le modèle (pour soi ou pour l'école), extension Chrome pour les formulaires La Bonne Alternance (autres navigateurs si Chrome est absent), routines suivies en direct et programmables à plusieurs heures, import d'un tableau de suivi tenu ailleurs, export des candidatures sans adresse pour une IA et import des adresses qu'elle a trouvées, entreprises proches qui ne recrutent pas forcément (Annuaire des entreprises de l'État), question avant de mettre la tour en veille en quittant, interface animée (verre, cascade, transitions ; 1.9), **tout `src/` en une fonction par fichier** (lancement : `python src`).
+Dernière version publiée : **1.9.3** (historique dans `docs/CHANGELOG.md`). Depuis la 1.2 : interface refaite (tableau de bord, Paramètres par catégories, thème clair / sombre), rapport rédigé par le modèle (pour soi ou pour l'école), extension Chrome pour les formulaires La Bonne Alternance (autres navigateurs si Chrome est absent), routines suivies en direct et programmables à plusieurs heures, import d'un tableau de suivi tenu ailleurs, export des candidatures sans adresse pour une IA et import des adresses qu'elle a trouvées, entreprises proches qui ne recrutent pas forcément (Annuaire des entreprises de l'État), question avant de mettre la tour en veille en quittant, interface animée (verre, cascade, transitions ; 1.9), **tout `src/` en une fonction par fichier** (lancement : `python src`).
 
 Fait et en service auparavant : installeur, mises à jour automatiques, icône, routines (dont Mails
 reçus et Réponses La Bonne Alternance, annulables, planifiables), pages À postuler / Écartées (tri, recherche,
