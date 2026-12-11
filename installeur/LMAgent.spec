@@ -23,6 +23,7 @@ a = Analysis(
     [str(RACINE / "src" / "__main__.py")],      # python src (lmagent.py, à la racine, ne sert que depuis le code)
     pathex=[str(RACINE / p) for p in ("src/alternance", "src/web", "src")],
     datas=[
+        (str(RACINE / "LICENSE.md"), "."),      # licence : remise avec le logiciel (section « Notices »)
         (str(RACINE / "web" / "templates"), "web/templates"),
         (str(RACINE / "web" / "static"), "web/static"),
         (str(RACINE / "web" / "extension"), "web/extension"),      # extension Chrome (formulaire prérempli)

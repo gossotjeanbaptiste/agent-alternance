@@ -7,6 +7,8 @@ Les mentions « tour » ne concernent que la version avec la tour (branche `main
 
 ## 1.9 — une interface plus vivante
 
+- **1.9.3** (11/12/2026) — LMAgent passe sous licence PolyForm Noncommercial 1.0.0 : libre pour un usage non commercial
+  (fichier `LICENSE.md`, aussi installé avec le logiciel).
 - **1.9.2** (11/12/2026) — Routines plus solides : si Outlook plante ou que la connexion à Gmail / IMAP coupe, la routine
   attend que la messagerie revienne, sinon s'arrête avec « Problème de messagerie détecté » et quoi faire ; le PC ne se met
   plus en veille pendant une routine ; (tour) réponse perdue pendant une veille du PC redemandée à la tour.

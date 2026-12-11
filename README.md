@@ -405,3 +405,10 @@ Essai sans publier : onglet *Actions* → « Publier une version » → *Run wor
 Tout `perso/` (config.json, LinkedIn, CV, journaux…), tout `alternance/donnees/` sauf les modèles `*.example.*`
 (config, profil, contre-prompt, tableau, lettres et réponses, liste des refus), CV / PDF — voir `.gitignore`.
 La version installée garde tout dans `%APPDATA%\LMAgent\`.
+
+## 10. Licence
+
+LMAgent est distribué sous la **PolyForm Noncommercial License 1.0.0** (texte complet dans [`LICENSE.md`](LICENSE.md),
+en anglais) : tu peux l'utiliser, le modifier et le partager gratuitement pour un usage **non commercial** (usage
+personnel, recherche d'emploi ou d'alternance, école, association…), à condition de transmettre la licence et la ligne
+« Required Notice » avec chaque copie. Tout usage commercial est interdit sans accord de l'auteur.
