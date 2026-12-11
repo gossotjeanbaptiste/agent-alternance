@@ -411,4 +411,6 @@ La version installée garde tout dans `%APPDATA%\LMAgent\`.
 LMAgent est distribué sous la **PolyForm Noncommercial License 1.0.0** (texte complet dans [`LICENSE.md`](LICENSE.md),
 en anglais) : tu peux l'utiliser, le modifier et le partager gratuitement pour un usage **non commercial** (usage
 personnel, recherche d'emploi ou d'alternance, école, association…), à condition de transmettre la licence et la ligne
-« Required Notice » avec chaque copie. Tout usage commercial est interdit sans accord de l'auteur.
+« Required Notice » avec chaque copie. Tout usage commercial est interdit sans accord des auteurs.
+
+Auteurs : **Jean-Baptiste GOSSOT**, qui a eu l'idée du projet et l'a lancé, et **Ethan WISS**.
