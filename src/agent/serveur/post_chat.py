@@ -17,7 +17,8 @@ def post_chat(req_body):
             with serveur.ouvrir_surveille(req, timeout=serveur.DELAI_REPONSE_S) as resp:
                 return json.loads(resp.read())["choices"][0]["message"]
         except (serveur.urllib.error.URLError, ConnectionError, TimeoutError) as e:
-            if not redemande and agent._reachable(agent.BASE_URL):
+            # refus du serveur (HTTPError : 400 requête trop longue…) : il a répondu, rien n'est perdu
+            if not redemande and not isinstance(e, serveur.urllib.error.HTTPError) and agent._reachable(agent.BASE_URL):
                 redemande = True
                 agent.say(f"🔌 Réponse de {agent.SERVEUR} perdue ({e}) — le PC s'est peut-être mis en veille : "
                           "on lui redemande")

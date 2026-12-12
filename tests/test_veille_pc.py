@@ -67,6 +67,21 @@ def test_tour_partie_bascule_tout_de_suite(monkeypatch):
     assert len(essais) == 2 and bascules == [("tour",)]
 
 
+def test_refus_du_serveur_pas_redemande(monkeypatch):
+    """Une erreur HTTP (400 : requête trop longue…) n'est pas une réponse perdue : pas de « on lui redemande »."""
+    dits, bascules = _sur_la_tour(monkeypatch, joignable=True)
+    essais = []
+
+    def ouvrir(req, timeout):
+        essais.append(1)
+        if len(essais) == 1:
+            raise serveur.urllib.error.HTTPError(req.full_url, 400, "Bad Request", {}, None)
+        return _reponse()
+    monkeypatch.setattr(serveur, "ouvrir_surveille", ouvrir)
+    assert agent.post_chat({"messages": []})["content"] == "ok"
+    assert len(essais) == 2 and bascules == [("tour",)] and not any("redemande" in d for d in dits)
+
+
 def test_connexion_gardee_keepalive(monkeypatch):
     poses = []
 

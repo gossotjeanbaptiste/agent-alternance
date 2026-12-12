@@ -11,4 +11,5 @@ MAX_REPONSE = 250        # caractères de chaque « Dernière réponse »
 from ._d import _d  # noqa: E402,F401
 from ._profil import _profil  # noqa: E402,F401
 from ._journal import _journal  # noqa: E402,F401
+from ._envoyees import _envoyees  # noqa: E402,F401
 from .contexte import contexte  # noqa: E402,F401

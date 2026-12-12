@@ -8,7 +8,7 @@ def contexte(r, ecole=False):
     t, lignes = r["t"], r.get("lignes") or []
     blocs = [f"Période du rapport : du {contexte_ia._d(r['debut'])} au {contexte_ia._d(r['fin'])} (rapport fait le {contexte_ia._d(r['genere'])}).",
              "", "--- Profil de l'étudiant ---", contexte_ia._profil() or "(non renseigné)",
-             "", "--- Bilan chiffré (tableau de suivi) ---", rapport.texte(r, routines=not ecole)]
+             "", "--- Bilan chiffré (tableau de suivi) ---", rapport.texte(r, details=False, routines=not ecole)] + contexte_ia._envoyees(t)
     if t["liste_reponses"]:
         blocs += ["", "--- Contenu des réponses reçues sur la période ---"]
         for l in t["liste_reponses"][:contexte_ia.MAX_LIGNES]:

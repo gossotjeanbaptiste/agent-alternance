@@ -50,6 +50,17 @@ def test_contexte_donne_toutes_les_infos():
     assert "Relances prévues" in c and "Profil de l'étudiant" in c and "Activité des routines" in c
 
 
+def test_contexte_plafonne_les_candidatures_envoyees():
+    """Des centaines d'envois ne doivent pas dépasser la mémoire du modèle (refus 400 de la tour) : liste plafonnée."""
+    beaucoup = [{"Entreprise": f"Forgeval Dev {i}", "Statut": "Candidaté (mail)", "Date envoi": AUJ - timedelta(days=i % 25)}
+                for i in range(500)]
+    c = rapport_contexte.contexte(rapport.generer({"jours": "30"}, beaucoup))
+    assert "Candidatures envoyées : 500" in c and "(500, les plus récentes d'abord)" in c
+    assert f"et {500 - rapport_contexte.MAX_LIGNES} autre(s)" in c
+    assert sum("Forgeval Dev" in l for l in c.splitlines()) <= 3 * rapport_contexte.MAX_LIGNES
+    assert len(c) < 20000
+
+
 def test_redaction_enregistree_puis_modele_decharge(modele_local):
     modele_local["faux"].reponses_texte = ["# Rapport\n\n## Synthèse\n\n- **3** entreprises suivies"]
     ok, _ = rapport_ia.lancer({"jours": "7"}, LIGNES)
