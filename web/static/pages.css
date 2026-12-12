@@ -246,3 +246,13 @@ h2 > .os.titre { margin: 3px 0; width: 220px; max-width: 60vw; }   /* même haut
 .faq h2 + details { border-top: 0; }
 .faq summary { cursor: pointer; font-weight: 600; }
 .faq details > :not(summary) { margin: 8px 0 2px; }
+/* questions de la FAQ : la réponse s'ouvre en ralentissant (ease-out) et se referme en accélérant (ease-in, plus court) ;
+   rien en mouvement réduit. La courbe vient de l'état d'arrivée : [open] pour l'ouverture, fermé pour la fermeture. */
+@media (prefers-reduced-motion: no-preference) {
+  .faq details { interpolate-size: allow-keywords; }
+  .faq details::details-content { height: 0; opacity: 0; overflow: clip;
+    transition: height .18s cubic-bezier(.32, 0, .67, 0), opacity .18s cubic-bezier(.32, 0, .67, 0),
+                content-visibility .18s allow-discrete; }
+  .faq details[open]::details-content { height: auto; opacity: 1;
+    transition-duration: .26s; transition-timing-function: var(--ease-out); }
+}

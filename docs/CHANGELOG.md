@@ -7,6 +7,7 @@ Les mentions « tour » ne concernent que l'utilisation avec un deuxième PC (la
 
 ## 1.9 — une interface plus vivante
 
+- **1.9.5** (12/12/2026) — FAQ : les réponses s'ouvrent et se referment en douceur.
 - **1.9.4** (12/12/2026) — Nouvelle page « FAQ » ; au premier lancement, tu choisis ton modèle d'IA local (Qwen n'est
   plus imposé, avec une aide pour le choisir et l'ajouter) ; assistant plus lisible ; noms des auteurs dans la licence.
 - **1.9.3** (11/12/2026) — LMAgent passe sous licence PolyForm Noncommercial 1.0.0 : libre pour un usage non commercial
