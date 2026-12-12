@@ -240,3 +240,9 @@ textarea.zone.auto { overflow: hidden; resize: vertical; min-height: 2.6em; }
 .os.long { width: 92%; }
 .squelette-texte { padding: 4px 0 8px; }
 h2 > .os.titre { margin: 3px 0; width: 220px; max-width: 60vw; }   /* même hauteur que la ligne de texte qui la remplace */
+/* Page FAQ : une carte par thème, une question repliable par ligne */
+.faq { display: grid; gap: 16px; max-width: 900px; }
+.faq details { border-top: 1px solid var(--bord); padding: 10px 0; }
+.faq h2 + details { border-top: 0; }
+.faq summary { cursor: pointer; font-weight: 600; }
+.faq details > :not(summary) { margin: 8px 0 2px; }

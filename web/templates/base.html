@@ -26,6 +26,7 @@
   <a href="/linkedin" class="{{ 'actif' if page == 'linkedin' }}">LinkedIn</a>
   <a href="/rapport" class="{{ 'actif' if page == 'rapport' }}" title="Bilan de tes recherches sur une période">Rapport</a>
   <a href="/journal" class="{{ 'actif' if page == 'journal' }}">Journal</a>
+  <a href="/faq" class="{{ 'actif' if page == 'faq' }}" title="Questions fréquentes">FAQ</a>
   <a href="/parametres" class="{{ 'actif' if page == 'parametres' }}">Paramètres</a>
   {% if connecte %}<span class="utilisateur" title="Compte connecté">👤 {{ connecte }}</span><button class="deconnexion" onclick="deconnecter()" title="Se déconnecter ({{ connecte }})">Se déconnecter</button>{% endif %}
   <button class="quitter" onclick="quitter()" title="Arrêter l'interface">⏻ Quitter</button>

@@ -1,11 +1,11 @@
 # Tests de LMAgent (python -m pytest, sous Windows comme l'application) :
-# - à chaque envoi sur main ou local-simple, et sur chaque pull request ;
+# - à chaque envoi sur main ou dev, et sur chaque pull request ;
 # - appelés par « Publier une version » avant la fabrication de l'installeur (qui n'a lieu que s'ils passent).
 name: Tests
 
 on:
   push:
-    branches: [main, local-simple]
+    branches: [main, dev]
   pull_request:
   workflow_dispatch:
   workflow_call:

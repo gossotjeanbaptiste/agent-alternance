@@ -16,10 +16,13 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Pour Claude Code
 
 - Répondre en français, sans jargon inutile ; résumer ce qui est vérifié et ce qui ne l'est pas.
-- Avant de toucher au dépôt : `git fetch`, puis vérifier que `main` et `local-simple` ne sont pas en retard
-  sur `origin` (un autre PC pousse aussi).
-- Après une modification : commit sur `main`, cherry-pick sur `local-simple`, push des deux. Ne **pas** publier
-  sur le dépôt public sans demande explicite.
+- Avant de toucher au dépôt : `git fetch`, puis vérifier que `dev` et `main` ne sont pas en retard sur `origin`
+  (un autre PC pousse aussi).
+- Une modification : une issue sur `origin` (`gh issue create`), une branche `feat/…` / `fix/…` / `docs/…` partie de
+  `dev`, commit, push, puis une PR vers `dev` qui ferme l'issue (« Closes #N »). Ne jamais committer directement sur
+  `main` ni `dev`, ne jamais fusionner une PR soi-même (l'utilisateur fusionne). Détails dans `AGENTS.md`.
+- `local-simple` est dépréciée (11/12/2026) : ni cherry-pick, ni push. Ne **pas** publier sur le dépôt public sans
+  demande explicite.
 - Remplacements de texte dans les fichiers : passer par l'outil Edit ou un script Python écrit dans un fichier.
   Un heredoc bash mange les antislashs (`\n`, `\b`, `\\`) et casse le code Python ou les chemins Windows.
 - Les fichiers de `alternance/donnees/` sont des données personnelles : les lire si besoin, ne jamais les

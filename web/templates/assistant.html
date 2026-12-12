@@ -20,8 +20,9 @@
     {% if e.lm_studio %}
     <p>✅ LM Studio est installé.</p>
     {% else %}
-    <p>⚠️ LM Studio n'a pas été trouvé sur ce PC. Installe-le depuis <b>lmstudio.ai</b> puis télécharge le modèle
-      <code>qwen/qwen3.5-9b</code> (inutile si l'IA tourne sur un deuxième PC).</p>
+    <p>⚠️ LM Studio n'a pas été trouvé sur ce PC. Installe-le depuis <b>lmstudio.ai</b> puis télécharge un modèle
+      ({% if e.modele %}actuellement <code>{{ e.modele }}</code>, {% endif %}modifiable à l'étape suivante ; inutile si
+      l'IA tourne sur un deuxième PC).</p>
     {% endif %}
     {% if not e.depuis_le_code %}
     <h3>Déjà utilisé LMAgent sur ce PC ?</h3>
@@ -34,8 +35,8 @@
     <h3>Tu suis déjà tes candidatures dans un tableau ?</h3>
     <p class="doux">Excel, LibreOffice, CSV… : il est mis au format de LMAgent (colonnes reconnues d'après leur nom, le reste dans
       Notes). Ton fichier est d'abord copié tel quel dans le dossier « imports » de tes données, sans jamais être modifié.</p>
-    <input type="file" id="fichier_suivi">
-    <div class="actions"><button onclick="importerSuivi()">📥 Importer le tableau</button></div>
+    <div class="choix-fichier"><input type="file" id="fichier_suivi">
+      <button onclick="importerSuivi()">📥 Importer le tableau</button></div>
     <p id="resultat_suivi" class="doux"></p>
   </section>
 
@@ -58,6 +59,21 @@
       <label class="champ">Accès SSH (facultatif)
         <input type="text" id="tour_ssh" value="{{ e.tour_ssh }}" placeholder="utilisateur@nom-de-la-tour"></label>
     </div>
+    <label class="champ">Modèle LM Studio sur ce PC
+      <input type="text" id="modele" value="{{ e.modele }}" placeholder="qwen/qwen3.5-9b"></label>
+    <details class="aide">
+      <summary>ⓘ Quel modèle choisir, et comment l'ajouter ?</summary>
+      <div class="bulle">
+        <p><b>Choisir</b> : le modèle doit tenir dans la mémoire de ta carte graphique (sinon dans la mémoire du PC).
+          Repère : un modèle de 7 à 9 milliards de paramètres (« 7B », « 9B ») en version compressée « Q4 » pèse 5 à 6 Go,
+          bien pour 8 Go de mémoire vidéo ou 16 Go de mémoire. PC plus modeste : un modèle 3B ou 4B. Plus gros = lettres
+          meilleures mais plus lent. Prends un modèle qui écrit bien en français ; <code>qwen/qwen3.5-9b</code> est celui
+          testé avec LMAgent.</p>
+        <p><b>Ajouter</b> : dans LM Studio, onglet <b>Découvrir</b> (loupe), cherche le modèle et télécharge-le. Copie
+          son identifiant (ex. <code>qwen/qwen3.5-9b</code>, visible dans « Mes modèles ») dans le champ ci-dessus.
+          LMAgent le charge tout seul au début de chaque routine. Modifiable ensuite dans Paramètres → Modèle et tour.</p>
+      </div>
+    </details>
   </section>
 
   <!-- 3. Messagerie -->
@@ -109,8 +125,8 @@
     <h2>Ton CV</h2>
     <p class="doux">Joint à chaque candidature par mail (tu peux ajouter d'autres pièces, ex. calendrier d'alternance).</p>
     <p id="liste_cv">{% if e.cv %}Déjà joint : {{ e.cv|join(', ') }}{% else %}Aucune pièce jointe pour l'instant.{% endif %}</p>
-    <input type="file" id="fichier_cv" accept=".pdf,.doc,.docx,.odt">
-    <div class="actions"><button onclick="envoyerCv()">📎 Ajouter</button></div>
+    <div class="choix-fichier"><input type="file" id="fichier_cv" accept=".pdf,.doc,.docx,.odt">
+      <button onclick="envoyerCv()">📎 Ajouter</button></div>
   </section>
 
   <!-- 7. Fin -->
@@ -146,7 +162,7 @@ function voirImap() { document.getElementById("details_imap").hidden = choix("me
 function erreur(m) { document.getElementById("erreur").textContent = m || "Erreur"; }
 
 const enregistrements = {
-  tour: () => poster("/api/assistant/tour", {utiliser: choix("tour") === "oui", url: v("tour_url"), mac: v("tour_mac"), ssh: v("tour_ssh")}),
+  tour: () => poster("/api/assistant/tour", {utiliser: choix("tour") === "oui", url: v("tour_url"), mac: v("tour_mac"), ssh: v("tour_ssh"), modele: v("modele")}),
   messagerie: () => poster("/api/assistant/messagerie", {type: choix("messagerie"), adresse: v("imap_adresse"), mot_de_passe_app: v("imap_mdp")}),
   lba: () => poster("/api/assistant/lba", {villes: v("villes"), rayon: v("rayon"), jeton: v("jeton")}),
   profil: () => {

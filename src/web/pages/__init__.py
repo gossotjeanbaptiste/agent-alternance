@@ -22,3 +22,4 @@ from .page_routines import page_routines  # noqa: E402,F401
 from .tour import tour  # noqa: E402,F401
 from .linkedin import linkedin  # noqa: E402,F401
 from .journal import journal  # noqa: E402,F401
+from .faq import faq  # noqa: E402,F401

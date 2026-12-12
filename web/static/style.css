@@ -93,6 +93,10 @@ nav .utilisateur + .deconnexion { margin-left: 0; }
 nav .deconnexion + .quitter { margin-left: 6px; }
 .assistant { width: 100%; max-width: 560px; }
 .assistant h1 { display: flex; justify-content: center; margin: 4px 0 4px; }
+/* le h1 n'est que le logo : le titre de l'étape prend la taille d'un h1, le sous-titre celle des h3 de Paramètres */
+.assistant h2 { font-size: 22px; } .assistant h3 { font-size: 16px; margin: 18px 0 6px; }
+.assistant .aide { font-size: 14px; margin: 4px 0 8px; } .assistant .aide > summary { cursor: pointer; color: var(--accent); width: fit-content; }
+.assistant .bulle { background: var(--code); border-radius: 8px; padding: 2px 14px; margin-top: 6px; }
 .etapes { text-align: center; margin-top: 0; }
 dialog.fiche { width: min(860px, calc(100vw - 32px)); max-height: calc(100vh - 32px); overflow: auto; color: var(--texte);
   margin: auto; }   /* centrée (la marge du bas des .carte la décalait vers le bas) */

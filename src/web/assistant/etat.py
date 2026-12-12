@@ -15,6 +15,7 @@ def etat():
         "ancienne": str(assistant.chercher_ancienne_installation() or ""),
         "depuis_le_code": emplacements.DEPUIS_LE_CODE,
         "utiliser_tour": commun.agent.utiliser_tour(ag),
+        "modele": ag.get("modele_ce_pc") or ag.get("modele") or "",   # modèle qui tourne sur ce PC
         "tour_url": next((s.get("url") for s in ag.get("serveurs") or [] if s.get("url") != "local"), ""),
         "tour_mac": tour.get("mac", "") if tour.get("mac") != "AA:BB:CC:DD:EE:FF" else "",
         "tour_ssh": tour.get("ssh", "") if "nom-de-la-tour" not in tour.get("ssh", "") else "",

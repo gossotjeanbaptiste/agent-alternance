@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block titre %}FAQ{% endblock %}
+{% block contenu %}
+<h1>Questions fréquentes</h1>
+<div class="faq">
+
+<section class="carte">
+  <h2>Les mails</h2>
+  <details><summary>LMAgent envoie-t-il des mails à ma place ?</summary>
+    <p>Non, jamais. Il dépose des <b>brouillons</b> dans ta messagerie : tu les relis, tu les modifies si besoin, puis
+      c'est toi qui les envoies (ou qui programmes l'envoi dans Outlook ou Gmail). Les relances aussi sont des brouillons.</p></details>
+  <details><summary>Quelle messagerie puis-je utiliser ?</summary>
+    <p>L'<b>Outlook classique</b> (celui de Microsoft 365 / Office installé sur le PC), ou <b>Gmail</b> et toute
+      messagerie <b>IMAP</b> avec un mot de passe d'application. Le nouvel Outlook ne permet pas à un programme de lire ou
+      d'écrire des brouillons : passe alors par IMAP. Réglage dans Paramètres → Messagerie.</p></details>
+  <details><summary>Comment marchent les relances ?</summary>
+    <p>Quand une candidature par mail reste sans réponse, la routine <b>Relances</b> prépare un brouillon de relance après
+      le délai choisi (Paramètres → Candidatures et relances : délai, nombre de relances par entreprise et par lancement).
+      Une réponse reçue (refus, entretien, demande de disponibilités…) arrête les relances pour cette entreprise.</p></details>
+  <details><summary>Comment changer ce que l'IA écrit ?</summary>
+    <p>Paramètres → <b>Mon profil</b> : ce que tu cherches, ton parcours, tes projets, et « Ce que je ne veux pas dans mes
+      mails » (formules à éviter, ton…). Ils sont relus à chaque mail. La signature se règle dans <b>Signatures</b>.</p></details>
+</section>
+
+<section class="carte">
+  <h2>Les candidatures</h2>
+  <details><summary>Où LMAgent trouve-t-il les entreprises ?</summary>
+    <p>Dans ta liste personnelle, tes alertes LinkedIn, La Bonne Alternance et l'Annuaire des entreprises de l'État
+      (entreprises proches qui ne recrutent pas forcément). Villes, rayon et activités se règlent dans Paramètres →
+      Recherche d'entreprises.</p></details>
+  <details><summary>Pourquoi certaines candidatures sont « adresse à trouver » ?</summary>
+    <p>Aucune adresse mail n'a été trouvée sur le site de l'entreprise. Le brouillon est prêt, adressé à
+      « Entreprise (adresse à trouver) ». Sur la page <b>À postuler</b>, tu peux chercher l'adresse toi-même, exporter la
+      liste pour une IA puis réimporter les adresses trouvées, ou postuler par La Bonne Alternance quand c'est possible.
+      Le brouillon est alors réadressé tout seul.</p></details>
+  <details><summary>Pourquoi des entreprises sont-elles « écartées » ?</summary>
+    <p>Les candidatures spontanées sont limitées aux entreprises dont l'activité déclarée est informatique. Les autres sont
+      rangées dans la page <b>Écartées</b>, avec la raison : tu peux y choisir « Candidater quand même ».</p></details>
+  <details><summary>Et les formulaires (La Bonne Alternance, site de l'entreprise) ?</summary>
+    <p>La lettre et les réponses aux questions sont préparées, puis le bouton « 🧾 Ouvrir le formulaire prérempli » de la
+      page À postuler ouvre le formulaire déjà rempli (extension LMAgent dans ton navigateur). LMAgent ne clique
+      <b>jamais</b> sur Envoyer : tu relis et tu envoies.</p></details>
+  <details><summary>J'ai déjà un tableau de suivi ailleurs, je le perds ?</summary>
+    <p>Non : page <b>Suivi</b> → « 📥 Importer un tableau de suivi » (Excel, LibreOffice, CSV…). Ton fichier est d'abord
+      copié tel quel, ce qui n'est pas reconnu va dans les Notes, et les entreprises déjà présentes ne sont pas ajoutées
+      deux fois.</p></details>
+</section>
+
+<section class="carte">
+  <h2>Les routines</h2>
+  <details><summary>À quoi sert chaque routine ?</summary>
+    <ul>
+      <li><b>Relances</b> : lit ta messagerie, met le suivi à jour et prépare les relances.</li>
+      <li><b>Recherche</b> : trouve de nouvelles entreprises et prépare les candidatures.</li>
+      <li><b>Les deux</b> : l'une puis l'autre.</li>
+      <li><b>Mails reçus</b> : lit seulement ta messagerie (réponses, accusés), sans rien préparer.</li>
+      <li><b>Réponses La Bonne Alternance</b> : écrit les lettres et réponses qui manquent pour les candidatures La Bonne Alternance.</li>
+    </ul></details>
+  <details><summary>Puis-je les lancer tous les jours sans y penser ?</summary>
+    <p>Oui : page <b>Routines</b>, partie programmation, une ou plusieurs heures par jour (Planificateur de tâches de
+      Windows). Une routine lancée pendant qu'une autre tourne attend son tour.</p></details>
+  <details><summary>Le PC peut-il se mettre en veille pendant une routine ?</summary>
+    <p>Non tant que la case « Empêcher la mise en veille du PC pendant une routine » est cochée
+      (Paramètres → Interface et compte, cochée par défaut). Capot fermé,
+      un portable s'endort quand même : laisse-le ouvert pendant une routine.</p></details>
+  <details><summary>Une routine s'est arrêtée « problème de messagerie »</summary>
+    <p>La messagerie n'a plus répondu pendant plusieurs minutes (Outlook fermé ou bloqué, Internet coupé, mot de passe
+      refusé). Le message en fin de journal dit quoi faire ; ton tableau est enregistré. Relance la routine une fois la
+      messagerie revenue.</p></details>
+</section>
+
+<section class="carte">
+  <h2>L'IA et ton PC</h2>
+  <details><summary>Mes données partent-elles sur Internet ?</summary>
+    <p>L'IA tourne <b>sur ta machine</b> (LM Studio){% if avec_tour %} ou sur ton deuxième PC{% endif %} : ton profil,
+      tes mails et ton tableau ne sont envoyés à aucun service d'IA en ligne. LMAgent va sur Internet pour chercher des
+      entreprises (La Bonne Alternance, Annuaire des entreprises, leurs sites), pour ta messagerie et pour ses mises à jour.</p></details>
+  <details><summary>Faut-il une carte graphique ?</summary>
+    <p>Ça va plus vite, mais ce n'est pas obligatoire. LMAgent essaie dans l'ordre{% if avec_tour %} le deuxième PC,
+      puis{% endif %} la carte graphique de ce PC, la puce IA (NPU) des processeurs Intel Core Ultra, la carte graphique
+      du processeur, et en dernier le processeur seul.</p></details>
+  <details><summary>Puis-je utiliser un autre PC pour l'IA ?</summary>
+    <p>Oui : au premier lancement, l'assistant demande si l'IA tourne seulement sur ce PC ou aussi sur un deuxième PC
+      (relié par Tailscale). Ça se change ensuite dans Paramètres → Modèle et tour.</p></details>
+</section>
+
+<section class="carte">
+  <h2>LMAgent lui-même</h2>
+  <details><summary>Comment se fait la mise à jour ?</summary>
+    <p>Toute seule : au démarrage puis toutes les 6 heures, un bandeau annonce une nouvelle version. Pour vérifier tout de
+      suite : Paramètres → « Vérifier maintenant ».</p></details>
+  <details><summary>Où sont mes fichiers ?</summary>
+    <p>Version installée : dans <code>%APPDATA%\LMAgent</code> (réglages, tableau de suivi, profil, journaux). Rien n'est
+      stocké ailleurs que sur ton PC.</p></details>
+  <details><summary>Quelque chose ne marche pas, où regarder ?</summary>
+    <p>La page <b>Journal</b> montre tout ce que LMAgent a fait, jour par jour (filtre ⚠️ pour les avertissements).
+      Après un changement de réglage qui ne s'applique pas, quitte LMAgent (⏻) et relance-le.</p></details>
+  <details><summary>Ai-je le droit de l'utiliser ?</summary>
+    <p>Oui, gratuitement, pour un usage <b>non commercial</b> (licence PolyForm Noncommercial 1.0.0, fichier
+      <code>LICENSE.md</code>).</p></details>
+</section>
+
+</div>
+{% endblock %}

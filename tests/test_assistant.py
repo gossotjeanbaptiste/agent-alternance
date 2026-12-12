@@ -110,6 +110,27 @@ class TestEtapes:
                                                                    "reveil": True}
         assert c["serveurs"][-1]["url"] == "local" and c["tour"]["mac"] == "AA:BB:CC:00:11:22"
 
+    def test_modele_choisi_sans_tour(self, neuve, client):
+        """Le modèle n'est plus imposé : celui choisi devient le modèle de ce PC."""
+        client.post("/api/assistant/tour", json={"utiliser": False, "modele": " google/gemma-3-4b "})
+        c = config_agent()
+        assert c["modele"] == "google/gemma-3-4b" and not c.get("modele_ce_pc")
+        assert 'value="google/gemma-3-4b"' in client.get("/assistant").get_data(as_text=True)
+
+    def test_modele_choisi_avec_tour(self, neuve, client):
+        """Avec la tour, seul le modèle de ce PC change : celui de la tour reste."""
+        import assistant
+        avant = assistant.config_agent()["modele"]   # config neuve (modèle d'exemple)
+        client.post("/api/assistant/tour", json={"utiliser": True, "url": "http://ma-tour:1236/v1", "modele": "petit/modele-3b"})
+        c = config_agent()
+        assert c["modele"] == avant and c["modele_ce_pc"] == "petit/modele-3b"
+
+    def test_modele_vide_garde_l_ancien(self, neuve, client):
+        import assistant
+        avant = assistant.config_agent()["modele"]   # config neuve (modèle d'exemple)
+        client.post("/api/assistant/tour", json={"utiliser": False, "modele": ""})
+        assert config_agent()["modele"] == avant
+
     def test_tour_sans_adresse_refusee(self, neuve, client):
         r = client.post("/api/assistant/tour", json={"utiliser": True, "url": "ma-tour"})
         assert r.status_code == 400

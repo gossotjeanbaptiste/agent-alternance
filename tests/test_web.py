@@ -69,7 +69,7 @@ class TestSecurite:
 
 # --- pages ------------------------------------------------------------------------------------------------
 class TestPages:
-    @pytest.mark.parametrize("url", ["/", "/suivi", "/postuler", "/routines", "/linkedin", "/journal", "/parametres"])
+    @pytest.mark.parametrize("url", ["/", "/suivi", "/postuler", "/routines", "/linkedin", "/journal", "/faq", "/parametres"])
     def test_pages_affichees(self, client, tableau, url):
         r = client.get(url)
         assert r.status_code == 200
